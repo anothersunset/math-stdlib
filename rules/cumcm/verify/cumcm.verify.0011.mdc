@@ -1,0 +1,31 @@
+---
+description: 校验程序与求解程序不共享任何计算代码，用不同算法路径复核
+globs: *.py,*.tex,*.md
+---
+
+# 校验-不共享逻辑
+
+用求解器的输出自我验证等于没有验证。用不同的算法路径交叉复核才是可信证据。
+
+<rule>
+name: cumcm.verify.0011
+description: 校验程序与求解程序不共享任何计算代码，用不同算法路径复核
+status: active
+domain: cumcm
+stage: verify
+priority: P0
+version: 1
+source: 总纲_3.3_独立校验
+filters:
+  - type: event
+    pattern: verify
+actions:
+  - type: instruct
+    bullet: |
+      重要结果用不共享关键逻辑的独立程序复核（解析式 vs 数值扫描、区间并集 vs 栅格）。
+  - type: check
+    pass_pattern: 独立|不共享|cross-check|偏差<
+    fail_pattern: 校验.*(复用|共享|同一.*代码)
+    message: 独立复核必须用不同算法路径。
+tags: [cumcm, verify, independent]
+</rule>

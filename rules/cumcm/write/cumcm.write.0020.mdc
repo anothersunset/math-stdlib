@@ -1,0 +1,27 @@
+---
+description: 机制说明→模型→变量/约束/目标→求解→结果→解释→校验
+globs: *.py,*.tex,*.md
+---
+
+# 写作-每问固定闭环
+
+固定闭环让评阅人总是能在同一位置找到某个问题的答案。
+
+<rule>
+name: cumcm.write.0020
+description: 机制说明→模型→变量/约束/目标→求解→结果→解释→校验
+status: active
+domain: cumcm
+stage: write
+priority: P1
+version: 1
+source: 样式指南_4_固定闭环
+filters:
+  - type: event
+    pattern: write
+actions:
+  - type: instruct
+    bullet: |
+      每个子问题依次展开：机制说明→模型名称→决策变量→目标→硬/软约束→求解算法→结果→解释→校验。
+tags: [cumcm, write, loop]
+</rule>

@@ -1,0 +1,34 @@
+---
+description: 几何内核→各问→独立校验→数字宏→插图→论文，数字单一来源注入
+globs: *.py,*.tex,*.md
+---
+
+# 求解-管线化+数字同源
+
+论文、结果文件、图表三处数字不一致是硬伤。用单一数字源（宏/JSON）注入三者。
+
+<rule>
+name: cumcm.solve.0007
+description: 几何内核→各问→独立校验→数字宏→插图→论文，数字单一来源注入
+status: active
+domain: cumcm
+stage: solve
+priority: P0
+version: 1
+source: 总纲_3.1_管线化
+filters:
+  - type: event
+    pattern: solve
+actions:
+  - type: instruct
+    bullet: |
+      按管线组织：几何内核 → 各问求解 → 独立校验 → 数字宏 → 插图 → 论文。
+  - type: instruct
+    bullet: |
+      论文数字由单一脚本生成（numbers.tex 宏/JSON），正文、结果文件、图表全部从它注入；改数只改一处。
+  - type: check
+    pass_pattern: 数字(同源|单一来源)|同源
+    fail_pattern: (论文|正文).*(与结果|与图表).*(不符|不一致)
+    message: 保证论文/结果/图表数字同源，改一处生效。
+tags: [cumcm, solve, pipeline, single-source]
+</rule>

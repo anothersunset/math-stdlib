@@ -1,0 +1,30 @@
+---
+description: 模型假设显式列出；符号表统一并标注单位
+globs: *.py,*.tex,*.md
+---
+
+# 建模-假设与符号
+
+假设不清、符号混乱会让评阅人无法理解模型，也给校验带来歧义。
+
+<rule>
+name: cumcm.model.0006
+description: 模型假设显式列出；符号表统一并标注单位
+status: active
+domain: cumcm
+stage: model
+priority: P2
+version: 1
+source: 排版QA_10/优秀论文骨架
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      模型假设显式列出，注明每条假设的合理性。
+  - type: instruct
+    bullet: |
+      符号说明表统一变量符号并标注单位。
+tags: [cumcm, model, assumptions]
+</rule>

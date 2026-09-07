@@ -1,0 +1,30 @@
+---
+description: 按章编号，正文引用写式(X.Y)，符号来源逐一解释
+globs: *.py,*.tex,*.md
+---
+
+# 排版-公式先说明再出现
+
+一上来堆公式毫无阅读效率。公式先说明对象和边界，再给出并解释每个符号。
+
+<rule>
+name: cumcm.typeset.0024
+description: 按章编号，正文引用写式(X.Y)，符号来源逐一解释
+status: active
+domain: cumcm
+stage: typeset
+priority: P2
+version: 1
+source: 样式指南_5_公式
+filters:
+  - type: event
+    pattern: typeset
+actions:
+  - type: instruct
+    bullet: |
+      公式『先说明对象和边界 → 给公式 → 解释符号来源 → 必要时小例子 → 对应代码步骤』。
+  - type: instruct
+    bullet: |
+      关键公式按章编号，正文引用写式(X.Y)，单位首次出现时标明；不写『上式』。
+tags: [cumcm, typeset, equations]
+</rule>

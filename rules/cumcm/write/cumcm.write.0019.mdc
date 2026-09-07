@@ -1,0 +1,34 @@
+---
+description: 总述+每问一段+验证/局限；关键句加粗；无未验证数字无过度表述
+globs: *.py,*.tex,*.md
+---
+
+# 写作-摘要1+N结构
+
+摘要是最可能被单独评审的部分，直接决定第一印象。
+
+<rule>
+name: cumcm.write.0019
+description: 总述+每问一段+验证/局限；关键句加粗；无未验证数字无过度表述
+status: active
+domain: cumcm
+stage: write
+priority: P0
+version: 1
+source: 样式指南_2_摘要1+N
+filters:
+  - type: event
+    pattern: write
+actions:
+  - type: instruct
+    bullet: |
+      摘要按『总述 + 每问一段 + 验证/局限』组织；每问一段含方法+结果数字，关键句加粗。
+  - type: instruct
+    bullet: |
+      摘要不出现未验证数字，不写『全局最优』等过度表述；关键词中文分号分隔。
+  - type: check
+    pass_pattern: 摘要不超一页|总述.*每问
+    fail_pattern: (摘要).*(未验证|全局最优|多次实验得到最优)
+    message: 摘要须一页内、无未验证数字、无过度最优表述。
+tags: [cumcm, write, abstract]
+</rule>

@@ -1,0 +1,34 @@
+---
+description: 多问共享同一几何/模型内核，后续问只做旋转/升级/推广
+globs: *.py,*.tex,*.md
+---
+
+# 建模-统一内核
+
+四问四套互不相关的程序是返工和bug之源。共享内核让后续问变成增量改造。
+
+<rule>
+name: cumcm.model.0005
+description: 多问共享同一几何/模型内核，后续问只做旋转/升级/推广
+status: active
+domain: cumcm
+stage: model
+priority: P1
+version: 1
+source: 总纲_3.1_统一内核
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      建立统一几何/模型内核，后续问题只在其上做旋转/升级/推广。
+  - type: instruct
+    bullet: |
+      复用同一套变量与符号，避免每问各自造符号。
+  - type: check
+    pass_pattern: 统一内核|共享|同一.*内核
+    fail_pattern: 每问.*独立|互不相关.*(程序|模型)
+    message: 多问应共享内核，避免重复造轮子。
+tags: [cumcm, model, unified-kernel]
+</rule>

@@ -1,0 +1,30 @@
+---
+description: 赛前/建模中/成稿时/提交前2小时，每步可勾选，不能只凭『看起来没问题』通过
+globs: *.py,*.tex,*.md
+---
+
+# 提交-四阶段检查表
+
+以最苛刻的评阅人视角反向审阅一遍，每一步都需证据而非观感。
+
+<rule>
+name: cumcm.submit.0025
+description: 赛前/建模中/成稿时/提交前2小时，每步可勾选，不能只凭『看起来没问题』通过
+status: active
+domain: cumcm
+stage: submit
+priority: P0
+version: 1
+source: 提交检查表_四阶段
+filters:
+  - type: event
+    pattern: submit
+actions:
+  - type: instruct
+    bullet: |
+      分四阶段执行：赛前、建模中、成稿时、提交前2小时；逐项勾选。
+  - type: instruct
+    bullet: |
+      提交前2小时做全文搜索（姓名/学校/学院/赛区/手机号/邮箱/学号），并核对PDF/TeX/源码/数据/图表版本一致。
+tags: [cumcm, submit, checklist]
+</rule>

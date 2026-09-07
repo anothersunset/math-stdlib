@@ -1,0 +1,34 @@
+---
+description: 从第一性原理独立推导，不查官方解法；每式做极限退化检验
+globs: *.py,*.tex,*.md
+---
+
+# 建模-独立推导
+
+照抄解法会失去关键机制理解，也无法应对变形问。独立推导 + 极限退化是真懂的最短路径。
+
+<rule>
+name: cumcm.model.0004
+description: 从第一性原理独立推导，不查官方解法；每式做极限退化检验
+status: active
+domain: cumcm
+stage: model
+priority: P0
+version: 1
+source: 总纲_3.1_独立推导
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      从几何/物理第一性原理推导，不查官方解法。
+  - type: instruct
+    bullet: |
+      每个公式做极限退化检验（如 α→0 退化为教科书公式）。
+  - type: check
+    pass_pattern: 极限退化|当.*时.*退化为|一致
+    fail_pattern: 推导.*(参考|照抄|直接套用)
+    message: 独立推导且完成极限退化检验，写明对应教科书极限。
+tags: [cumcm, model, first-principles]
+</rule>

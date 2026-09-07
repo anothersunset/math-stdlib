@@ -1,0 +1,27 @@
+---
+description: 同规模/同类型问题的已发表最优值作为外部参照
+globs: *.py,*.tex,*.md
+---
+
+# 最优性-文献对标
+
+没有外部参照的说法都是『效果显著/不显著』的自说自话。
+
+<rule>
+name: cumcm.optimality.0017
+description: 同规模/同类型问题的已发表最优值作为外部参照
+status: active
+domain: cumcm
+stage: optimality
+priority: P1
+version: 1
+source: 华数杯_文献对标
+filters:
+  - type: event
+    pattern: optimality
+actions:
+  - type: instruct
+    bullet: |
+      做文献对标：同规模/同类型问题的已发表最优值，或往届获奖队公开结果（OR-Library、DIMACS、packing benchmark、往届论文附录）。
+tags: [cumcm, optimality, benchmark]
+</rule>

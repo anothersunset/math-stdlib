@@ -1,0 +1,30 @@
+---
+description: 朴素做法（如平均水深等间距）vs 本文方案，量化差异
+globs: *.py,*.tex,*.md
+---
+
+# 最优性-基线对照必做
+
+基线对照既证明必要性，也预答『为什么不用简单方法』。
+
+<rule>
+name: cumcm.optimality.0016
+description: 朴素做法（如平均水深等间距）vs 本文方案，量化差异
+status: active
+domain: cumcm
+stage: optimality
+priority: P1
+version: 1
+source: 总纲_3.2_基线对照
+filters:
+  - type: event
+    pattern: optimality
+actions:
+  - type: instruct
+    bullet: |
+      做基线对照：朴素做法 vs 本文方案，量化差异。
+  - type: instruct
+    bullet: |
+      结论用『较基线改善X%』，而非孤立地给结果。
+tags: [cumcm, optimality, baseline]
+</rule>

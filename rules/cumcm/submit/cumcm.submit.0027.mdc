@@ -1,0 +1,30 @@
+---
+description: 未用/使用声明放参考文献前；使用则附AI工具使用详情.pdf（四要素）
+globs: *.py,*.tex,*.md
+---
+
+# 提交-AI使用声明
+
+隐瞒AI使用或伪造声明属严重违规；AI参与内容必须人工逐项审查核实。
+
+<rule>
+name: cumcm.submit.0027
+description: 未用/使用声明放参考文献前；使用则附AI工具使用详情.pdf（四要素）
+status: active
+domain: cumcm
+stage: submit
+priority: P0
+version: 1
+source: 官方2026_AI声明
+filters:
+  - type: event
+    pattern: submit
+actions:
+  - type: instruct
+    bullet: |
+      在参考文献之前写明AI声明（未使用/使用了，用途概述）。
+  - type: instruct
+    bullet: |
+      若使用AI，生成`AI工具使用详情.pdf`并放入支撑材料，至少含：工具名称版本、使用目的环节、提示方式与过程、对输出的采纳/人工修改/核验情况。
+tags: [cumcm, submit, ai-disclosure]
+</rule>

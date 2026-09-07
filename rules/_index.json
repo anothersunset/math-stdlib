@@ -1,0 +1,527 @@
+[
+  {
+    "id": "cumcm.meta.0028",
+    "title": "元规则-自改进协议",
+    "summary": "正确判断→写/更新规则；错误决策→及时优化规则；都记日志；draft→review→promote",
+    "description": "正确判断→写/更新规则；错误决策→及时优化规则；都记日志；draft→review→promote",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "meta",
+    "priority": "P0",
+    "version": 1,
+    "source": "自学习协议",
+    "tags": [
+      "cumcm",
+      "meta",
+      "self-improve"
+    ],
+    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\meta\\cumcm.meta.0028.mdc"
+  },
+  {
+    "id": "cumcm.meta.0029",
+    "title": "元规则-工具链自保",
+    "summary": "反斜杠被吃一层→用Write写文件；『open(w)/..』被拦截→print+重定向；只用相对路径",
+    "description": "反斜杠被吃一层→用Write写文件；『open(w)/..』被拦截→print+重定向；只用相对路径",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "meta",
+    "priority": "P1",
+    "version": 1,
+    "source": "总纲_七_工具链限制",
+    "tags": [
+      "cumcm",
+      "meta",
+      "toolchain"
+    ],
+    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\meta\\cumcm.meta.0029.mdc"
+  },
+  {
+    "id": "cumcm.model.0004",
+    "title": "建模-独立推导",
+    "summary": "从第一性原理独立推导，不查官方解法；每式做极限退化检验",
+    "description": "从第一性原理独立推导，不查官方解法；每式做极限退化检验",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "model",
+    "priority": "P0",
+    "version": 1,
+    "source": "总纲_3.1_独立推导",
+    "tags": [
+      "cumcm",
+      "model",
+      "first-principles"
+    ],
+    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\model\\cumcm.model.0004.mdc"
+  },
+  {
+    "id": "cumcm.model.0005",
+    "title": "建模-统一内核",
+    "summary": "多问共享同一几何/模型内核，后续问只做旋转/升级/推广",
+    "description": "多问共享同一几何/模型内核，后续问只做旋转/升级/推广",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "model",
+    "priority": "P1",
+    "version": 1,
+    "source": "总纲_3.1_统一内核",
+    "tags": [
+      "cumcm",
+      "model",
+      "unified-kernel"
+    ],
+    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\model\\cumcm.model.0005.mdc"
+  },
+  {
+    "id": "cumcm.model.0006",
+    "title": "建模-假设与符号",
+    "summary": "模型假设显式列出；符号表统一并标注单位",
+    "description": "模型假设显式列出；符号表统一并标注单位",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "model",
+    "priority": "P2",
+    "version": 1,
+    "source": "排版QA_10/优秀论文骨架",
+    "tags": [
+      "cumcm",
+      "model",
+      "assumptions"
+    ],
+    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\model\\cumcm.model.0006.mdc"
+  },
+  {
+    "id": "cumcm.optimality.0014",
+    "title": "最优性-证据链分级",
+    "summary": "区分可行解/预算内最优/上界/下界/严格最优，措辞与证据强度匹配，分栏表述不混用",
+    "description": "区分可行解/预算内最优/上界/下界/严格最优，措辞与证据强度匹配，分栏表述不混用",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "optimality",
+    "priority": "P0",
+    "version": 1,
+    "source": "总纲_3.2_证据链分级",
+    "tags": [
+      "cumcm",
+      "optimality",
+      "grading"
+    ],
+    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\optimality\\cumcm.optimality.0014.mdc"
+  },
+  {
+    "id": "cumcm.optimality.0015",
+    "title": "最优性-下界必给",
+    "summary": "没有非平凡下界不得说接近最优；给出下界并量化gap",
+    "description": "没有非平凡下界不得说接近最优；给出下界并量化gap",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "optimality",
+    "priority": "P0",
+    "version": 1,
+    "source": "华数杯_下界必给",
+    "tags": [
+      "cumcm",
+      "optimality",
+      "lower-bound"
+    ],
+    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\optimality\\cumcm.optimality.0015.mdc"
+  },
+  {
+    "id": "cumcm.optimality.0016",
+    "title": "最优性-基线对照必做",
+    "summary": "朴素做法（如平均水深等间距）vs 本文方案，量化差异",
+    "description": "朴素做法（如平均水深等间距）vs 本文方案，量化差异",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "optimality",
+    "priority": "P1",
+    "version": 1,
+    "source": "总纲_3.2_基线对照",
+    "tags": [
+      "cumcm",
+      "optimality",
+      "baseline"
+    ],
+    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\optimality\\cumcm.optimality.0016.mdc"
+  },
+  {
+    "id": "cumcm.optimality.0017",
+    "title": "最优性-文献对标",
+    "summary": "同规模/同类型问题的已发表最优值作为外部参照",
+    "description": "同规模/同类型问题的已发表最优值作为外部参照",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "optimality",
+    "priority": "P1",
+    "version": 1,
+    "source": "华数杯_文献对标",
+    "tags": [
+      "cumcm",
+      "optimality",
+      "benchmark"
+    ],
+    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\optimality\\cumcm.optimality.0017.mdc"
+  },
+  {
+    "id": "cumcm.optimality.0018",
+    "title": "最优性-敏感性/余量主动报告",
+    "summary": "口径敏感性与工程余量主动报告，不隐藏不利信息",
+    "description": "口径敏感性与工程余量主动报告，不隐藏不利信息",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "optimality",
+    "priority": "P2",
+    "version": 1,
+    "source": "总纲_3.2_口径敏感性",
+    "tags": [
+      "cumcm",
+      "optimality",
+      "sensitivity"
+    ],
+    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\optimality\\cumcm.optimality.0018.mdc"
+  },
+  {
+    "id": "cumcm.read_prob.0001",
+    "title": "读题-问题清单分解",
+    "summary": "把每问的已知/求/约束/交付列成清单，逐句过题面",
+    "description": "把每问的已知/求/约束/交付列成清单，逐句过题面",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "read_prob",
+    "priority": "P1",
+    "version": 1,
+    "source": "总纲_3.1_读题",
+    "tags": [
+      "cumcm",
+      "read_prob",
+      "checklist"
+    ],
+    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\read_prob\\cumcm.read_prob.0001.mdc"
+  },
+  {
+    "id": "cumcm.read_prob.0002",
+    "title": "读题-数据先验探索",
+    "summary": "加载数据文件并统计范围、分布、坡度/梯度、缺失",
+    "description": "加载数据文件并统计范围、分布、坡度/梯度、缺失",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "read_prob",
+    "priority": "P1",
+    "version": 1,
+    "source": "总纲_3.1_数据探索",
+    "tags": [
+      "cumcm",
+      "read_prob",
+      "data"
+    ],
+    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\read_prob\\cumcm.read_prob.0002.mdc"
+  },
+  {
+    "id": "cumcm.read_prob.0003",
+    "title": "指标词典-开赛即定",
+    "summary": "单位、时间起点、完成条件、统计对象、舍入规则、分母开赛第一天就定死",
+    "description": "单位、时间起点、完成条件、统计对象、舍入规则、分母开赛第一天就定死",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "read_prob",
+    "priority": "P1",
+    "version": 1,
+    "source": "提交检查表_一",
+    "tags": [
+      "cumcm",
+      "read_prob",
+      "indicators"
+    ],
+    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\read_prob\\cumcm.read_prob.0003.mdc"
+  },
+  {
+    "id": "cumcm.solve.0007",
+    "title": "求解-管线化+数字同源",
+    "summary": "几何内核→各问→独立校验→数字宏→插图→论文，数字单一来源注入",
+    "description": "几何内核→各问→独立校验→数字宏→插图→论文，数字单一来源注入",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "solve",
+    "priority": "P0",
+    "version": 1,
+    "source": "总纲_3.1_管线化",
+    "tags": [
+      "cumcm",
+      "solve",
+      "pipeline",
+      "single-source"
+    ],
+    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\solve\\cumcm.solve.0007.mdc"
+  },
+  {
+    "id": "cumcm.solve.0008",
+    "title": "求解-简单优先",
+    "summary": "先实现一个简单可行方案，再按需增加复杂度",
+    "description": "先实现一个简单可行方案，再按需增加复杂度",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "solve",
+    "priority": "P2",
+    "version": 1,
+    "source": "提交检查表_二",
+    "tags": [
+      "cumcm",
+      "solve",
+      "incremental"
+    ],
+    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\solve\\cumcm.solve.0008.mdc"
+  },
+  {
+    "id": "cumcm.solve.0009",
+    "title": "求解-算法升级阶梯",
+    "summary": "启发→多起点→ILS→LNS→元启发→精确法；连续2轮改进<0.5%必须升级或给出不升级的量化理由",
+    "description": "启发→多起点→ILS→LNS→元启发→精确法；连续2轮改进<0.5%必须升级或给出不升级的量化理由",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "solve",
+    "priority": "P0",
+    "version": 1,
+    "source": "华数杯_方法升级阶梯",
+    "tags": [
+      "cumcm",
+      "solve",
+      "escalation"
+    ],
+    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\solve\\cumcm.solve.0009.mdc"
+  },
+  {
+    "id": "cumcm.solve.0010",
+    "title": "求解-硬约束落地",
+    "summary": "硬约束在模型、代码、独立校验器中均有对应实现",
+    "description": "硬约束在模型、代码、独立校验器中均有对应实现",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "solve",
+    "priority": "P0",
+    "version": 1,
+    "source": "提交检查表_二",
+    "tags": [
+      "cumcm",
+      "solve",
+      "constraints"
+    ],
+    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\solve\\cumcm.solve.0010.mdc"
+  },
+  {
+    "id": "cumcm.submit.0025",
+    "title": "提交-四阶段检查表",
+    "summary": "赛前/建模中/成稿时/提交前2小时，每步可勾选，不能只凭『看起来没问题』通过",
+    "description": "赛前/建模中/成稿时/提交前2小时，每步可勾选，不能只凭『看起来没问题』通过",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "submit",
+    "priority": "P0",
+    "version": 1,
+    "source": "提交检查表_四阶段",
+    "tags": [
+      "cumcm",
+      "submit",
+      "checklist"
+    ],
+    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\submit\\cumcm.submit.0025.mdc"
+  },
+  {
+    "id": "cumcm.submit.0026",
+    "title": "提交-电子版硬性要求",
+    "summary": "单一未压缩PDF≤20MB、首页摘要专用页、无身份信息、无承诺书/编号页、支撑材料≤20MB ZIP/RAR",
+    "description": "单一未压缩PDF≤20MB、首页摘要专用页、无身份信息、无承诺书/编号页、支撑材料≤20MB ZIP/RAR",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "submit",
+    "priority": "P0",
+    "version": 1,
+    "source": "官方2026_电子版硬性要求",
+    "tags": [
+      "cumcm",
+      "submit",
+      "pdf",
+      "format"
+    ],
+    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\submit\\cumcm.submit.0026.mdc"
+  },
+  {
+    "id": "cumcm.submit.0027",
+    "title": "提交-AI使用声明",
+    "summary": "未用/使用声明放参考文献前；使用则附AI工具使用详情.pdf（四要素）",
+    "description": "未用/使用声明放参考文献前；使用则附AI工具使用详情.pdf（四要素）",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "submit",
+    "priority": "P0",
+    "version": 1,
+    "source": "官方2026_AI声明",
+    "tags": [
+      "cumcm",
+      "submit",
+      "ai-disclosure"
+    ],
+    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\submit\\cumcm.submit.0027.mdc"
+  },
+  {
+    "id": "cumcm.typeset.0023",
+    "title": "排版-QA十条",
+    "summary": "摘要一页/三线表全C列居中/图表[H]严格嵌入+四句式/needspace/生成表体LF+%转义/大标题居中中文序号/无独立结论章/参考文献编号章",
+    "description": "摘要一页/三线表全C列居中/图表[H]严格嵌入+四句式/needspace/生成表体LF+%转义/大标题居中中文序号/无独立结论章/参考文献编号章",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "typeset",
+    "priority": "P0",
+    "version": 1,
+    "source": "总纲_一_排版QA十条/六_排版速查",
+    "tags": [
+      "cumcm",
+      "typeset",
+      "latex"
+    ],
+    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\typeset\\cumcm.typeset.0023.mdc"
+  },
+  {
+    "id": "cumcm.typeset.0024",
+    "title": "排版-公式先说明再出现",
+    "summary": "按章编号，正文引用写式(X.Y)，符号来源逐一解释",
+    "description": "按章编号，正文引用写式(X.Y)，符号来源逐一解释",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "typeset",
+    "priority": "P2",
+    "version": 1,
+    "source": "样式指南_5_公式",
+    "tags": [
+      "cumcm",
+      "typeset",
+      "equations"
+    ],
+    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\typeset\\cumcm.typeset.0024.mdc"
+  },
+  {
+    "id": "cumcm.verify.0011",
+    "title": "校验-不共享逻辑",
+    "summary": "校验程序与求解程序不共享任何计算代码，用不同算法路径复核",
+    "description": "校验程序与求解程序不共享任何计算代码，用不同算法路径复核",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "verify",
+    "priority": "P0",
+    "version": 1,
+    "source": "总纲_3.3_独立校验",
+    "tags": [
+      "cumcm",
+      "verify",
+      "independent"
+    ],
+    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\verify\\cumcm.verify.0011.mdc"
+  },
+  {
+    "id": "cumcm.verify.0012",
+    "title": "校验-四类检验",
+    "summary": "极限退化、对称性、边界覆盖、约束取等四类检验",
+    "description": "极限退化、对称性、边界覆盖、约束取等四类检验",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "verify",
+    "priority": "P1",
+    "version": 1,
+    "source": "总纲_3.3_四类检验",
+    "tags": [
+      "cumcm",
+      "verify",
+      "edge"
+    ],
+    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\verify\\cumcm.verify.0012.mdc"
+  },
+  {
+    "id": "cumcm.verify.0013",
+    "title": "校验-稳定性证据",
+    "summary": "随机/启发式算法至少5-10组独立种子，报best/median/worst或区间",
+    "description": "随机/启发式算法至少5-10组独立种子，报best/median/worst或区间",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "verify",
+    "priority": "P0",
+    "version": 1,
+    "source": "华数杯_稳定性",
+    "tags": [
+      "cumcm",
+      "verify",
+      "stability",
+      "seeds"
+    ],
+    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\verify\\cumcm.verify.0013.mdc"
+  },
+  {
+    "id": "cumcm.write.0019",
+    "title": "写作-摘要1+N结构",
+    "summary": "总述+每问一段+验证/局限；关键句加粗；无未验证数字无过度表述",
+    "description": "总述+每问一段+验证/局限；关键句加粗；无未验证数字无过度表述",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "write",
+    "priority": "P0",
+    "version": 1,
+    "source": "样式指南_2_摘要1+N",
+    "tags": [
+      "cumcm",
+      "write",
+      "abstract"
+    ],
+    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\write\\cumcm.write.0019.mdc"
+  },
+  {
+    "id": "cumcm.write.0020",
+    "title": "写作-每问固定闭环",
+    "summary": "机制说明→模型→变量/约束/目标→求解→结果→解释→校验",
+    "description": "机制说明→模型→变量/约束/目标→求解→结果→解释→校验",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "write",
+    "priority": "P1",
+    "version": 1,
+    "source": "样式指南_4_固定闭环",
+    "tags": [
+      "cumcm",
+      "write",
+      "loop"
+    ],
+    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\write\\cumcm.write.0020.mdc"
+  },
+  {
+    "id": "cumcm.write.0021",
+    "title": "写作-图表是证据",
+    "summary": "一张图一个核心信息；先引用后出现；『看到→说明→决策』四句式",
+    "description": "一张图一个核心信息；先引用后出现；『看到→说明→决策』四句式",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "write",
+    "priority": "P1",
+    "version": 1,
+    "source": "样式指南_6_图表",
+    "tags": [
+      "cumcm",
+      "write",
+      "figures"
+    ],
+    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\write\\cumcm.write.0021.mdc"
+  },
+  {
+    "id": "cumcm.write.0022",
+    "title": "写作-结论与评价",
+    "summary": "不写空话；回答方案/关键指标/与基线对比/确定性vs受限/局限与下一步",
+    "description": "不写空话；回答方案/关键指标/与基线对比/确定性vs受限/局限与下一步",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "write",
+    "priority": "P2",
+    "version": 1,
+    "source": "样式指南_10_结论",
+    "tags": [
+      "cumcm",
+      "write",
+      "conclusion"
+    ],
+    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\write\\cumcm.write.0022.mdc"
+  }
+]

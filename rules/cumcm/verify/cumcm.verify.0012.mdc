@@ -1,0 +1,27 @@
+---
+description: 极限退化、对称性、边界覆盖、约束取等四类检验
+globs: *.py,*.tex,*.md
+---
+
+# 校验-四类检验
+
+只测主路径会让极端情况漏过大错误。四类检验覆盖最可能出错的角落。
+
+<rule>
+name: cumcm.verify.0012
+description: 极限退化、对称性、边界覆盖、约束取等四类检验
+status: active
+domain: cumcm
+stage: verify
+priority: P1
+version: 1
+source: 总纲_3.3_四类检验
+filters:
+  - type: event
+    pattern: verify
+actions:
+  - type: instruct
+    bullet: |
+      做四类检验：极限退化、对称性、边界覆盖、约束取等（间距+1cm即违约⇒每步取到约束上界）。
+tags: [cumcm, verify, edge]
+</rule>

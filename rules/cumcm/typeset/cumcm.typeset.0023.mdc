@@ -1,0 +1,36 @@
+---
+description: 摘要一页/三线表全C列居中/图表[H]严格嵌入+四句式/needspace/生成表体LF+%转义/大标题居中中文序号/无独立结论章/参考文献编号章
+globs: *.py,*.tex,*.md
+---
+
+# 排版-QA十条
+
+编译通过≠排版合格。排版细节决定评阅体验与最终得分。
+
+<rule>
+name: cumcm.typeset.0023
+description: 摘要一页/三线表全C列居中/图表[H]严格嵌入+四句式/needspace/生成表体LF+%转义/大标题居中中文序号/无独立结论章/参考文献编号章
+status: active
+domain: cumcm
+stage: typeset
+priority: P0
+version: 1
+source: 总纲_一_排版QA十条/六_排版速查
+filters:
+  - type: event
+    pattern: typeset
+actions:
+  - type: instruct
+    bullet: |
+      摘要严格一页；每次改动后重新渲染检查第1/2页分界。
+  - type: instruct
+    bullet: |
+      三线表所有列用C{宽度}居中；长表头用\shortstack断行；表体文件行尾LF、%转义为\%。
+  - type: instruct
+    bullet: |
+      图表全部[H]严格嵌入引出段与总结段之间；\section前加\needspace{30\baselineskip}防孤标题。
+  - type: instruct
+    bullet: |
+      大标题居中+中文序号（\ctexset section name={,、}）；无独立结论章；参考文献亦是编号章。
+tags: [cumcm, typeset, latex]
+</rule>

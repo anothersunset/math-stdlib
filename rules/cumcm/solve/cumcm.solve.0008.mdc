@@ -1,0 +1,30 @@
+---
+description: 先实现一个简单可行方案，再按需增加复杂度
+globs: *.py,*.tex,*.md
+---
+
+# 求解-简单优先
+
+一上来就上复杂模型会让调试成本陡增。先跑通基线，再逐步增强。
+
+<rule>
+name: cumcm.solve.0008
+description: 先实现一个简单可行方案，再按需增加复杂度
+status: active
+domain: cumcm
+stage: solve
+priority: P2
+version: 1
+source: 提交检查表_二
+filters:
+  - type: event
+    pattern: solve
+actions:
+  - type: instruct
+    bullet: |
+      先实现一个简单可行方案（baseline），跑通后再增加必要复杂度。
+  - type: instruct
+    bullet: |
+      记录基线结果，作为后续改进的对照。
+tags: [cumcm, solve, incremental]
+</rule>

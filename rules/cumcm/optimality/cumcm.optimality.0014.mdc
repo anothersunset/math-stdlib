@@ -1,0 +1,34 @@
+---
+description: 区分可行解/预算内最优/上界/下界/严格最优，措辞与证据强度匹配，分栏表述不混用
+globs: *.py,*.tex,*.md
+---
+
+# 最优性-证据链分级
+
+把「预算内最优」写成「全局最优」是评卷最反感也最常见的失分点。
+
+<rule>
+name: cumcm.optimality.0014
+description: 区分可行解/预算内最优/上界/下界/严格最优，措辞与证据强度匹配，分栏表述不混用
+status: active
+domain: cumcm
+stage: optimality
+priority: P0
+version: 1
+source: 总纲_3.2_证据链分级
+filters:
+  - type: event
+    pattern: optimality
+actions:
+  - type: instruct
+    bullet: |
+      严格区分五类口径：可行解/预算内最优/上界/下界/严格最优。
+  - type: instruct
+    bullet: |
+      论文用表格或明确分段区分「有证明的全局最优」与「搜索预算内最好」，不得在同一句话里混用『最优』。
+  - type: check
+    pass_pattern: 预算内最优|下界为|尚不能证明.*最优
+    fail_pattern: (启发|随机).*(跑|次).*(所以是最优|即为最优)|全局最优
+    message: 无下界/证明时只能写『搜索预算内最好』。
+tags: [cumcm, optimality, grading]
+</rule>

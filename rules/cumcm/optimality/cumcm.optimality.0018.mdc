@@ -1,0 +1,27 @@
+---
+description: 口径敏感性与工程余量主动报告，不隐藏不利信息
+globs: *.py,*.tex,*.md
+---
+
+# 最优性-敏感性/余量主动报告
+
+主动暴露敏感性比被评卷人发现更有利。
+
+<rule>
+name: cumcm.optimality.0018
+description: 口径敏感性与工程余量主动报告，不隐藏不利信息
+status: active
+domain: cumcm
+stage: optimality
+priority: P2
+version: 1
+source: 总纲_3.2_口径敏感性
+filters:
+  - type: event
+    pattern: optimality
+actions:
+  - type: instruct
+    bullet: |
+      主动报告口径敏感性（如换参考宽度±13%）与工程余量（预留δ余量+3%），不隐藏不利信息。
+tags: [cumcm, optimality, sensitivity]
+</rule>

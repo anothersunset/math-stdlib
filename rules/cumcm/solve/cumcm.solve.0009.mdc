@@ -1,0 +1,34 @@
+---
+description: 启发→多起点→ILS→LNS→元启发→精确法；连续2轮改进<0.5%必须升级或给出不升级的量化理由
+globs: *.py,*.tex,*.md
+---
+
+# 求解-算法升级阶梯
+
+在边际改进出现时就停止升级，是启发式算法失分的最常见原因。等级收敛后必须主动评估下一级。
+
+<rule>
+name: cumcm.solve.0009
+description: 启发→多起点→ILS→LNS→元启发→精确法；连续2轮改进<0.5%必须升级或给出不升级的量化理由
+status: active
+domain: cumcm
+stage: solve
+priority: P0
+version: 1
+source: 华数杯_方法升级阶梯
+filters:
+  - type: event
+    pattern: solve
+actions:
+  - type: instruct
+    bullet: |
+      按升级阶梯推进：构造性启发 → 多起点随机化 → 压实/后处理 → ILS → LNS → 元启发式组合 → 精确法。
+  - type: instruct
+    bullet: |
+      判据：连续2轮改进<0.5%且未尝试下一级方法 → 必须升级，或给出「为什么不升级」的量化理由（时间/规模）。
+  - type: check
+    pass_pattern: LNS|ILS|元启发|精确法|B&B|下界
+    fail_pattern: (边际改进).*就停止|连续2轮.*(未升级|未评估)
+    message: 连续2轮<0.5%未升级即视为过早收敛，必须升级或说明理由。
+tags: [cumcm, solve, escalation]
+</rule>

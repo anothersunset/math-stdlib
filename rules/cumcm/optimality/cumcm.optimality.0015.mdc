@@ -1,0 +1,34 @@
+---
+description: 没有非平凡下界不得说接近最优；给出下界并量化gap
+globs: *.py,*.tex,*.md
+---
+
+# 最优性-下界必给
+
+没有任何下界就宣称优，是说不出gap的『接近最优』，属于自说自话。
+
+<rule>
+name: cumcm.optimality.0015
+description: 没有非平凡下界不得说接近最优；给出下界并量化gap
+status: active
+domain: cumcm
+stage: optimality
+priority: P0
+version: 1
+source: 华数杯_下界必给
+filters:
+  - type: event
+    pattern: optimality
+actions:
+  - type: instruct
+    bullet: |
+      在宣称「预算内最优/接近极限」前，必须先给出至少一个非平凡下界（LP松弛、对偶可行函数、面积/体积下界、文献benchmark）。
+  - type: instruct
+    bullet: |
+      下界gap = (当前解-下界)/下界，必须在论文中量化报告。
+  - type: check
+    pass_pattern: 下界|松弛|gap|对偶|benchmark
+    fail_pattern: 接近(全局)?最优|(已达|接近).*极限
+    message: 给不出非平凡下界时，只能写『搜索预算内最好』。
+tags: [cumcm, optimality, lower-bound]
+</rule>

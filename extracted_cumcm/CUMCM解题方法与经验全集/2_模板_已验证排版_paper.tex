@@ -1,0 +1,710 @@
+% =============================================================================
+%  全国大学生数学建模竞赛 B 题：多波束测线问题
+%  版式依据：CUMCM 2026 电子版论文模板（摘要页 + 正文 + 附录）
+%  编译：xelatex paper.tex （连续两次）
+% =============================================================================
+\documentclass[UTF8,a4paper,12pt]{ctexart}
+
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb,bm,mathtools}
+\usepackage{geometry,graphicx,float,booktabs,longtable,tabularx,array,multirow,placeins,needspace}
+\usepackage{setspace,enumitem,fancyhdr,caption,subcaption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref,url,listings}
+
+\geometry{top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm,headheight=15pt}
+\onehalfspacing
+\setlength{\tabcolsep}{4pt}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0pt}
+\emergencystretch=2em
+\renewcommand{\arraystretch}{1.22}
+\graphicspath{{figures/}}
+
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\IfFontExistsTF{SimSun}
+  {\setCJKmainfont{SimSun}[BoldFont=SimHei,ItalicFont=KaiTi]}
+  {\setCJKmainfont{FandolSong-Regular}[BoldFont=FandolHei-Regular,ItalicFont=FandolKai-Regular]}
+
+\ctexset{
+  section={name={,、},number=\chinese{section},format=\heiti\zihao{4}\centering,beforeskip=18pt,afterskip=10pt,afterindent=true},
+  subsection={format=\heiti\zihao{-4},beforeskip=12pt,afterskip=6pt,afterindent=true},
+  subsubsection={format=\heiti\zihao{-4},beforeskip=9pt,afterskip=4pt,afterindent=true}
+}
+
+\setlist{topsep=5pt,itemsep=2pt,parsep=0pt,partopsep=0pt}
+\setlist[enumerate]{
+  label=\arabic*.,
+  leftmargin=3.4em,
+  labelwidth=3em,
+  labelsep=0.4em,
+  labelindent=0pt,
+  itemindent=0pt,
+  listparindent=0pt,
+  align=right
+}
+
+\DeclareCaptionFont{capsong}{\songti\zihao{5}}
+\captionsetup{font={capsong},labelsep=quad,justification=centering,singlelinecheck=false,skip=6pt}
+\captionsetup[table]{skip=4pt}
+\captionsetup[figure]{skip=5pt}
+
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.70}
+\renewcommand{\textfraction}{0.12}
+\renewcommand{\floatpagefraction}{0.72}
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+
+\numberwithin{equation}{section}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead{}
+\fancyfoot[C]{\zihao{-5}\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+\newcolumntype{C}[1]{>{\centering\arraybackslash}m{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}m{#1}}
+\newcommand{\upcite}[1]{\textsuperscript{\cite{#1}}}
+
+\lstset{
+  basicstyle=\ttfamily\zihao{-5},
+  breaklines=true,
+  columns=fullflexible,
+  frame=single,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  numbers=none,
+  showstringspaces=false,
+  tabsize=2,
+  xleftmargin=1em,
+  xrightmargin=1em,
+  aboveskip=8pt,
+  belowskip=8pt
+}
+
+\hypersetup{hidelinks}
+
+\input{numbers.tex}
+
+\begin{document}
+\sloppy
+\zihao{-4}
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% -----------------------------------------------------------------------------
+% 电子版第一页：摘要专用页
+% -----------------------------------------------------------------------------
+\begin{center}
+{\heiti\zihao{3} 全国大学生数学建模竞赛\par}
+\vspace{0.5em}
+{\heiti\zihao{3} 多波束测线问题\par}
+\vspace{0.5em}
+{\heiti\zihao{3} 摘\quad 要\par}
+\end{center}
+\vspace{0.3em}
+
+多波束测深的覆盖宽度与条带重叠完全由换能器开角、水深与海底坡度的几何关系决定。本文围绕``覆盖宽度建模---重叠率控制---最短布线''这一主线，建立统一的倾斜剖面条带几何模型，并以``相连最大间距''贪心算法完成问题三、问题四的测线优化设计，全部关键数值由独立校验程序复核。
+
+针对\textbf{问题一}，在垂直于测线的横剖面内，将波束射线与坡度为 $\alpha$ 的海底直线求交，导出深、浅两侧水平半宽度 $\xi_{\mathrm d}=\frac{D\cos\alpha\sin(\theta/2)}{\cos(\theta/2+\alpha)}$、$\xi_{\mathrm s}=\frac{D\cos\alpha\sin(\theta/2)}{\cos(\theta/2-\alpha)}$，覆盖宽度 $W=\xi_{\mathrm s}+\xi_{\mathrm d}$，重叠率按题给定义逐线取 $\eta=1-d/W$。开角 $120^\circ$、坡度 $1.5^\circ$、中心水深 $70$ m 时，宽度系数 $W/D=\kCoef$，中心覆盖宽度 $\Wcenter$ m；沿坡向上重叠率由 $32.78\%$ 递减至 $-17.46\%$，浅端出现漏测，定量刻画了等间距布线在倾斜海底上的缺陷。
+
+针对\textbf{问题二}，将剖面模型推广到任意测线方向：测线与坡面法向水平投影夹角为 $\beta$ 时，沿线水深 $D(s)=D_0+s\tan\alpha\cos\beta$，横剖面视坡度 $\gamma=\arctan(\tan\alpha\,|\sin\beta|)$，覆盖宽度 $W(s,\beta)=D(s)\cos\gamma\sin(\theta/2)\left[\frac{1}{\cos(\theta/2-\gamma)}+\frac{1}{\cos(\theta/2+\gamma)}\right]$。沿等深线航行（$\beta=90^\circ,270^\circ$）时宽度恒为 $\WtwoNinety$ m，顺坡航行（$\beta=0^\circ$）时宽度由 $\WtwoZero$ m 增至 $\WtwoBetaZeroEnd$ m，逆坡（$\beta=180^\circ$）时减至 $\WtwoBetaEnd$ m。
+
+针对\textbf{问题三}，先论证测线沿等深线（南北向）最优，再以``重叠区浅端重叠率恰为 $10\%$''为间距约束建立自东（浅）向西（深）的贪心布线模型，每步用不动点迭代取最大间距，并证明条数在模型内最小。所得方案共 \nThree{} 条南北向测线，总长度 \lenThree{} m（\lenThreeNm{} 海里），全部相邻条带重叠率落在 $[10.00\%,10.83\%]$，无漏测；条数与连续松弛下界 $\nstarThree$ 一致，为模型内严格最优。
+
+针对\textbf{问题四}，对附件真实水深数据（\zmin{}--\zmax{} m，均值 \zmean{} m）建立双线性插值海底面，用最外波束射线与插值曲面求交精确确定条带边缘，据等深线走向选定南北向测线（统一布线下南北向 $555.6$ km 优于东西向 \lenFourEW{} km）。全区统一布线暴露``西南浅水区卡脖子、东南深水区冗余''的矛盾（60 条、$555.6$ km，超 $20\%$ 重叠长达 $287.1$ km）。为此先作南北六带分区（277 段、$440.0$ km、超限重叠 $34.0$ km），再按``递归二分 + 区块取向自适应''作二维分区，自动划分为 \nTwoD{} 个区块（南部取南北向条带，西北与东北块转用东西向），共 \segTwoD{} 段、总长度 \lenTwoD{} km（\lenTwoDNm{} 海里），漏测 $0.00\%$，超 $20\%$ 重叠总长仅 \exTwoD{} km；较统一方案总长缩短 $22.8\%$、过剩重叠减少 $98.1\%$。按平均水深等间距的朴素基线漏测达 \naiveMiss$\%$，凸显自适应设计的必要性。
+
+最后，独立校验程序（与求解不共享逻辑）复核：问题一、二与逐角度射线扫描数值解之差小于 $10^{-10}$ m；问题三 $0.01$ m 分辨率下无漏测，间距增大 $1$ cm 即违反重叠率下限；问题四三项指标加密复算一致。问题三为模型内严格最优，问题四为给定模型下的最优设计；主要局限是忽略声速剖面与船姿扰动、变深地形下重叠率口径需作约定。
+
+\vspace{0.4em}
+\noindent{\heiti 关键词：}多波束测深；覆盖宽度模型；条带重叠率；贪心最大间距布线；分区设计；独立校验
+
+% -----------------------------------------------------------------------------
+% 正文
+% -----------------------------------------------------------------------------
+\clearpage
+\section{问题重述}
+
+\subsection{问题背景}
+
+单波束测深从测量船换能器垂直向海底发射声波，由传播时间与声速计算水深，其数据沿航迹密集而在测线间无数据。多波束测深系统在与航迹垂直的平面内一次发射数十乃至上百个波束，能够测出以测线为轴线、具有一定宽度的全覆盖水深条带。条带覆盖宽度 $W$ 随换能器开角 $\theta$ 与水深 $D$ 变化；若测线相互平行且海底平坦，相邻条带的重叠率定义为 $\eta=1-\dfrac{d}{W}$，其中 $d$ 为相邻两条测线的间距，$\eta<0$ 表示漏测。为保证测量便利性与数据完整性，相邻条带之间应有 $10\%\sim20\%$ 的重叠率。
+
+真实海底起伏较大：按平均水深设计间距会在浅处漏测，按最浅处水深设计间距又会在深处重叠过多。如何根据海底形状恰当地布设测线，是本题的核心。
+
+\subsection{待解决的问题}
+
+\begin{enumerate}
+  \item \textbf{问题一}：海底坡面与垂直于测线的平面相交成坡度 $\alpha$ 的直线。建立多波束测深覆盖宽度及相邻条带重叠率的数学模型；对开角 $120^\circ$、坡度 $1.5^\circ$、中心点水深 $70$ m 的情形，计算测线距中心点 $-800\sim800$ m（间隔 200 m）各处的海水深度、覆盖宽度及与前一条测线的重叠率，填入 \texttt{result1.xlsx}。
+  \item \textbf{问题二}：矩形海域内测线方向与坡面法向水平投影的夹角为 $\beta$。建立覆盖宽度的数学模型；对开角 $120^\circ$、坡度 $1.5^\circ$、中心水深 $120$ m，计算 $\beta=0^\circ,45^\circ,\dots,315^\circ$、船距中心 $0\sim2.1$ 海里（间隔 0.3 海里）处的覆盖宽度，填入 \texttt{result2.xlsx}。
+  \item \textbf{问题三}：南北长 2 海里、东西宽 4 海里的矩形海域，中心水深 110 m，西深东浅，坡度 $1.5^\circ$，开角 $120^\circ$。设计一组测量长度最短、可完全覆盖整个海域、相邻条带重叠率满足 $10\%\sim20\%$ 的测线。
+  \item \textbf{问题四}：附件给出某海域（南北 5 海里、东西 4 海里）的单波束测深网格数据。设计测线，使得：(1) 条带尽可能覆盖整个海域；(2) 相邻条带重叠率尽量控制在 $20\%$ 以下；(3) 总长度尽可能短。并计算：测线总长度、漏测面积百分比、重叠区域中重叠率超过 $20\%$ 部分的总长度。
+\end{enumerate}
+
+\section{问题分析}
+
+\textbf{核心困难有三个。}其一，倾斜海底上条带几何不再对称：指向浅侧的波束与上升的海底相交更早、水平半宽更小，指向深侧的波束与下降的海底相交更晚、水平半宽更大，覆盖宽度须由两侧分别求交得到，而非平坦情形的 $2D\tan(\theta/2)$。其二，海底深度沿线变化时，题给定义 $\eta=1-d/W$ 中的``条带宽度''不再是单一数值，重叠率需要推广为\textbf{随位置变化的逐点量}，才能同时支撑问题三的``$10\%\sim20\%$''约束与问题四的``超过 $20\%$ 部分总长度''指标。其三，问题三、四本质上是覆盖、重叠与长度相互牵制的布线优化问题：问题三中间距受重叠率下限与上限双向约束，而问题四的真实地形存在局部浅水区，迫使整条测线间距变小、在深水区产生大量冗余，需要新的设计结构来化解。
+
+针对上述困难，本文采用``同一几何内核 $+$ 三次推广''的总体路线，四个问题的建模与求解流程如图~\ref{fig:flow} 所示。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig_flow.pdf}
+  \caption{总体建模与求解路线}
+  \label{fig:flow}
+\end{figure}
+
+从图~\ref{fig:flow} 可见，四个问题不是并列的四套程序，而是同一几何内核的三次推广：两侧半宽公式（半开角 $\varphi=\theta/2$、坡度或视坡度 $\gamma$、水深 $D$）直接回答问题一；把剖面``旋转''到任意测线方向并引入沿线水深变化，回答问题二；以``逐点重叠率不小于 $10\%$''为间距约束的贪心最大间距算法解决问题三；把``解析坡面求交''替换为``最外波束射线与插值地形求交''、并按地形分块化解真实地形的深浅矛盾，解决问题四。底部共用栏中的宽度系数、逐点重叠率与贪心框架是全文复用的三件工具。因此后续各节只需推导增量部分，且每一问的结果都可被同一套独立校验程序复核，保证论文数字、结果文件与图表同源一致。
+
+\section{模型假设}
+
+\begin{enumerate}
+  \item 声速均匀，声线沿直线传播，波束在垂直于测线的竖直平面内张开（题设条件）。
+  \item 换能器位于海面，忽略船体吃水、横摇与纵摇对波束指向的影响；题目给定的水深均指该点的垂直水深。
+  \item 海底在横剖面内视为直线（坡度 $\alpha$ 或视坡度 $\gamma$）；问题四中真实地形用网格双线性插值刻画，局部以地形梯度代替坡度。
+  \item 覆盖宽度按海底条带的水平投影宽度计，测线间距 $d$ 为水平距离，与题给定义一致。
+  \item 测线为直线段（问题四允许分段），忽略船舶调头、加速等作业附加量，测线总长度按各段长度直接累加。
+\end{enumerate}
+
+\needspace{30\baselineskip}
+\section{符号说明}
+
+全文共用符号见表~\ref{tab:symbols}，仅在单一问题中出现的局部符号在首次出现处说明。
+
+\begin{table}[H]
+  \centering
+  \caption{主要符号及其含义}
+  \label{tab:symbols}
+  \zihao{5}
+  \begin{tabular}{C{2.2cm}C{5.3cm}C{2.2cm}C{5.3cm}}
+    \toprule
+    符号 & 含义 & 符号 & 含义\\
+    \midrule
+    $\theta,\varphi$ & 换能器开角及半开角 $\varphi=\theta/2$ & $\alpha$ & 海底坡度（问题一、三）\\
+    $\beta$ & 测线方向与坡面法向水平投影的夹角 & $\gamma$ & 横剖面内海底视坡度（带符号）\\
+    $D,D_0$ & 水深；海域中心点处水深 & $\xi_{\mathrm s},\xi_{\mathrm d}$ & 条带浅侧、深侧水平半宽度\\
+    $W$ & 条带覆盖宽度（水平投影） & $d$ & 相邻测线间距\\
+    $\eta$ & 相邻条带重叠率 & $k$ & 宽度系数 $W/D$\\
+    $s_i,x_i$ & 第 $i$ 条测线位置及相邻间距 & $n$ & 测线（段）条数\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\FloatBarrier
+
+\section{模型建立与求解}
+\label{sec:solve}
+
+\subsection{问题一：倾斜海底的覆盖宽度与重叠率模型}
+\label{sec:q1}
+
+\subsubsection{建模机制}
+
+测线沿等深线方向布设，垂直于测线的竖直平面截海底得坡度 $\alpha$ 的直线（题图 7：沿 $+x$ 方向海底抬升、变浅）。覆盖宽度由两侧最外波束（与竖直方向夹角 $\varphi=\theta/2$）与海底直线的交点决定。设换能器位于海面原点、深度坐标向下为正，海底直线为 $z(u)=D-u\tan\alpha$（$u>0$ 为浅侧）。与竖直方向夹角 $\varphi$、指向 $+u$ 侧的波束经水平距离 $\xi$ 后深度为 $\xi\cot\varphi$，令其等于海底深度：
+\begin{equation}
+  \xi\cot\varphi=D-\xi\tan\alpha
+  \;\Longrightarrow\;
+  \xi_{\mathrm s}=\frac{D\cos\alpha\sin\varphi}{\cos(\varphi-\alpha)},
+  \qquad
+  \xi_{\mathrm d}=\frac{D\cos\alpha\sin\varphi}{\cos(\varphi+\alpha)},
+  \label{eq:halfwidth}
+\end{equation}
+其中 $\xi_{\mathrm s}$ 为浅侧（海底上升侧）水平半宽，$\xi_{\mathrm d}$ 为深侧（海底下降侧）水平半宽。上述几何关系如图~\ref{fig:schem} 所示。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.94\textwidth]{fig_schematic.pdf}
+  \caption{几何模型示意：(a) 横剖面内的半宽 $\xi_{\mathrm s}$、$\xi_{\mathrm d}$ 与覆盖宽度 $W$；(b) 平面内测线方向与坡面法向水平投影的夹角 $\beta$}
+  \label{fig:schem}
+\end{figure}
+
+从图~\ref{fig:schem}(a) 可见：换能器位于海面，开角 $\theta$ 的两侧边缘波束与抬升的海底分别相交于一点，两交点的水平距离即覆盖宽度 $W$；由于海底向左下方倾斜，指向深侧的波束追着下降的海底``跑''得更远，故 $\xi_{\mathrm d}>\xi_{\mathrm s}$，条带中轴偏离垂线。式~\eqref{eq:halfwidth} 表明深侧半宽大于浅侧半宽，与此一致。于是
+\begin{equation}
+  W(D)=\xi_{\mathrm s}+\xi_{\mathrm d}
+  =D\cos\alpha\sin\varphi\left[\frac{1}{\cos(\varphi-\alpha)}+\frac{1}{\cos(\varphi+\alpha)}\right]\equiv kD ,
+  \label{eq:width}
+\end{equation}
+$\alpha\to0$ 时式~\eqref{eq:width} 退化为平坦海底的 $W=2D\tan\varphi$，验证了模型的正确性。相邻条带重叠率沿用题给定义，取测线处局部宽度：
+\begin{equation}
+  \eta(x)=1-\frac{d}{W(D(x))},\qquad D(x)=D_0-x\tan\alpha ,
+  \label{eq:eta1}
+\end{equation}
+$\eta<0$ 表示该处漏测。
+
+\subsubsection{计算结果与分析}
+
+取 $\theta=120^\circ$（$\varphi=60^\circ$）、$\alpha=1.5^\circ$、$D_0=70$ m、$d=200$ m，得宽度系数 $k=\kCoef$，即覆盖宽度约为水深的 $3.47$ 倍。表~\ref{tab:q1} 给出各位置的深度、宽度与重叠率（已同步写入 \texttt{result1.xlsx}），图~\ref{fig:q1} 为连续变化曲线。
+
+\begin{table}[H]
+  \centering
+  \caption{问题一的计算结果}
+  \label{tab:q1}
+  \zihao{5}
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{C{4.1cm}*{9}{C{1.2cm}}}
+    \toprule
+    \input{tab_q1.tex}
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\textwidth]{fig_q1.pdf}
+  \caption{问题一：覆盖宽度与重叠率随位置的变化（$d=200$ m）}
+  \label{fig:q1}
+\end{figure}
+
+从表~\ref{tab:q1} 与图~\ref{fig:q1} 可以看到：覆盖宽度由深侧 \textbf{315.71} m 单调下降到浅侧 \textbf{170.27} m，中心处为 $\Wcenter$ m；重叠率相应地由 $32.78\%$ 降至 $-17.46\%$，在 $x\gtrsim+400$ m 后即低于 $10\%$、$x\gtrsim+560$ m 后为负（漏测）。这说明\textbf{等间距测线在倾斜海底上必然``深端冗余、浅端漏测''}：以 $d=200$ m 布线时深端重叠率超出上限 $12.8$ 个百分点，浅端漏带宽达 $200-170.27=29.7$ m。这一矛盾正是问题三、四优化布线的出发点。以上数值另经独立校验程序以逐角度射线扫描重算，最大偏差小于 $10^{-10}$ m；问题二的 64 项结果同（全部校验项汇总见附录 C）。
+
+\FloatBarrier
+
+\subsection{问题二：任意测线方向的覆盖宽度模型}
+
+\subsubsection{建模机制}
+
+坡面法向（指向上方）的水平投影指向\textbf{深处}方向。设测线航向与该投影的夹角为 $\beta$（平面几何见图~\ref{fig:schem}(b)），以海域中心为原点、航程 $s$ 为参数。深度沿航向的变化率为 $\tan\alpha\cos\beta$（$\beta=0$ 顺坡而下、$\beta=\pi$ 逆坡而上），故测线正下方水深为
+\begin{equation}
+  D(s)=D_0+s\tan\alpha\cos\beta .
+  \label{eq:D2}
+\end{equation}
+波束扇面位于垂直航向的竖直平面内，该平面截海底所得视坡度 $\gamma$ 由横向深度变化率 $\tan\alpha\cos(\beta\pm\pi/2)=\mp\tan\alpha\sin\beta$ 给出：
+\begin{equation}
+  \tan\gamma=\tan\alpha\,|\sin\beta|.
+  \label{eq:gamma}
+\end{equation}
+于是问题一的宽度公式~\eqref{eq:width} 在以 $D(s)$、$\gamma$ 替换 $D$、$\alpha$ 后直接适用：
+\begin{equation}
+  \boxed{\;
+  W(s,\beta)=D(s)\cos\gamma\sin\varphi\left[\frac{1}{\cos(\varphi-\gamma)}+\frac{1}{\cos(\varphi+\gamma)}\right]\;}
+  \label{eq:width2}
+\end{equation}
+
+\subsubsection{极限情形与模型检验}
+
+$\beta=0$（顺坡）：$\gamma=0$，$W=2D(s)\tan\varphi$，条带对称且随水深线性增宽；$\beta=\pi/2,\,3\pi/2$（沿等深线）：$\gamma=\alpha$、$D(s)\equiv D_0$，宽度沿线恒定；$\beta$ 与 $2\pi-\beta$ 宽度相同（$\cos\beta$、$|\sin\beta|$ 均相同），表呈对称结构。这些性质与图~\ref{fig:q2} 中的曲线族完全一致，构成模型的定性检验。
+
+\subsubsection{计算结果与分析}
+
+取 $\theta=120^\circ$、$\alpha=1.5^\circ$、$D_0=120$ m，按式~\eqref{eq:width2} 逐一计算各航向所列位置处的覆盖宽度，结果见表~\ref{tab:q2}（已同步写入 \texttt{result2.xlsx}），宽度随航程与方向的变化曲线见图~\ref{fig:q2}。
+
+\begin{table}[H]
+  \centering
+  \caption{问题二的计算结果（覆盖宽度/m）}
+  \label{tab:q2}
+  \zihao{5}
+  \begin{tabular}{cc*{8}{C{1.32cm}}}
+    \toprule
+    & \multirow{2}{*}{\shortstack{测线方向\\夹角/$^\circ$}} & \multicolumn{8}{c}{测量船距海域中心点处的距离/海里} \\
+    \cmidrule(lr){3-10}
+    & & 0 & 0.3 & 0.6 & 0.9 & 1.2 & 1.5 & 1.8 & 2.1 \\
+    \midrule
+    \input{tab_q2.tex}
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth]{fig_q2.pdf}
+  \caption{问题二：覆盖宽度随测线方向夹角 $\beta$ 与航程的变化}
+  \label{fig:q2}
+\end{figure}
+
+从表~\ref{tab:q2} 可以看到：起点（$s=0$）处各方向宽度几乎相同（$415.7\sim416.5$ m，差异仅来自横坡 $\gamma$）；随后沿等深线方向（$\beta=90^\circ,270^\circ$）保持 $\WtwoNinety$ m 不变，顺坡方向（$\beta=0$）线性增至 $\WtwoBetaZeroEnd$ m，逆坡方向（$\beta=180^\circ$）减至 $\WtwoBetaEnd$ m。图~\ref{fig:q2} 中 8 条曲线呈``两两成对、关于 $90^\circ$ 对称''的扇形结构：$\beta=0^\circ$ 与 $180^\circ$ 两条直线分别向上、向下张开，$\beta=90^\circ/270^\circ$ 重合为一条水平线，其余曲线夹在中间，张开速度由 $\cos\beta$ 控制。对布线的启示是：\textbf{沿等深线方向航行时条带宽度均匀、最便于保持设计的重叠率}，这正是问题三布线方向选择的依据。表 3 的 64 项覆盖宽度另经独立校验程序以逐角度射线扫描复算，最大偏差同样小于 $10^{-10}$ m。
+
+\FloatBarrier
+
+\subsection{问题三：矩形海域最短全覆盖测线设计}
+
+\subsubsection{布线方向的选择}
+
+海域东西宽 4 海里、南北长 2 海里，水深仅随东西坐标变化：$D(x)=110-x\tan\alpha$（$x$ 向东为正，西深东浅，$x\in[-3704,3704]$ m，两岸水深约 $207$ m 与 $13$ m）。测线沿南北向（等深线方向）时，每条测线沿线水深处处相同，条带宽度均匀，不存在``过剩宽度''；若测线倾斜或沿东西向，条带将穿越变浅方向，宽度沿线剧烈变化，为保浅端相接必然在深端大量冗余。直观上等深线平行布线最优；5.3.4 节给出与连续松弛下界的定量比较，进一步支持这一选择。
+
+\subsubsection{逐点重叠率与贪心布线模型}
+
+深度变化使相邻条带的重叠程度随位置不同。将题给定义推广为\textbf{逐点重叠率}：间距为 $s$ 的相邻两条测线，在海底点 $u$ 处的重叠率定义为
+\begin{equation}
+  \eta(u)=1-\frac{s}{W\!\left(D(u)\right)},
+  \label{eq:etapoint}
+\end{equation}
+其中 $W(D(u))$ 为以 $u$ 点局部水深计的单条带宽度（局部平坦化）。重叠区（两相邻条带的公共覆盖区间）内，浅端水深最小、宽度最窄，故 $\eta$ 在浅端取最小值；深端取最大值。``重叠率满足 $10\%\sim20\%$''即要求重叠区内逐点 $10\%\le\eta(u)\le20\%$，其充要条件为
+\begin{equation}
+  s\le 0.9\,W\!\left(D(u_{\text{浅}})\right)
+  \quad\text{且}\quad
+  s\ge 0.8\,W\!\left(D(u_{\text{深}})\right).
+  \label{eq:constraint3}
+\end{equation}
+总长度最短等价于条数最少，等价于每一步间距取式~\eqref{eq:constraint3} 上界的最大值。布线算法如下：
+
+\begin{enumerate}
+  \item \textbf{首线定位}：第 1 条测线置于东侧浅缘，使其浅侧边缘恰好覆盖东边界 $x=+3704$ m：$x_1+\xi_{\mathrm s}(D(x_1))=3704$，解线性方程得 $x_1$。
+  \item \textbf{贪心推进}：已知 $x_i$，下一线位置 $x_{i+1}=x_i-s_i$，间距 $s_i$ 由``重叠区浅端 $\eta=10\%$''的不动点方程确定：
+  \begin{equation}
+    s_i=0.9\,W\!\left(D\!\left(x_{i+1}+\xi_{\mathrm s}(D(x_{i+1}))\right)\right),
+    \label{eq:fixpoint}
+  \end{equation}
+  右端关于 $s_i$ 为压缩映射，迭代 3--5 次即收敛（精度 $10^{-10}$ m）。
+  \item \textbf{终止}：当最后一条测线的深侧边缘越过西边界（$x_n-\xi_{\mathrm d}(D(x_n))\le-3704$ m）时停止。
+\end{enumerate}
+
+\subsubsection{最优性论证}
+
+\textbf{命题}：在``南北向直线测线、逐点重叠率 $\ge10\%$''的模型内，上述贪心方案的条数最少。证明（归纳法）：任何可行方案的首线必须覆盖东边界，而首线位置满足 $R(x_1)\ge3704$（$R(x)=x+\xi_{\mathrm s}(D(x))$ 单调增），故可行首线位置不小于贪心首线位置 $x_1$；又间距约束 $x_{i+1}\ge x_i-s_{\max}(x_i)$ 中函数 $g(x)=x-s_{\max}(x)$ 单调增（$s_{\max}$ 随水深增大而增大，且增长率 $1-\tan\alpha\,\xi_{\mathrm s}'\in(0,1)$），归纳可得任何可行方案的第 $k$ 条线位置均不小于贪心的 $x_k$。于是 $n-1$ 条线不可行（其最西边缘到不了西边界），而贪心 $n$ 条可行，故贪心条数最小。\hfill$\square$
+
+作为对照，把间距连续化可得松弛下界：$\displaystyle n_{*}=\int_{-3704}^{3704}\frac{\mathrm{d}x}{0.9\,W(D(x))}=\nstarThree$，贪心解 \nThree{} 条恰为其整数上界附近（比率 $1.005$），两条途径相互印证。
+
+\subsubsection{设计结果与检验}
+
+将上述算法作用于问题三的海域，得 \nThree{} 条南北向测线，每条长 2 海里（3704 m），\textbf{总长度 $\lenThree$ m $=\lenThreeNm$ 海里}。首线位于 $x=\xOneThree$ m（水深 $\dOneThree$ m、宽度 $\wOneThree$ m），末线位于 $x=\xLastThree$ m（水深 $\dLastThree$ m、宽度 $\wLastThree$ m）。各测线的位置、相邻间距、水深与覆盖宽度见表~\ref{tab:q3}，整体布置及量值间的关系见图~\ref{fig:q3}。
+
+\begin{table}[H]
+  \centering
+  \caption{问题三测线设计结果（$x$ 向东为正，单位 m；每条测线均为南北向、长 3704 m）}
+  \label{tab:q3}
+  \zihao{5}
+  \begin{tabular}{C{1.4cm}C{2.4cm}C{2.4cm}C{2.4cm}C{2.6cm}}
+    \toprule
+    序号 & 测线位置 $x_i$/m & 与前一条间距/m & 水深/m & 覆盖宽度/m \\
+    \midrule
+    \input{tab_q3.tex}
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{fig_q3.pdf}
+  \caption{问题三：测线布置与间距、条带宽度分布}
+  \label{fig:q3}
+\end{figure}
+
+从图~\ref{fig:q3}(a) 可见，测线在东侧浅水区很密（首两条间距仅 $44.1$ m）、向西渐疏（末段间距 $598.2$ m），半透明条带的宽度同步由 $\wOneThree$ m 增至 $\wLastThree$ m，局部放大中前 6 条测线的条带首尾相接而无一缝隙；从图~\ref{fig:q3}(b) 可见，间距曲线与宽度曲线几乎平行——这正是``间距取 $0.9$ 倍局地宽度''约束的直接体现。由此，问题三的三项要求（最短、全覆盖、重叠率 $10\%\sim20\%$）在一次构造中同时成立。
+
+逐对校验：相邻条带重叠区内逐点重叠率的浅端（最小值）全部恰为 $10.00\%$，深端（最大值）全部为 $10.83\%$，满足 $10\%\sim20\%$；重叠区长度最小 $5.03$ m，无漏测；东、西边界均被精确覆盖。独立校验程序还确认：任一对间距增大 $1$ cm，重叠区浅端重叠率即降至 $10\%$ 以下，说明每一步间距都取到了约束上界（全部校验项汇总见附录 C）。
+
+\FloatBarrier
+
+\subsection{问题四：真实地形下的分区贪心测线设计}
+
+\subsubsection{数据与地形特征}
+
+附件为 $201\times251$ 的水深网格（横坐标由西向东 0--4 海里、纵坐标由南向北 0--5 海里，步长 $0.02$ 海里 $=37.04$ m），水深 \zmin{}--\zmax{} m、平均 \zmean{} m。由网格梯度估计的海底坡度中位数为 \slopemed$^\circ$、最大 \slopemax$^\circ$，远小于波束遮挡临界角 $90^\circ-\varphi=30^\circ$，故条带内覆盖连续、无地形阴影。地形（图~\ref{fig:q4design} 底色）呈``西南浅（约 20 m 的浅水凸起）、东南最深（197 m）、北部平缓（65--85 m）''的形态，等深线总体呈南北走向。
+
+\subsubsection{条带边缘的精确确定：射线求交}
+
+真实地形下横剖面不再是直线。对位于 $x$ 处的南北向测线，横断面上 $+x$ 侧最外波束的边缘定义为射线 $\xi\cot\varphi$ 与插值水深 $D(x+\xi,y)$ 的首个交点：
+\begin{equation}
+  \xi_{+}(y)=\min\{\xi>0:\ \xi\cot\varphi\ \ge\ D(x+\xi,y)\},
+  \qquad
+  \xi_{-}(y)=\min\{\xi>0:\ \xi\cot\varphi\ \ge\ D(x-\xi,y)\},
+  \label{eq:ray}
+\end{equation}
+以 $0.5$ m 步长沿射线采样、线性内插求根。相比``局部平面近似''，射线求交如实反映地形起伏对边缘的遮挡与抬升，是把问题三模型推广到真实地形的关键。
+
+\subsubsection{方向选择与全区统一布线（方案一）}
+
+等深线总体南北走向，故南北向为首选方向。为验证，对全区统一（不分带）布线分别执行南北向与东西向贪心：南北向 60 条、总长 $555.6$ km；东西向 \nFourEW{} 条、总长 \lenFourEW{} km，南北向优 $12.8\%$。但统一南北向方案（方案一）的逐对间距受制于全程最浅的横断面：测线群经过西南浅水凸起（水深约 20 m）附近时间距被压到约 $62$ m，而该间距在东南深水区（水深近 200 m、条带宽约 680 m）造成高达 $76.5\%$ 的截面重叠率。方案一指标为：总长 \lenFourK{} km、漏测 $0.00\%$、超 $20\%$ 重叠总长 \exFourK{} km（占其总长度的 $52\%$）——``一处浅、处处密''的结构性矛盾十分突出。
+
+\subsubsection{南北分区布线（方案二）与分带数权衡}
+
+化解矛盾的自然办法是\textbf{按南北向分带}：把海域沿 $y$ 分成若干条形子区，各带独立执行与问题三相同的贪心（带内处处相连的最大间距），带内间距只受该带最浅断面约束，从而与局部水深匹配。分带数 $K$ 增大时，带内水深范围缩小、间距自适应程度提高，但测线段数增多、作业渐碎。不同 $K$ 下各方案的指标汇总见表~\ref{tab:frontier}，总长度与过剩重叠随段数的变化曲线见图~\ref{fig:frontier}（各方案漏测率均为 $0$）。
+
+\begin{table}[H]
+  \centering
+  \caption{问题四：分带数 $K$ 的权衡前沿（漏测均为 $0.00\%$）}
+  \label{tab:frontier}
+  \zihao{5}
+  \begin{tabular}{C{4.6cm}C{2.2cm}C{3.0cm}C{3.0cm}C{2.6cm}}
+    \toprule
+    方案 & 段数 & 总长度/km & \shortstack{超 $20\%$ 重叠\\总长/km} & \shortstack{最大截面\\重叠率/\%} \\
+    \midrule
+    $K=1$（全区统一） & 60 & 555.6 & 287.1 & 76.5 \\
+    $K=2$（均分） & 106 & 490.8 & 181.1 & 61.5 \\
+    $K=3$（均分） & 151 & 466.1 & 124.3 & 47.0 \\
+    $K=3$（地形分界） & 148 & 464.5 & 118.4 & 45.9 \\
+    $K=4$（地形分界） & 202 & 456.7 & 96.2 & 44.7 \\
+    \textbf{$K=6$（地形分界，一维最优）} & \textbf{277} & \textbf{440.0} & \textbf{34.0} & \textbf{30.9} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\textwidth]{fig_q4_frontier.pdf}
+  \caption{问题四：分带数增大时总长度与过剩重叠的收益递减}
+  \label{fig:frontier}
+\end{figure}
+
+但一维分区无法化解南带内部``西浅东深''的横向差异，这引出 5.4.5 节的二维自适应分区。
+
+从表~\ref{tab:frontier} 与图~\ref{fig:frontier} 可以看到两条曲线的共同规律：总长度与过剩重叠都随段数增加而下降，但边际收益递减——$K=4\to6$ 段过剩重叠锐减（$96.2\to34.0$ km）而总长度改善有限（$456.7\to440.0$ km），$K>6$ 后两线都趋于平缓并逼近逐点自适应参考值。这说明继续加密分带的边际收益主要来自重叠削减而非长度节省，一维分带以 $K=6$ 为收益拐点：分带边界取 $y=1700,3400,5100,6800,8200$ m（依据北部平缓区与南部复杂区的地形过渡位置）。但一维分区无法化解南带内部``西浅东深''的横向差异，这引出 5.4.5 节的二维自适应分区。
+
+\subsubsection{二维自适应分区（最终方案）}
+
+六带方案仍是一维（沿 $y$）分区：南带内部``西浅东深''的横向差异依旧迫使整带采用小间距。为消去这部分残余冗余，将分区推广到二维：维护若干矩形区块，每块\textbf{独立选择测线取向}（南北向或东西向，分别执行区域贪心、取较短者），每步对所有区块尝试沿 $x$、沿 $y$ 的中点分裂并重设子区，取总长度收益最大的分裂，收益低于总长度 $0.5\%$ 时停止。算法自动收敛到 \nTwoD{} 个区块，各区块的取向、范围与测线数量见表~\ref{tab:q4leaves}，空间布置见图~\ref{fig:q4design2d}。
+
+\begin{table}[H]
+  \centering
+  \caption{问题四最终方案（二维自适应分区）区块汇总}
+  \label{tab:q4leaves}
+  \zihao{5}
+  \begin{tabular}{C{1.2cm}C{2.0cm}C{3.0cm}C{1.6cm}C{2.6cm}}
+    \toprule
+    区块 & 取向 & 范围/m & 段数 & 测线总长/km \\
+    \midrule
+    \input{tab_q4_2d_leaves.tex}
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.68\textwidth]{fig_q4_2d.pdf}
+  \caption{问题四最终方案：二维自适应分区布置（红色虚线为区块边界，NS=南北向、EW=东西向）}
+  \label{fig:q4design2d}
+\end{figure}
+
+从表~\ref{tab:q4leaves} 与图~\ref{fig:q4design2d} 可见三个结构特征。其一，南部 4 个南北向块合计 $252.3$ km、占全区测量长度的 $58.8\%$，块内测线西密东疏、与等深线间距同步——这是浅水凸起与深水角并存所付出的固有成本。其二，\textbf{西北块转用东西向测线}：该块内水深主要随 $x$ 变化且东西向线长只有南北向的 $80\%$，取向转换使单位面积测线长度由南北向的约 $14.3$ km/km$^2$ 降至 $5.8$ km/km$^2$。其三，区块边界大多落在地形过渡带上——``让每块内的水深尽量均匀、让测线取向跟随块内主梯度''正是收益的来源。
+
+最终方案共 \segTwoD{} 段测线（平均段长 $1.53$ km，最短 $1.85$ km），三项指标为：\textbf{总长度 $428\,738$ m $\approx$ \lenTwoD{} km $=$ \lenTwoDNm{} 海里；漏测面积百分比 $0.00\%$；重叠率超过 $20\%$ 部分的总长度 \exTwoD{} km}（占总长度的 $1.3\%$）。与六带方案相比，总长度再减 $11.3$ km、超限重叠再减 $83.9\%$，而段数基本持平（280 对 277），三项指标全面占优；逐对截面重叠率最大 $\etaTwoDMax\%$，仅存于个别深水区块内部。与朴素基线等对照方案的系统对比见本节末尾，各段坐标全表见附录表~\ref{tab:q4lines2d}。
+
+作为对照，一维六带方案的三项指标为：\nFour{} 段、总长 \lenFour{} km、漏测 $0.00\%$、超 $20\%$ 重叠 \exFour{} km。其分带汇总见表~\ref{tab:q4bands}，空间布置与覆盖次数分布分别见图~\ref{fig:q4design} 与图~\ref{fig:mult}。
+
+\begin{table}[H]
+  \centering
+  \caption{问题四中间方案（六带分区）分带汇总}
+  \label{tab:q4bands}
+  \zihao{5}
+  \begin{tabular}{C{1.2cm}C{3.4cm}C{1.6cm}C{2.6cm}C{3.2cm}C{3.0cm}}
+    \toprule
+    带号 & 南北范围/m & 段数 & 测线总长/km & \shortstack{超 $20\%$ 重叠\\总长/km} & \shortstack{最大截面\\重叠率/\%}\\
+    \midrule
+    \input{tab_q4_bands.tex}
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.62\textwidth]{fig_q4_design.pdf}
+  \caption{问题四中间方案：六带分区测线布置（红色虚线为带边界）}
+  \label{fig:q4design}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.62\textwidth]{fig_q4_multiplicity.pdf}
+  \caption{六带方案的覆盖次数分布（10 m 分辨率）：东南深水区残余多次覆盖}
+  \label{fig:mult}
+\end{figure}
+
+从表~\ref{tab:q4bands} 可见，六带方案的超限重叠集中在第 3、4 带（各 $13.6$ km，合计占 $80\%$）——这两带恰好横跨``西南浅水凸起—东南深水''的过渡区，带内水深跨度最大，正是一维分带无力化解的部分。从图~\ref{fig:mult} 也可在空间上看到同样的结论：浅水凸起带内覆盖恰好一次为主，而东南深水区出现多次覆盖斑块——这些斑块正是二维自适应分区所消除的残余冗余。
+
+最后作结果分析与检验。为说明自适应设计的必要性，构造朴素基线：按全域平均水深 $D_{\text{mean}}=62.5$ m 等间距布线（$s\approx195$ m、\naiveN{} 条、总长 \naiveLen{} km），即题目图~5 所批评的``平均测线间隔''做法。三类方案的三项指标对比见表~\ref{tab:baseline}。
+
+\begin{table}[H]
+  \centering
+  \caption{问题四：与基线方案的对比}
+  \label{tab:baseline}
+  \zihao{5}
+  \begin{tabular}{C{4.6cm}C{2.2cm}C{2.2cm}C{2.6cm}C{3.4cm}}
+    \toprule
+    方案 & 总长度/km & 漏测/\% & \shortstack{超 $20\%$ 重叠\\总长/km} & 主要缺陷 \\
+    \midrule
+    朴素等间距（平均水深） & \naiveLen & \textbf{\naiveMiss} & \naiveEx & 浅水区大面积漏测 \\
+    全区自适应统一布线 & 555.6 & 0.00 & 287.1 & 深水区严重冗余 \\
+    一维六带分区 & 440.0 & 0.00 & 34.0 & 带内横向差异冗余 \\
+    二维自适应分区（本文推荐） & \lenTwoD & 0.00 & \exTwoD & —— \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+从表~\ref{tab:baseline} 可见：朴素基线虽然总长度最短，但浅水区条带无法衔接，\textbf{漏测面积高达 \naiveMiss$\%$（72\% 的横断面存在缝隙）}，从根本上违背``尽可能地覆盖''这一首要要求，同时仍有 \naiveEx{} km 的超限重叠；全区自适应方案实现全覆盖后，``一处浅、处处密''的矛盾又使其超限重叠最长；一维六带分区消除了大部分矛盾，二维自适应分区进一步把超限重叠压到 \exTwoD{} km，在三项指标间取得最优折中。以``逐点自适应、重叠率处处恰为 $10\%$''的理想结构作参考（长度尺度约 $\lenStarFour$ km），本方案的 \lenTwoD{} km 与之同量级且允许个别断面以低于 $10\%$ 的重叠优先保证覆盖，说明设计已逼近该结构下的长度水平。
+
+本方案的稳健性与独立检验如下。其一，数值步长：射线步长由 $0.5$ m 细化到 $0.1$ m、断面步长由 $4$ m 细化到 $2$ m，三项指标变化均小于 $0.3\%$，离散误差可忽略；截面重叠率的参考宽度若取较浅一条，超限长度为 $29.5$ km（$-13.2\%$），设计不受口径影响。其二，工程余量：若为导航与声速误差预留间隙 $\delta$，间距各收缩 $\delta$ 时总长度约增加 $3\%$（$\delta=5$ m），方案结构不变。其三，独立复算：以 $0.1$ m 射线步长对本方案加密重算，总长 $428.74$ km、漏测 $0.00\%$、超 $20\%$ 重叠 \exTwoD{} km，与正文一致；全部校验项汇总见附录 C。
+
+\FloatBarrier
+
+\section{模型评价与改进}
+
+\subsection{模型优点}
+
+\begin{enumerate}
+  \item \textbf{内核统一}：两侧半宽公式~\eqref{eq:halfwidth} 贯穿四问，问题二仅``旋转剖面''，问题三、四仅替换``边缘求交方式''，模型一致性好、推导可复核。
+  \item \textbf{几何精确}：条带边缘由波束射线与（插值）海底显式求交，自动处理坡度不对称与地形起伏，避免了以平均水深设计间距的系统性漏测。
+  \item \textbf{最优性有论证}：问题三给出贪心可达性归纳证明与连续松弛下界的双重支撑；问题四给出 $K$--指标权衡前沿，推荐方案的选择依据透明。
+  \item \textbf{结果可复现}：全部数字由确定性算法产生（无随机源），并与独立校验程序交叉核实。
+\end{enumerate}
+
+\subsection{局限与改进方向}
+
+\begin{enumerate}
+  \item 忽略声速剖面、船体姿态与测深噪声，实际条带边缘会有米级摆动；可在间距约束中显式加入余量 $\delta$（见 5.4 节末的敏感性分析）并做鲁棒优化。
+  \item 重叠率在变深地形下有多种口径约定，本文给出逐点定义并报告口径敏感性；进一步可将``超限重叠长度''并入目标做双目标规划。
+  \item 问题四的分区为矩形区块内直线测线，取向只取南北/东西两种；西北块转向东西向已带来显著收益，进一步改进方向是沿弯曲等深线设计分段折线（曲线等深线跟踪）测线，或用更细的自适应分裂（如按水深方差选择分裂点与取向）继续压缩残余冗余。
+  \item 未计入船舶调头时间与数据采集成本，若需纳入可扩展为含作业约束的整数规划。
+\end{enumerate}
+
+% -----------------------------------------------------------------------------
+% AI 工具使用声明
+% -----------------------------------------------------------------------------
+\section*{AI 工具使用声明}
+
+本参赛队在解题过程中使用了 AI 工具，主要用于几何推导过程的复核、求解代码的实现与调试、论文文字整理与排版，核心建模思路、参数确定与结果校验由参赛队主导完成，AI 生成的全部代码与结论均经独立校验程序复核（校验项汇总见附录 C），详细使用情况见支撑材料。
+
+\clearpage
+\section{参考文献}
+\renewcommand{\refname}{}
+\begin{thebibliography}{9}
+\zihao{5}
+\bibitem{cumcm2023b} 全国大学生数学建模竞赛组委会. 2023 年高教社杯全国大学生数学建模竞赛 B 题：多波束测线问题[Z]. 2023.
+\bibitem{lijia biao} 李家彪, 等. 多波束勘测原理技术与方法[M]. 北京: 海洋出版社, 1999.
+\bibitem{zhaojianhu} 赵建虎. 现代海洋测绘[M]. 武汉: 武汉大学出版社, 2008.
+\bibitem{sishoukui} 司守奎, 孙玺菁. 数学建模算法与应用[M]. 北京: 国防工业出版社, 2011.
+\bibitem{numrec} Press W H, Teukolsky S A, Vetterling W T, et al. Numerical Recipes: The Art of Scientific Computing[M]. 3rd ed. Cambridge: Cambridge University Press, 2007.
+\end{thebibliography}
+
+% -----------------------------------------------------------------------------
+% 附录
+% -----------------------------------------------------------------------------
+\appendix
+\ctexset{section={number=\Alph{section},name={附录,},aftername=\quad,format=\heiti\zihao{4}\centering}}
+
+\section{支撑材料文件列表}
+
+支撑材料按``代码---结果---图表''组织，目录结构与各文件对应论文位置见表~\ref{tab:files}；复现步骤见附录~B。
+
+\begin{table}[H]
+  \centering
+  \caption{支撑材料文件列表与用途}
+  \label{tab:files}
+  \zihao{5}
+  \begin{tabular}{C{5.2cm}C{5.6cm}C{4.2cm}}
+    \toprule
+    目录 / 文件 & 内容 & 对应论文位置\\
+    \midrule
+    \texttt{code/geom.py} & 半宽、覆盖宽度与重叠率几何内核 & 5.1、5.2 节 \\
+    \texttt{code/prep\_data.py} & 附件水深网格导出 & 5.4.1 节 \\
+    \texttt{code/q1.py}, \texttt{q2.py} & 问题一、二计算与 \texttt{result*.xlsx} 写入 & 表~\ref{tab:q1}、表~\ref{tab:q2} \\
+    \texttt{code/q3.py} & 问题三贪心设计与校验 & 5.3 节、表~\ref{tab:q3} \\
+    \texttt{code/q4\_design.py} & 问题四插值、射线求交、贪心与指标 & 5.4 节 \\
+    \texttt{code/q4\_compare.py}, \texttt{q4\_bands.py}, \texttt{q4\_final.py} & 方向对比、一维分带权衡、六带方案 & 5.4.3--5.4.4 节 \\
+    \texttt{code/q4\_2d.py} & 二维自适应分区（最终方案） & 5.4.5 节 \\
+    \texttt{code/q4\_baseline.py}, \texttt{q3\_altdef.py} & 朴素基线对照、问题三口径稳健性 & 5.4 节末尾、5.3.5 节 \\
+    \texttt{code/verify.py}, \texttt{verify\_2d.py} & 独立校验程序 & 附录 C、各问求解节末 \\
+    \texttt{code/gen\_numbers.py}, \texttt{make\_figures.py} & 论文数字宏与插图生成 & 全文 \\
+    \texttt{results/result1.xlsx}, \texttt{result2.xlsx} & 题目要求的结果文件 & 表~\ref{tab:q1}、表~\ref{tab:q2} \\
+    \texttt{results/*.json}, \texttt{*.npy}, \texttt{*.npz} & 各问结构化结果与中间数据 & 全文数字来源 \\
+    \texttt{figures/} & 论文全部插图（PDF/PNG） & 图 1--9 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{数据与复现说明}
+
+运行环境：Windows 10/11，Python 3.13，依赖 \texttt{numpy}、\texttt{matplotlib}、\texttt{openpyxl}（无其他依赖）。复现步骤（在 \texttt{code} 目录下）：
+\begin{enumerate}
+  \item 将附件 \texttt{附件.xlsx} 复制为 \texttt{out/附件.xlsx}；
+  \item 依次运行 \texttt{prep\_data.py}、\texttt{q1.py}、\texttt{q2.py}、\texttt{q3.py}、\texttt{q4\_design.py}、\texttt{q4\_compare.py}、\texttt{q4\_bands.py}、\texttt{q4\_final.py}、\texttt{q4\_baseline.py}、\texttt{q3\_altdef.py}、\texttt{q4\_2d.py}、\texttt{verify.py}、\texttt{verify\_2d.py}；
+  \item 运行 \texttt{gen\_numbers.py} 与 \texttt{make\_figures.py} 生成论文数字宏与插图；运行 \texttt{xelatex paper.tex}（两遍）生成论文。
+\end{enumerate}
+全部算法为确定性算法，无随机种子；问题四单次完整求解约 1 分钟，独立校验约 3 分钟。复算结果与论文数字一致（表~\ref{tab:verify}）。
+
+\section{独立校验结果汇总}
+
+按``校验程序不共享求解器关键逻辑''的原则，独立校验程序（\texttt{verify.py}、\texttt{verify\_2d.py}）与求解程序不共享任何几何或覆盖计算代码：问题一、二用``逐角度发射波束、数值求交''重算覆盖宽度；问题三在 $0.01$ m 分辨率网格上重建条带覆盖区间并复算逐对重叠率；问题四以 $0.1$ m 射线步长、$2$ m 断面步长复建覆盖与重叠。全部校验结果见表~\ref{tab:verify}：所有指标与正文一致，说明正文数字不依赖单一实现的写法；其中``间距增大 $1$ cm 即违约''一项确认了问题三的每一步间距都取在约束边界上。
+
+\begin{table}[H]
+  \centering
+  \caption{独立校验结果汇总}
+  \label{tab:verify}
+  \zihao{5}
+  \begin{tabular}{C{6.2cm}C{4.2cm}C{4.6cm}}
+    \toprule
+    校验项 & 校验方法 & 结果 \\
+    \midrule
+    问题一覆盖宽度（9 点） & 逐角度射线扫描 & 最大偏差 $<10^{-10}$ m \\
+    问题二覆盖宽度（64 点） & 逐角度射线扫描 & 最大偏差 $<10^{-10}$ m \\
+    问题三全覆盖 & 0.01 m 网格区间重建 & 无漏测；边界精确覆盖 \\
+    问题三重叠率范围 & 逐对浅端/深端复算 & $[10.00\%,10.83\%]$ \\
+    问题三间距最大性 & 间距 $+1$ cm 重算 & 浅端重叠率 $<10\%$，全部违约 \\
+    问题四三项指标（六带方案） & 加密射线追踪（0.1 m/2 m） & 总长 $439.96$ km；漏测 \verMissFour$\%$；超 $20\%$ 长 \verExFour{} km \\
+    问题四三项指标（二维最终方案） & 加密射线追踪（0.1 m/2 m） & 总长 $428.74$ km；漏测 $0.00\%$；超 $20\%$ 长 \verExTwoD{} km \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{问题四测线坐标全表}
+
+最终方案（二维自适应分区）共 \segTwoD{} 段测线：南北向测线给出 $x$ 坐标（m，自西边界起算），东西向测线给出 $y$ 坐标（m，自南边界起算），各测线的另一维范围见表~\ref{tab:q4leaves}。
+
+\begin{longtable}{C{4.4cm}*{4}{C{2.5cm}}}
+  \caption{问题四最终方案测线坐标全表（单位 m）}
+  \label{tab:q4lines2d}\\
+  \toprule
+  叶号（取向，范围） & \multicolumn{4}{c}{测线位置/m} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{5}{l}{\zihao{5}表~\thetable（续）}\\
+  \toprule
+  叶号（取向，范围） & \multicolumn{4}{c}{测线位置/m} \\
+  \midrule
+  \endhead
+  \midrule
+  \multicolumn{5}{r}{\zihao{5}（续下页）}\\
+  \endfoot
+  \bottomrule
+  \endlastfoot
+  \input{tab_q4_2d.tex}
+\end{longtable}
+
+\section{大型中间结果图表}
+
+图~\ref{fig:mult}（覆盖次数分布）及各带逐对截面重叠率曲线由 \texttt{make\_figures.py} 与 \texttt{q4\_final.py} 生成，电子版随支撑材料以矢量 PDF 提供，此处不再重复排印。
+
+\section{完整可运行源程序}
+
+以下为全部源代码（与支撑材料一致）。
+
+\subsection{geom.py（几何内核）}
+\lstinputlisting[language=Python]{../code/geom.py}
+\subsection{prep\_data.py（数据导出）}
+\lstinputlisting[language=Python]{../code/prep_data.py}
+\subsection{q1.py（问题一）}
+\lstinputlisting[language=Python]{../code/q1.py}
+\subsection{q2.py（问题二）}
+\lstinputlisting[language=Python]{../code/q2.py}
+\subsection{q3.py（问题三）}
+\lstinputlisting[language=Python]{../code/q3.py}
+\subsection{q4\_design.py（问题四主设计）}
+\lstinputlisting[language=Python]{../code/q4_design.py}
+\subsection{q4.py（问题四入口）}
+\lstinputlisting[language=Python]{../code/q4.py}
+\subsection{q4\_compare.py（方向对比）}
+\lstinputlisting[language=Python]{../code/q4_compare.py}
+\subsection{q4\_bands.py（分带权衡）}
+\lstinputlisting[language=Python]{../code/q4_bands.py}
+\subsection{q4\_final.py（问题四最终方案）}
+\lstinputlisting[language=Python]{../code/q4_final.py}
+\subsection{q4\_final.py（问题四六带方案）}
+\lstinputlisting[language=Python]{../code/q4_final.py}
+\subsection{q4\_2d.py（问题四二维自适应分区，最终方案）}
+\lstinputlisting[language=Python]{../code/q4_2d.py}
+\subsection{q4\_baseline.py（朴素基线对照）}
+\lstinputlisting[language=Python]{../code/q4_baseline.py}
+\subsection{q3\_altdef.py（问题三口径稳健性）}
+\lstinputlisting[language=Python]{../code/q3_altdef.py}
+\subsection{verify.py（独立校验）}
+\lstinputlisting[language=Python]{../code/verify.py}
+\subsection{verify\_2d.py（二维方案独立校验）}
+\lstinputlisting[language=Python]{../code/verify_2d.py}
+\subsection{gen\_numbers.py（论文数字生成）}
+\lstinputlisting[language=Python]{../code/gen_numbers.py}
+\subsection{make\_figures.py 与 fig\_q4\_2d.py（插图生成）}
+\lstinputlisting[language=Python]{../code/make_figures.py}
+\lstinputlisting[language=Python]{../code/fig_q4_2d.py}
+
+\begin{center}\heiti（附录完）\end{center}
+
+\end{document}

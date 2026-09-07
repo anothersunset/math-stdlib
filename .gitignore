@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Conversation / agent export artifacts
+conversation_*
+*.conversation
+
+# Raw archive copies of the source corpus (the extracted/cleaned text lives in
+# _docs/ and extracted_cumcm/, so the zip itself is redundant bloat).
+*.zip
+*.rar
+*.7z
+
+# OS noise
+Thumbs.db
+.DS_Store

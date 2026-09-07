@@ -1,0 +1,30 @@
+---
+description: 硬约束在模型、代码、独立校验器中均有对应实现
+globs: *.py,*.tex,*.md
+---
+
+# 求解-硬约束落地
+
+只有模型里写了硬约束而代码/校验器没实现，等于没约束。
+
+<rule>
+name: cumcm.solve.0010
+description: 硬约束在模型、代码、独立校验器中均有对应实现
+status: active
+domain: cumcm
+stage: solve
+priority: P0
+version: 1
+source: 提交检查表_二
+filters:
+  - type: event
+    pattern: solve
+actions:
+  - type: instruct
+    bullet: |
+      每条硬约束必须在模型、代码、独立校验器三处均有对应实现。
+  - type: instruct
+    bullet: |
+      软偏好单独列出，与硬约束区分，不混为一谈。
+tags: [cumcm, solve, constraints]
+</rule>

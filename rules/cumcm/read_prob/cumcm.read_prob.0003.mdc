@@ -1,0 +1,34 @@
+---
+description: 单位、时间起点、完成条件、统计对象、舍入规则、分母开赛第一天就定死
+globs: *.py,*.tex,*.md
+---
+
+# 指标词典-开赛即定
+
+指标口径不一致是评卷时最常见的扣分点。先在团队内统一，再写进论文。
+
+<rule>
+name: cumcm.read_prob.0003
+description: 单位、时间起点、完成条件、统计对象、舍入规则、分母开赛第一天就定死
+status: active
+domain: cumcm
+stage: read_prob
+priority: P1
+version: 1
+source: 提交检查表_一
+filters:
+  - type: event
+    pattern: read_prob
+actions:
+  - type: instruct
+    bullet: |
+      建立指标词典：单位 / 时间起点 / 完成条件 / 统计对象 / 舍入规则 / 分母。
+  - type: instruct
+    bullet: |
+      每一问目标与指标先写明再做，避免口径混用。
+  - type: check
+    pass_pattern: 单位.*口径
+    fail_pattern: 口径(不明|混用|自相矛盾)
+    message: 先统一指标口径再建模。
+tags: [cumcm, read_prob, indicators]
+</rule>

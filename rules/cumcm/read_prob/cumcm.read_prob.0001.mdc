@@ -1,0 +1,39 @@
+---
+description: 把每问的已知/求/约束/交付列成清单，逐句过题面
+globs: *.py,*.tex,*.md
+---
+
+# 读题-问题清单分解
+
+数模失分往往源于漏读一问的约束或交付物。开题先建立每问的可执行契约，避免边做边猜。
+
+<rule>
+name: cumcm.read_prob.0001
+description: 把每问的已知/求/约束/交付列成清单，逐句过题面
+status: active
+domain: cumcm
+stage: read_prob
+priority: P1
+version: 1
+source: 总纲_3.1_读题
+filters:
+  - type: event
+    pattern: read_prob
+actions:
+  - type: instruct
+    bullet: |
+      逐句读题面，把每一问的「已知 / 求 / 约束 / 交付」写成清单，缺一不可。
+  - type: instruct
+    bullet: |
+      任务拆分前先确认交付物形态（数值表/多项式/方案/xlsx）。
+  - type: check
+    pass_pattern: 已知.*求.*约束.*交付
+    fail_pattern: 已知|求|约束|交付.*(缺失|未列)
+    message: 问题清单不完整，先补齐四要素再动手。
+examples:
+  - input: |
+      一问要求设计航线使覆盖最深，只写'求航线'
+    output: |
+      已知：测线几何/覆盖规则；求：航线参数；约束：重叠率保证、地形限制；交付：航线表
+tags: [cumcm, read_prob, checklist]
+</rule>

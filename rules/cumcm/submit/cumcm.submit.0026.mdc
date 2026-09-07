@@ -1,0 +1,33 @@
+---
+description: 单一未压缩PDF≤20MB、首页摘要专用页、无身份信息、无承诺书/编号页、支撑材料≤20MB ZIP/RAR
+globs: *.py,*.tex,*.md
+---
+
+# 提交-电子版硬性要求
+
+电子版格式违规会直接失去评奖资格，务必在提交前逐条对照官方要求。
+
+<rule>
+name: cumcm.submit.0026
+description: 单一未压缩PDF≤20MB、首页摘要专用页、无身份信息、无承诺书/编号页、支撑材料≤20MB ZIP/RAR
+status: active
+domain: cumcm
+stage: submit
+priority: P0
+version: 1
+source: 官方2026_电子版硬性要求
+filters:
+  - type: event
+    pattern: submit
+actions:
+  - type: instruct
+    bullet: |
+      参赛论文=单一PDF或Word（建议PDF），未压缩、≤20MB；第一页必须是摘要专用页。
+  - type: instruct
+    bullet: |
+      电子版不含承诺书/编号专用页；除摘要页外全文不含身份信息；页边距≥2.5cm，页码从摘要页1开始居中。
+  - type: instruct
+    bullet: |
+      支撑材料用WinRAR压成RAR/ZIP、≤20MB，含可运行源码、数据资料、较大中间结果图表。
+tags: [cumcm, submit, pdf, format]
+</rule>

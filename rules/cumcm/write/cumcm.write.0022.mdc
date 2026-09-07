@@ -1,0 +1,30 @@
+---
+description: 不写空话；回答方案/关键指标/与基线对比/确定性vs受限/局限与下一步
+globs: *.py,*.tex,*.md
+---
+
+# 写作-结论与评价
+
+『模型很好、效果很好』没有信息量。结论要能回答五个具体问题。
+
+<rule>
+name: cumcm.write.0022
+description: 不写空话；回答方案/关键指标/与基线对比/确定性vs受限/局限与下一步
+status: active
+domain: cumcm
+stage: write
+priority: P2
+version: 1
+source: 样式指南_10_结论
+filters:
+  - type: event
+    pattern: write
+actions:
+  - type: instruct
+    bullet: |
+      结论回答：每问方案、关键指标、较基线改善、哪些是确定性结论/哪些受限、主要局限与下一步。
+  - type: instruct
+    bullet: |
+      评价先写已验证机制与证据，再写未验证的推广可能。
+tags: [cumcm, write, conclusion]
+</rule>

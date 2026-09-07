@@ -1,0 +1,33 @@
+---
+description: 正确判断→写/更新规则；错误决策→及时优化规则；都记日志；draft→review→promote
+globs: *.py,*.tex,*.md
+---
+
+# 元规则-自改进协议
+
+这条规则让 stdlib 自身会成长：每次干预后的正确做法沉淀为规则，错误及时修正，避免重蹈覆辙。
+
+<rule>
+name: cumcm.meta.0028
+description: 正确判断→写/更新规则；错误决策→及时优化规则；都记日志；draft→review→promote
+status: active
+domain: cumcm
+stage: meta
+priority: P0
+version: 1
+source: 自学习协议
+filters:
+  - type: event
+    pattern: meta
+actions:
+  - type: instruct
+    bullet: |
+      干预后若判断正确：把该做法写成/更新一条规则（learn --type success）。
+  - type: instruct
+    bullet: |
+      若判断错误：立即强化对应规则（learn --type failure 提优先级+加check门）。
+  - type: instruct
+    bullet: |
+      新规则默认进 _drafts/，人工/代理复核后 promote 到正式区；每条学习都写入 logs/learn/<date>.md。
+tags: [cumcm, meta, self-improve]
+</rule>
