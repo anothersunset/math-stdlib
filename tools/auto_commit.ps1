@@ -36,13 +36,16 @@ param(
     [switch]$YesPush
 )
 
-$ErrorActionPreference = "Stop"
+# 'Continue' so git's stderr chatter (warnings, usage text) never hard-stops the
+# script; we only throw when a git command actually returns non-zero.
+$ErrorActionPreference = "Continue"
 
 function Invoke-Git {
-    param([string[]]$Args)
-    & git @Args
-    if ($LASTEXITCODE -ne 0) {
-        throw "git $($Args -join ' ') failed (exit $LASTEXITCODE)"
+    param([string[]]$GitArgs)
+    $out = & git @GitArgs 2>&1
+    $code = $LASTEXITCODE
+    if ($code -ne 0) {
+        throw "git $($GitArgs -join ' ') failed (exit $code): $out"
     }
 }
 
