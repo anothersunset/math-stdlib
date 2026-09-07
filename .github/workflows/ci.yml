@@ -1,0 +1,50 @@
+name: CI
+
+# The quality feedback loop, automated:
+#   1. unit tests (schema/index/pipe/learn/gate)
+#   2. rebuild the rule index, then audit the stdlib itself (id unique, fields valid)
+#   3. a pipeline-render smoke test and a quality-gate smoke test
+#   4. optional SonarQube static analysis of engine/ + tools/ (enable with secrets)
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Rebuild rule index
+        run: python -m engine.index
+
+      - name: Audit stdlib (id unique / fields valid / index fresh)
+        run: python tools/check_stdlib.py
+
+      - name: Pipeline render smoke test
+        run: python -m engine.pipe read_prob model solve --domain cumcm > "$RUNNER_TEMP/pipe.txt" && test -s "$RUNNER_TEMP/pipe.txt"
+
+      - name: Quality-gate smoke test
+        run: python tools/quality_gate.py --text "已知：测线几何；求：航线；约束：重叠率、地形限制。用解析式独立复核，偏差<1e-10。" --stage verify --json
+
+      - name: MCP server -- check + list tools
+        run: |
+          python tools/mcp_server.py --check
+          python tools/mcp_server.py --list-tools
+
+      - name: SonarQube static analysis (optional)
+        if: ${{ secrets.SONAR_TOKEN != '' && secrets.SONAR_HOST_URL != '' }}
+        uses: SonarSource/sonarqube-scan-action@v5
+        with:
+          projectBaseDir: .
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}

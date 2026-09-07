@@ -14,13 +14,18 @@
 任何改动后，用下面的命令确认没有回归（都在仓库根目录执行）：
 
 ```bash
+python -m unittest discover -s tests -v                 # 单元测试（反馈闭环）
+python tools/check_stdlib.py                            # stdlib 自审计（id 唯一/字段合法/索引新鲜）
 python -m engine.index                                  # 重建索引，验证全部规则可解析
 python -m engine.pipe --stages-only                     # 阶段列表
 python -m engine.pipe read_prob model solve --domain cumcm   # 管道渲染
-python -c "from engine import schema,index,pipe,learn; print('ok')"
+python tools/mcp_server.py --check                      # MCP 服务自检
+python -c "from engine import schema,index,pipe,learn,gate; print('ok')"
 ```
 
-`engine/` 是纯标准库实现，**禁止引入第三方依赖**。若确需依赖，先在 README 里写明。
+- **质量闭环**：改 `check` 门时，用 `tools/quality_gate.py --file <产物> --stage <stage>`
+  自动验证产出是否仍满足；改规则库结构时，`tools/check_stdlib.py` 必须通过。
+- `engine/` 是纯标准库实现，**禁止引入第三方依赖**。若确需依赖，先在 README 里写明。
 
 ## 2. 规则文件约定（`rules/**/*.mdc`）
 
@@ -70,9 +75,15 @@ python -c "from engine import schema,index,pipe,learn; print('ok')"
 
 ## 7. 新增/修改文件的落位
 
-- 引擎逻辑 → `engine/`。
+- 引擎逻辑 → `engine/`（`schema/index/pipe/learn` + 反馈闭环内核 `gate`）。
 - 手工整理的正式规则 → `rules/cumcm/<stage>/`。
 - 自动生成的草稿 → `rules/_drafts/`。
-- 可复用脚本 → `tools/`（`ingest_docs.py`、`auto_commit.ps1`）。
+- 可复用脚本 → `tools/`：
+  - `ingest_docs.py`（批量导入语料→草稿）
+  - `auto_commit.ps1`（自动提交/推送）
+  - `mcp_server.py`（把 stdlib 暴露给其他 agent 调用的 MCP server）
+  - `quality_gate.py` / `check_stdlib.py`（反馈闭环 CLI）
+- 单元测试 → `tests/`（`unittest discover -s tests`）。
 - 学习日志 → `logs/learn/`。
+- 静态分析配置 → `sonar-project.properties`；CI → `.github/workflows/ci.yml`。
 - 说明文档 → `README.md`（架构/用法）、`AGENTS.md`（本约定）。

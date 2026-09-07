@@ -1,0 +1,196 @@
+"""Quality gate + self-audit for the rule stdlib.
+
+This is the "feedback loop" half of the design. Two jobs:
+
+quality_gate(text)
+    Run every active rule's ``check`` action against a produced artifact / text
+    (an answer, a model, a line of code, a section of the paper). Each check has
+    a ``pass_pattern`` (evidence that must be present) and a ``fail_pattern``
+    (a known violation). We classify each check as:
+
+        pass        evidence present, no violation
+        missing     required evidence absent (pass_pattern didn't match)
+        violation   fail_pattern matched
+
+    This is a *static analysis of the agent's output*: it never runs the model,
+    it just inspects the text against the rules you own, so you stay in control
+    of output quality rather than trusting the model's self-report.
+
+audit()
+    Validate the rule corpus itself (the stdlib's own "SonarQube gate"): every
+    .mdc must parse, carry a name/stage/priority/actions, use a valid stage and
+    priority, have a unique id, and the generated rules/_index.json must be
+    fresh relative to the files on disk.
+
+Both functions depend only on the standard library and the rest of engine/.
+"""
+from __future__ import annotations
+
+import os
+import re
+from typing import Dict, List, Optional
+
+from . import index, schema
+
+VALID_PRIORITIES = {"P0", "P1", "P2", "P3"}
+VALID_STATUS = {"active", "draft", "deprecated"}
+
+
+def _rule_status(check: dict, text: str) -> str:
+    """Classify one check action against ``text``."""
+    fail = (check.get("fail_pattern") or "").strip()
+    if fail:
+        try:
+            if re.search(fail, text):
+                return "violation"
+        except re.error:
+            pass
+    passp = (check.get("pass_pattern") or "").strip()
+    if passp:
+        try:
+            if not re.search(passp, text):
+                return "missing"
+        except re.error:
+            pass
+    return "pass"
+
+
+def quality_gate(text: str, *, stage: Optional[str] = None, domain: str = "cumcm",
+                 include_drafts: bool = False,
+                 min_priority: Optional[str] = None) -> Dict:
+    """Run the rule ``check`` gates against ``text``.
+
+    Returns a dict with per-rule results and an aggregate summary, e.g.::
+
+        {
+          "rules": [{"id", "title", "stage", "priority", "status", "checks": [...]}],
+          "summary": {"total", "pass", "missing", "violation"}
+        }
+    """
+    if not text:
+        raise ValueError("quality_gate needs non-empty text to analyze")
+    rules = index.query(stage=stage, domain=domain, include_drafts=include_drafts)
+    if min_priority:
+        order = index.PRIORITY_ORDER
+        rules = [r for r in rules
+                 if order.get(r.get("priority", "P2"), 9) <= order.get(min_priority, 9)]
+
+    results: List[Dict] = []
+    summary = {"total": 0, "pass": 0, "missing": 0, "violation": 0}
+    for meta in rules:
+        path = meta.get("path")
+        rule = schema.load(path) if path else None
+        if rule is None:
+            continue
+        checks = [a for a in rule.actions if a.get("type") == "check"]
+        if not checks:
+            continue
+        per_check = []
+        statuses = []
+        for c in checks:
+            st = _rule_status(c, text)
+            per_check.append({
+                "pass_pattern": c.get("pass_pattern", ""),
+                "fail_pattern": c.get("fail_pattern", ""),
+                "message": c.get("message", ""),
+                "status": st,
+            })
+            statuses.append(st)
+        if "violation" in statuses:
+            overall = "violation"
+        elif "missing" in statuses:
+            overall = "missing"
+        else:
+            overall = "pass"
+        summary["total"] += 1
+        summary[overall] += 1
+        results.append({
+            "id": rule.id, "title": rule.title, "stage": rule.stage,
+            "priority": rule.priority, "status": overall, "checks": per_check,
+        })
+    # order: violations first, then missing, then pass; by priority then id
+    k = {"violation": 0, "missing": 1, "pass": 2}
+    results.sort(key=lambda r: (k.get(r["status"], 3), r["id"]))
+    return {"rules": results, "summary": summary}
+
+
+def audit() -> Dict:
+    """Validate the whole rule corpus (the stdlib's own quality gate)."""
+    errors: List[str] = []
+    seen: Dict[str, str] = {}
+    stats = {"total": 0, "active": 0, "draft": 0, "deprecated": 0, "errors": 0}
+
+    for path in index._discover_files(index.RULES_DIR):
+        rule = schema.load(path)
+        if rule is None:
+            errors.append(f"failed to parse: {path}")
+            continue
+        stats["total"] += 1
+        stats[rule.status] = stats.get(rule.status, 0) + 1
+        for e in schema.validate(rule):
+            errors.append(f"{os.path.relpath(path, index.ROOT)}: {e}")
+        if rule.stage not in index.STAGES:
+            errors.append(f"{os.path.relpath(path, index.ROOT)}: unknown stage '{rule.stage}'")
+        if rule.priority not in VALID_PRIORITIES:
+            errors.append(f"{os.path.relpath(path, index.ROOT)}: invalid priority '{rule.priority}'")
+        if rule.status not in VALID_STATUS:
+            errors.append(f"{os.path.relpath(path, index.ROOT)}: invalid status '{rule.status}'")
+        if rule.id in seen:
+            errors.append(f"duplicate rule id '{rule.id}' ({seen[rule.id]} & {path})")
+        else:
+            seen[rule.id] = path
+
+    # index freshness: does _index.json cover exactly the on-disk .mdc files?
+    on_disk = {p: True for p in index._discover_files(index.RULES_DIR)}
+    if os.path.exists(index.INDEX_PATH):
+        import json
+        with open(index.INDEX_PATH, encoding="utf-8") as fh:
+            indexed = json.load(fh)
+        indexed_paths = {r.get("path") for r in indexed}
+        indexed_ids = {r.get("id") for r in indexed}
+        if indexed_paths != set(on_disk):
+            missing = set(on_disk) - indexed_paths
+            extra = indexed_paths - set(on_disk)
+            # tolerate absolute vs relative path mismatch
+            norm = lambda s: os.path.normpath(s.replace("\\", "/"))
+            if not (set(map(norm, on_disk)) == set(map(norm, indexed_paths))):
+                errors.append(f"rules/_index.json is stale or out of sync "
+                              f"(missing {len(missing)}, extra {len(extra)})")
+        if seen and set(seen) != indexed_ids:
+            errors.append("rules/_index.json ids do not match the rule files; run `python -m engine.gate` build")
+    else:
+        errors.append("rules/_index.json missing; run `python -m engine.index`")
+
+    stats["errors"] = len(errors)
+    return {"stats": stats, "errors": errors, "ok": len(errors) == 0}
+
+
+def rebuild_index_if_needed() -> None:
+    """Rebuild rules/_index.json when it is stale; used by audit consumers."""
+    import json
+    on_disk = set(index._discover_files(index.RULES_DIR))
+    if not os.path.exists(index.INDEX_PATH):
+        index.build()
+        return
+    with open(index.INDEX_PATH, encoding="utf-8") as fh:
+        try:
+            indexed = json.load(fh)
+        except ValueError:
+            index.build()
+            return
+    norm = lambda s: os.path.normpath(s.replace("\\", "/"))
+    if set(map(norm, on_disk)) != set(map(norm, {r.get("path") for r in indexed})):
+        index.build()
+
+
+if __name__ == "__main__":
+    import sys
+    if hasattr(sys.stdout, "reconfigure"):
+        try:
+            sys.stdout.reconfigure(encoding="utf-8")
+        except Exception:
+            pass
+    res = audit()
+    print(f"audited {res['stats']['total']} rules; ok={res['ok']}; errors={res['stats']['errors']}")
+    for e in res["errors"]:
+        print("  - " + e)

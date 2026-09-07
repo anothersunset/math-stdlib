@@ -1,0 +1,286 @@
+"""MCP stdio server exposing the rule stdlib as tools for other agents.
+
+This is what lets Claude Code / Codex / any Model Context Protocol client *call*
+your stdlib. It speaks MCP over stdio using only the standard library (newline-
+delimited JSON-RPC 2.0), so there is no third-party dependency to install and no
+network port to open — the host agent spawns this process and talks to it over
+stdin/stdout.
+
+Configure it:
+  * Claude Code:  repo-root `.mcp.json` (see the file in this repo) or
+                  `claude mcp add stdlib -- python tools/mcp_server.py`
+  * Codex:        `~/.codex/config.toml`
+                      [mcp_servers.stdlib]
+                      command = "python"
+                      args = ["tools/mcp_server.py"]
+
+Exposed tools
+-------------
+get_stage_guidance   Render a pipeline stage (or several) into an instruction block.
+query_rules          Look up rules by stage/priority/tags/text.
+run_quality_gate     Validate an artifact/text against the rules' `check` gates.
+learn_lesson         Record a success/failure lesson as a draft rule.
+stdlib_stats         Rule counts + self-audit status.
+
+Run directly:   python tools/mcp_server.py     (reads JSON-RPC from stdin)
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from typing import Callable, Dict, List
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from engine import pipe, index, learn, gate, schema  # noqa: E402
+
+PROTOCOL_VERSION = "2025-06-18"
+SERVER_INFO = {"name": "math-stdlib", "version": "1.0.0"}
+
+
+# --- tool handlers ----------------------------------------------------------
+def _text(content: str) -> List[dict]:
+    return [{"type": "text", "text": content}]
+
+
+def _json_result(obj: dict) -> dict:
+    return {"content": _text(json.dumps(obj, ensure_ascii=False, indent=2)), "isError": False}
+
+
+def hand_get_stage_guidance(args: dict) -> dict:
+    stage = args.get("stage")
+    stages = args.get("stages") or ([stage] if stage else [])
+    domain = args.get("domain", "cumcm")
+    priority = args.get("priority")
+    tag = args.get("tag")
+    stdin_text = args.get("context", "")
+    if not stages:
+        raise ValueError("provide either 'stage' or a non-empty 'stages' list")
+    out = pipe.chain(stages, domain=domain, priority=priority, tag=tag, stdin_text=stdin_text)
+    return {"content": _text(out), "isError": False}
+
+
+def hand_query_rules(args: dict) -> dict:
+    rules = index.query(
+        stage=args.get("stage"),
+        domain=args.get("domain", "cumcm"),
+        priority=args.get("priority"),
+        status=args.get("status"),
+        tags=args.get("tags"),
+        text=args.get("text"),
+        include_drafts=args.get("include_drafts", False),
+    )
+    return _json_result({"count": len(rules), "rules": rules})
+
+
+def hand_run_quality_gate(args: dict) -> dict:
+    text = args.get("text", "")
+    if not text:
+        raise ValueError("'text' is required (the artifact/output to analyze)")
+    res = gate.quality_gate(
+        text,
+        stage=args.get("stage"),
+        domain=args.get("domain", "cumcm"),
+        include_drafts=args.get("include_drafts", False),
+        min_priority=args.get("min_priority"),
+    )
+    return _json_result(res)
+
+
+def hand_learn_lesson(args: dict) -> dict:
+    kind = args.get("kind", "success")
+    if kind not in ("success", "failure"):
+        raise ValueError("kind must be 'success' or 'failure'")
+    r = learn.learn(
+        kind=kind,
+        stage=args.get("stage", "meta"),
+        name=args.get("name", "lesson"),
+        evidence=args.get("evidence", ""),
+        domain=args.get("domain", "cumcm"),
+        priority=args.get("priority"),
+        update_id=args.get("update"),
+        apply=args.get("apply", False),
+    )
+    return _json_result({"wrote": os.path.relpath(r["path"], index.ROOT),
+                         "rule_id": r["rule_id"], "version": r["version"],
+                         "applied": r["applied"]})
+
+
+def hand_stdlib_stats(args: dict) -> dict:
+    stats = index.stats()
+    audit = gate.audit()
+    return _json_result({"stats": stats, "audit_ok": audit["ok"],
+                         "audit_errors": audit["errors"][:20]})
+
+
+TOOLS: Dict[str, dict] = {
+    "get_stage_guidance": {
+        "description": "Render one or more pipeline stages into an instruction block for the agent.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "stage": {"type": "string", "description": "A single stage, e.g. 'read_prob'."},
+                "stages": {"type": "array", "items": {"type": "string"},
+                           "description": "Alternative: an ordered list of stages to chain."},
+                "domain": {"type": "string", "default": "cumcm"},
+                "priority": {"type": "string", "description": "Only rules at/above this priority (P0..P3)."},
+                "tag": {"type": "string"},
+                "context": {"type": "string", "description": "Incoming context to prepend (upstream output)."},
+            },
+            "required": [],
+        },
+    },
+    "query_rules": {
+        "description": "Look up rules by stage/priority/tags/status/full-text.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "stage": {"type": "string"},
+                "domain": {"type": "string", "default": "cumcm"},
+                "priority": {"type": "string"},
+                "status": {"type": "string"},
+                "tags": {"type": "array", "items": {"type": "string"}},
+                "text": {"type": "string", "description": "Full-text search over id/title/summary/description."},
+                "include_drafts": {"type": "boolean", "default": False},
+            },
+            "required": [],
+        },
+    },
+    "run_quality_gate": {
+        "description": ("Static-analyze an artifact/text against the rules' check gates."
+                        " Returns pass/missing/violation per rule."),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "text": {"type": "string", "description": "The candidate output/artifact to analyze."},
+                "stage": {"type": "string"},
+                "domain": {"type": "string", "default": "cumcm"},
+                "min_priority": {"type": "string"},
+                "include_drafts": {"type": "boolean", "default": False},
+            },
+            "required": ["text"],
+        },
+    },
+    "learn_lesson": {
+        "description": ("Record a success/failure lesson as a draft rule (self-improvement loop)."
+                        " New rules land in rules/_drafts/ unless 'apply' is true."),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "kind": {"type": "string", "enum": ["success", "failure"]},
+                "stage": {"type": "string", "default": "meta"},
+                "name": {"type": "string"},
+                "evidence": {"type": "string"},
+                "domain": {"type": "string", "default": "cumcm"},
+                "priority": {"type": "string"},
+                "update": {"type": "string", "description": "Existing rule id to extend."},
+                "apply": {"type": "boolean", "default": False},
+            },
+            "required": ["stage", "evidence"],
+        },
+    },
+    "stdlib_stats": {
+        "description": "Return rule counts by stage/status plus the result of the stdlib self-audit.",
+        "inputSchema": {"type": "object", "properties": {}, "required": []},
+    },
+}
+
+_HANDLERS: Dict[str, Callable] = {
+    "get_stage_guidance": hand_get_stage_guidance,
+    "query_rules": hand_query_rules,
+    "run_quality_gate": hand_run_quality_gate,
+    "learn_lesson": hand_learn_lesson,
+    "stdlib_stats": hand_stdlib_stats,
+}
+
+
+# --- JSON-RPC plumbing ------------------------------------------------------
+def _log(msg: str) -> None:
+    """Diagnostics to stderr only; stdout is reserved for protocol messages."""
+    sys.stderr.write(msg + "\n")
+    sys.stderr.flush()
+
+
+def _send(obj: dict) -> None:
+    sys.stdout.write(json.dumps(obj, ensure_ascii=False) + "\n")
+    sys.stdout.flush()
+
+
+def _tools_list() -> List[dict]:
+    return [{"name": n, "description": t["description"], "inputSchema": t["inputSchema"]}
+            for n, t in TOOLS.items()]
+
+
+def _handle_call(params: dict) -> dict:
+    name = params.get("name")
+    arguments = params.get("arguments") or {}
+    if name not in _HANDLERS:
+        return {"content": _text(f"unknown tool: {name}"), "isError": True}
+    try:
+        return _HANDLERS[name](arguments)
+    except Exception as exc:  # noqa: BLE001 — surface failures to the client
+        return {"content": _text(f"{type(exc).__name__}: {exc}"), "isError": True}
+
+
+def serve() -> int:
+    for line in sys.stdin:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            msg = json.loads(line)
+        except ValueError:
+            _log(f"skip non-JSON line: {line[:80]}")
+            continue
+        method = msg.get("method")
+        req_id = msg.get("id")
+        if method == "initialize":
+            _send({"jsonrpc": "2.0", "id": req_id, "result": {
+                "protocolVersion": PROTOCOL_VERSION,
+                "capabilities": {"tools": {"listChanged": False}},
+                "serverInfo": SERVER_INFO,
+            }})
+        elif method == "notifications/initialized":
+            continue  # notification: no reply
+        elif method == "ping":
+            _send({"jsonrpc": "2.0", "id": req_id, "result": {}})
+        elif method == "tools/list":
+            _send({"jsonrpc": "2.0", "id": req_id, "result": {"tools": _tools_list()}})
+        elif method == "tools/call":
+            _send({"jsonrpc": "2.0", "id": req_id, "result": _handle_call(msg.get("params", {}))})
+        elif method == "shutdown":
+            _send({"jsonrpc": "2.0", "id": req_id, "result": {}})
+            return 0
+        elif method is not None:
+            _send({"jsonrpc": "2.0", "id": req_id,
+                   "error": {"code": -32601, "message": f"method not found: {method}"}})
+        else:
+            _send({"jsonrpc": "2.0", "id": req_id,
+                   "error": {"code": -32600, "message": "invalid request"}})
+    return 0
+
+
+def main(argv: List[str] = None) -> int:
+    p = argparse.ArgumentParser(description="MCP stdio server for the rule stdlib.")
+    p.add_argument("--list-tools", action="store_true", help="print the tool list as JSON and exit")
+    p.add_argument("--check", action="store_true", help="run the stdlib self-audit and exit")
+    args = p.parse_args(argv)
+    if hasattr(sys.stdout, "reconfigure"):
+        try:
+            sys.stdout.reconfigure(encoding="utf-8")
+        except Exception:
+            pass
+    if args.list_tools:
+        print(json.dumps(_tools_list(), ensure_ascii=False, indent=2))
+        return 0
+    if args.check:
+        res = gate.audit()
+        print(json.dumps({"ok": res["ok"], "errors": res["errors"][:30]}, ensure_ascii=False, indent=2))
+        return 0 if res["ok"] else 1
+    return serve()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

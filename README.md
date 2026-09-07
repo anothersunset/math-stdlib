@@ -12,6 +12,12 @@ Cursor 的 `.mdc` 规则格式为骨架，把建模全过程拆成 9 个流水�
 - **自学习**：干预后判断正确 → 沉淀/更新一条规则；判断错误 → 立刻强化对应规则。
 - **自动提交**：每次成功实现需求后自动 commit + push 到分支（不打 main），
   用 access token 鉴权，并输出 PR 指引。
+- **可被其他 agent 调用**：把 stdlib 暴露成 **MCP server**，Claude Code / Codex
+  等任何支持 MCP 的 agent 都能把它当工具集调用（`get_stage_guidance` /
+  `query_rules` / `run_quality_gate` / `learn_lesson` / `stdlib_stats`）。
+- **质量闭环（完全可控）**：不是信模型自我报告，而是用「单元测试 + 规则级
+  静态分析门 + SonarQube」把产出质量锁死——`run_quality_gate` 对产物做
+  基于规则的静态分析，`check_stdlib` 审计规则库本身，CI 里统一跑。
 
 ---
 
@@ -23,16 +29,25 @@ Cursor 的 `.mdc` 规则格式为骨架，把建模全过程拆成 9 个流水�
 │   ├── schema.py              # 解析 / 校验 / 渲染 .mdc 规则
 │   ├── index.py               # 构建 & 查询 rules/_index.json
 │   ├── pipe.py                # Unix 管道式组合（按阶段链接、串联上下文）
-│   └── learn.py               # 自学习循环（正确/错误 → 规则）
+│   ├── learn.py               # 自学习循环（正确/错误 → 规则）
+│   └── gate.py                # 输出质量门 + stdlib 自审计（反馈闭环内核）
 ├── rules/
 │   ├── _index.json            # 由 index.build() 生成的查找索引
 │   ├── _drafts/               # 草稿规则（status=draft，待 review 后 promote）
 │   └── cumcm/<stage>/         # 正式规则（status=active，9 个阶段目录）
 ├── tools/
 │   ├── ingest_docs.py         # 批量把 doc 语料按标题切分成草稿规则
-│   └── auto_commit.ps1        # 自动 stage + commit + push（分支）+ PR 指引
+│   ├── auto_commit.ps1        # 自动 stage + commit + push（分支）+ PR 指引
+│   ├── mcp_server.py          # MCP stdio server：把 stdlib 暴露给其他 agent 调用
+│   ├── quality_gate.py        # 反馈闭环 CLI：校验产出物是否符合规则 check
+│   └── check_stdlib.py        # 反馈闭环 CLI：审计规则库本身（SonarQube 式门）
+├── tests/
+│   └── test_engine.py         # 单元测试（unittest，零依赖）
 ├── logs/
 │   └── learn/<date>.md        # 自学习日志（每次 learn 都会追加）
+├── sonar-project.properties   # SonarQube 静态分析配置（面向 engine/tools）
+├── .github/workflows/ci.yml   # CI：测试 + stdlib 审计 + 质量门（可选 SonarQube）
+├── .mcp.json                  # Claude Code 的 MCP 配置（可直接被 Claude 调用）
 ├── _docs/                     # 从 CUMCM 资料包提取的 md 语料（ingest 的输入源）
 ├── extracted_cumcm/           # CUMCM 资料包解压目录
 ├── _bootstrap_seed.py         # 一次性种子生成器（已运行，.mdc 成为唯一事实源）
@@ -137,6 +152,20 @@ python -m engine.learn --type failure --stage optimality `
 python -m engine.learn --type success --stage verify --name X --evidence Y --apply
 ```
 
+### `gate.py` — 输出质量门 + stdlib 自审计（反馈闭环内核）
+- `quality_gate(text, *, stage, domain, min_priority, include_drafts)`：把每条的
+  `check` 门（`pass_pattern` / `fail_pattern`）对目标文本逐条静态分析，得出
+  `pass / missing / violation`。**它不跑模型**，只审你产出的文本，质量可控。
+- `audit()`：审计规则库本身（解析、必填、id 唯一、stage/priority/status 合法、
+  `_index.json` 是否新鲜），是 stdlib 自己的 SonarQube 式门。
+- `rebuild_index_if_needed()`：当索引过期时自动重建。
+
+```bash
+python tools/quality_gate.py --file result.txt --stage verify     # 审产出物
+python tools/check_stdlib.py                                      # 审规则库
+python tools/check_stdlib.py --fix                                # 先重建索引再审计
+```
+
 ## 四、流水线阶段
 
 阶段固定顺序（见 `engine/index.py:STAGES`）：
@@ -191,7 +220,57 @@ python tools/ingest_docs.py --dry-run             # 只预览，不落盘
 
 草稿统一 `status=draft`，不会静默削弱正式规则；质量把关交给人工 review。
 
-## 八、快速上手
+## 八、被其他 agent 调用（MCP）
+
+`tools/mcp_server.py` 是**纯标准库**实现的 MCP stdio server，用 newline 分隔的
+JSON-RPC 2.0 与宿主动话，**无需安装任何第三方包、无需开发端口**。Claude Code、
+Codex 以及任何支持 MCP 的 agent 都能把 stdlib 当作工具集直接调用。
+
+暴露的工具：
+
+| 工具 | 作用 |
+|------|------|
+| `get_stage_guidance` | 把一个/多个阶段渲染成给代理的指令块 |
+| `query_rules` | 按 stage/priority/tags/status/full-text 查规则 |
+| `run_quality_gate` | 对一段产出文本做规则级静态分析（质量门） |
+| `learn_lesson` | 记录一次成功/失败经验为草稿规则（自学习） |
+| `stdlib_stats` | 规则统计 + stdlib 自审计结果 |
+
+- **Claude Code**：仓库根目录已有 `.mcp.json`，`claude` 会自动加载；也可手动
+  `claude mcp add stdlib -- python tools/mcp_server.py`。
+- **Codex**：在 `~/.codex/config.toml` 加：
+  ```toml
+  [mcp_servers.stdlib]
+  command = "python"
+  args = ["tools/mcp_server.py"]
+  ```
+- **本地快速自测**：`python tools/mcp_server.py --list-tools`，或把它接到任何
+  MCP 客户端（VS Code 的 MCP 集成、Claude Desktop 等）皆可。
+
+## 九、质量反馈闭环（让质量完全可控）
+
+不依赖模型自评，而是用「测试 + 静态分析」锁死质量，分两层：
+
+1. **模型产出的质量（规则级静态分析）**：`tools/quality_gate.py` 把产物文本
+   逐条过 `check` 门，得出 `pass / missing / violation`。这是对 agent 输出做的
+   「静态分析」，你控制规则，就控制了质量标准。
+   ```bash
+   python tools/quality_gate.py --file answer.md --stage verify
+   python tools/quality_gate.py --file result.txt --min-priority P0
+   ```
+2. **规则库本身的质量 + 代码质量**：
+   ```bash
+   python -m unittest discover -s tests -v     # 引擎/门/自学习 单元测试
+   python tools/check_stdlib.py                # stdlib 自审计（id 唯一、字段合法、索引新鲜）
+   ```
+3. **SonarQube（面向 Python 代码）**：`sonar-project.properties` 已就绪。
+   本地 `sonar-scanner`；CI 用 `SonarSource/sonarqube-scan-action`（见
+   `.github/workflows/ci.yml`，需配 `SONAR_TOKEN` / `SONAR_HOST_URL`）。
+
+CI（`.github/workflows/ci.yml`）默认跑：`unittest` → `check_stdlib` →
+`quality_gate` 冒烟；SonarQube 作为可选步骤，配置 token 后即启用。
+
+## 十、快速上手
 
 ```bash
 # 1. 构建索引
