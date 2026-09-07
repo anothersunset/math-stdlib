@@ -101,7 +101,7 @@ if (-not $remote) {
 To publish with your token:
 
     # 1. create a blank GitHub repo (e.g. 'math-agent-stdlib') then:
-    $env:GITHUB_PERSONAL_ACCESS_TOKEN = "<your-token>"
+    `$env:GITHUB_PERSONAL_ACCESS_TOKEN = "<your-token>"
     git remote add origin https://github.com/<you>/math-agent-stdlib.git
     git push -u origin $Branch
 
