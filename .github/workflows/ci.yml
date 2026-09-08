@@ -40,10 +40,17 @@ jobs:
           python tools/mcp_server.py --check
           python tools/mcp_server.py --list-tools
 
-      - name: SonarCloud scan (optional)
-        # SonarCloud (host = https://sonarcloud.io). Enable by setting the
-        # SONAR_TOKEN secret in the repo/org; the action is skipped otherwise.
-        if: ${{ secrets.SONAR_TOKEN != '' }}
+      - name: Detect SONAR_TOKEN
+        # `secrets` is not allowed in `if:` conditionals, so probe its presence
+        # in a run step and expose the result via an output instead.
+        id: sonar
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [ -n "$SONAR_TOKEN" ]; then echo "enabled=yes" >> "$GITHUB_OUTPUT"; else echo "enabled=no" >> "$GITHUB_OUTPUT"; fi
+
+      - name: SonarCloud scan (optional, auto-skipped if no token)
+        if: ${{ steps.sonar.outputs.enabled == 'yes' }}
         uses: SonarSource/sonarcloud-github-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
