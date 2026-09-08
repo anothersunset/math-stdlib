@@ -263,12 +263,13 @@ Codex 以及任何支持 MCP 的 agent 都能把 stdlib 当作工具集直接调
    python -m unittest discover -s tests -v     # 引擎/门/自学习 单元测试
    python tools/check_stdlib.py                # stdlib 自审计（id 唯一、字段合法、索引新鲜）
    ```
-3. **SonarQube（面向 Python 代码）**：`sonar-project.properties` 已就绪。
-   本地 `sonar-scanner`；CI 用 `SonarSource/sonarqube-scan-action`（见
-   `.github/workflows/ci.yml`，需配 `SONAR_TOKEN` / `SONAR_HOST_URL`）。
+3. **SonarCloud（面向 Python 代码的静态分析）**：`sonar-project.properties` 已就绪（
+   Host = `https://sonarcloud.io`）。CI 用 `SonarSource/sonarcloud-github-action@v2`
+   （见 `.github/workflows/ci.yml`，需在 GitHub 仓库配 `SONAR_TOKEN` secret，并把
+   `sonar-project.properties` 里的 `sonar.organization` 填成你的 SonarCloud 组织 key）。
 
 CI（`.github/workflows/ci.yml`）默认跑：`unittest` → `check_stdlib` →
-`quality_gate` 冒烟；SonarQube 作为可选步骤，配置 token 后即启用。
+`quality_gate` 冒烟；SonarCloud 作为可选步骤，配好 `SONAR_TOKEN` 后即启用。
 
 ## 十、快速上手
 
