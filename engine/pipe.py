@@ -41,7 +41,7 @@ def render_stage(stage: str, ctx: str = "", *, domain: str = "cumcm",
         kwargs["tags"] = [tag]
     # The index is a lightweight lookup; load each rule's full body (actions,
     # context, examples) from its file so rendered guidance carries the content.
-    rules = [schema.load(r["path"]) for r in index.query(**kwargs) if r.get("path")]
+    rules = [schema.load(index.resolve_path(r["path"])) for r in index.query(**kwargs) if r.get("path")]
     rules = [r for r in rules if r is not None]
     labels = dict(zip(index.STAGES, [
         "读题/问题解析", "建模", "求解", "独立校验", "最优性论证/分级表述",

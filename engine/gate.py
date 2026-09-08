@@ -79,7 +79,7 @@ def quality_gate(text: str, *, stage: Optional[str] = None, domain: str = "cumcm
     summary = {"total": 0, "pass": 0, "missing": 0, "violation": 0}
     for meta in rules:
         path = meta.get("path")
-        rule = schema.load(path) if path else None
+        rule = schema.load(index.resolve_path(path)) if path else None
         if rule is None:
             continue
         checks = [a for a in rule.actions if a.get("type") == "check"]
@@ -148,14 +148,15 @@ def audit() -> Dict:
             indexed = json.load(fh)
         indexed_paths = {r.get("path") for r in indexed}
         indexed_ids = {r.get("id") for r in indexed}
-        if indexed_paths != set(on_disk):
-            missing = set(on_disk) - indexed_paths
-            extra = indexed_paths - set(on_disk)
-            # tolerate absolute vs relative path mismatch
-            norm = lambda s: os.path.normpath(s.replace("\\", "/"))
-            if not (set(map(norm, on_disk)) == set(map(norm, indexed_paths))):
-                errors.append(f"rules/_index.json is stale or out of sync "
-                              f"(missing {len(missing)}, extra {len(extra)})")
+        # compare portable repo-relative forms so the committed index works
+        # on any machine (Windows dev + Linux CI), not just the builder.
+        on_disk_rel = {index.to_rel(p) for p in on_disk}
+        indexed_rel = {index.to_rel(p) for p in indexed_paths}
+        if on_disk_rel != indexed_rel:
+            missing = on_disk_rel - indexed_rel
+            extra = indexed_rel - on_disk_rel
+            errors.append(f"rules/_index.json is stale or out of sync "
+                          f"(missing {len(missing)}, extra {len(extra)})")
         if seen and set(seen) != indexed_ids:
             errors.append("rules/_index.json ids do not match the rule files; run `python -m engine.gate` build")
     else:
@@ -178,8 +179,7 @@ def rebuild_index_if_needed() -> None:
         except ValueError:
             index.build()
             return
-    norm = lambda s: os.path.normpath(s.replace("\\", "/"))
-    if set(map(norm, on_disk)) != set(map(norm, {r.get("path") for r in indexed})):
+    if {index.to_rel(p) for p in on_disk} != {index.to_rel(r.get("path")) for r in indexed}:
         index.build()
 
 

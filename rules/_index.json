@@ -15,7 +15,7 @@
       "meta",
       "self-improve"
     ],
-    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\meta\\cumcm.meta.0028.mdc"
+    "path": "rules/cumcm/meta/cumcm.meta.0028.mdc"
   },
   {
     "id": "cumcm.meta.0029",
@@ -33,7 +33,7 @@
       "meta",
       "toolchain"
     ],
-    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\meta\\cumcm.meta.0029.mdc"
+    "path": "rules/cumcm/meta/cumcm.meta.0029.mdc"
   },
   {
     "id": "cumcm.model.0004",
@@ -51,7 +51,7 @@
       "model",
       "first-principles"
     ],
-    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\model\\cumcm.model.0004.mdc"
+    "path": "rules/cumcm/model/cumcm.model.0004.mdc"
   },
   {
     "id": "cumcm.model.0005",
@@ -69,7 +69,7 @@
       "model",
       "unified-kernel"
     ],
-    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\model\\cumcm.model.0005.mdc"
+    "path": "rules/cumcm/model/cumcm.model.0005.mdc"
   },
   {
     "id": "cumcm.model.0006",
@@ -87,7 +87,7 @@
       "model",
       "assumptions"
     ],
-    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\model\\cumcm.model.0006.mdc"
+    "path": "rules/cumcm/model/cumcm.model.0006.mdc"
   },
   {
     "id": "cumcm.optimality.0014",
@@ -105,7 +105,7 @@
       "optimality",
       "grading"
     ],
-    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\optimality\\cumcm.optimality.0014.mdc"
+    "path": "rules/cumcm/optimality/cumcm.optimality.0014.mdc"
   },
   {
     "id": "cumcm.optimality.0015",
@@ -123,7 +123,7 @@
       "optimality",
       "lower-bound"
     ],
-    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\optimality\\cumcm.optimality.0015.mdc"
+    "path": "rules/cumcm/optimality/cumcm.optimality.0015.mdc"
   },
   {
     "id": "cumcm.optimality.0016",
@@ -141,7 +141,7 @@
       "optimality",
       "baseline"
     ],
-    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\optimality\\cumcm.optimality.0016.mdc"
+    "path": "rules/cumcm/optimality/cumcm.optimality.0016.mdc"
   },
   {
     "id": "cumcm.optimality.0017",
@@ -159,7 +159,7 @@
       "optimality",
       "benchmark"
     ],
-    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\optimality\\cumcm.optimality.0017.mdc"
+    "path": "rules/cumcm/optimality/cumcm.optimality.0017.mdc"
   },
   {
     "id": "cumcm.optimality.0018",
@@ -177,7 +177,7 @@
       "optimality",
       "sensitivity"
     ],
-    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\optimality\\cumcm.optimality.0018.mdc"
+    "path": "rules/cumcm/optimality/cumcm.optimality.0018.mdc"
   },
   {
     "id": "cumcm.read_prob.0001",
@@ -195,7 +195,7 @@
       "read_prob",
       "checklist"
     ],
-    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\read_prob\\cumcm.read_prob.0001.mdc"
+    "path": "rules/cumcm/read_prob/cumcm.read_prob.0001.mdc"
   },
   {
     "id": "cumcm.read_prob.0002",
@@ -213,7 +213,7 @@
       "read_prob",
       "data"
     ],
-    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\read_prob\\cumcm.read_prob.0002.mdc"
+    "path": "rules/cumcm/read_prob/cumcm.read_prob.0002.mdc"
   },
   {
     "id": "cumcm.read_prob.0003",
@@ -231,7 +231,7 @@
       "read_prob",
       "indicators"
     ],
-    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\read_prob\\cumcm.read_prob.0003.mdc"
+    "path": "rules/cumcm/read_prob/cumcm.read_prob.0003.mdc"
   },
   {
     "id": "cumcm.solve.0007",
@@ -250,7 +250,7 @@
       "pipeline",
       "single-source"
     ],
-    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\solve\\cumcm.solve.0007.mdc"
+    "path": "rules/cumcm/solve/cumcm.solve.0007.mdc"
   },
   {
     "id": "cumcm.solve.0008",
@@ -268,7 +268,7 @@
       "solve",
       "incremental"
     ],
-    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\solve\\cumcm.solve.0008.mdc"
+    "path": "rules/cumcm/solve/cumcm.solve.0008.mdc"
   },
   {
     "id": "cumcm.solve.0009",
@@ -286,7 +286,7 @@
       "solve",
       "escalation"
     ],
-    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\solve\\cumcm.solve.0009.mdc"
+    "path": "rules/cumcm/solve/cumcm.solve.0009.mdc"
   },
   {
     "id": "cumcm.solve.0010",
@@ -304,7 +304,7 @@
       "solve",
       "constraints"
     ],
-    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\solve\\cumcm.solve.0010.mdc"
+    "path": "rules/cumcm/solve/cumcm.solve.0010.mdc"
   },
   {
     "id": "cumcm.submit.0025",
@@ -322,7 +322,7 @@
       "submit",
       "checklist"
     ],
-    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\submit\\cumcm.submit.0025.mdc"
+    "path": "rules/cumcm/submit/cumcm.submit.0025.mdc"
   },
   {
     "id": "cumcm.submit.0026",
@@ -341,7 +341,7 @@
       "pdf",
       "format"
     ],
-    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\submit\\cumcm.submit.0026.mdc"
+    "path": "rules/cumcm/submit/cumcm.submit.0026.mdc"
   },
   {
     "id": "cumcm.submit.0027",
@@ -359,7 +359,7 @@
       "submit",
       "ai-disclosure"
     ],
-    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\submit\\cumcm.submit.0027.mdc"
+    "path": "rules/cumcm/submit/cumcm.submit.0027.mdc"
   },
   {
     "id": "cumcm.typeset.0023",
@@ -377,7 +377,7 @@
       "typeset",
       "latex"
     ],
-    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\typeset\\cumcm.typeset.0023.mdc"
+    "path": "rules/cumcm/typeset/cumcm.typeset.0023.mdc"
   },
   {
     "id": "cumcm.typeset.0024",
@@ -395,7 +395,7 @@
       "typeset",
       "equations"
     ],
-    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\typeset\\cumcm.typeset.0024.mdc"
+    "path": "rules/cumcm/typeset/cumcm.typeset.0024.mdc"
   },
   {
     "id": "cumcm.verify.0011",
@@ -413,7 +413,7 @@
       "verify",
       "independent"
     ],
-    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\verify\\cumcm.verify.0011.mdc"
+    "path": "rules/cumcm/verify/cumcm.verify.0011.mdc"
   },
   {
     "id": "cumcm.verify.0012",
@@ -431,7 +431,7 @@
       "verify",
       "edge"
     ],
-    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\verify\\cumcm.verify.0012.mdc"
+    "path": "rules/cumcm/verify/cumcm.verify.0012.mdc"
   },
   {
     "id": "cumcm.verify.0013",
@@ -450,7 +450,7 @@
       "stability",
       "seeds"
     ],
-    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\verify\\cumcm.verify.0013.mdc"
+    "path": "rules/cumcm/verify/cumcm.verify.0013.mdc"
   },
   {
     "id": "cumcm.write.0019",
@@ -468,7 +468,7 @@
       "write",
       "abstract"
     ],
-    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\write\\cumcm.write.0019.mdc"
+    "path": "rules/cumcm/write/cumcm.write.0019.mdc"
   },
   {
     "id": "cumcm.write.0020",
@@ -486,7 +486,7 @@
       "write",
       "loop"
     ],
-    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\write\\cumcm.write.0020.mdc"
+    "path": "rules/cumcm/write/cumcm.write.0020.mdc"
   },
   {
     "id": "cumcm.write.0021",
@@ -504,7 +504,7 @@
       "write",
       "figures"
     ],
-    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\write\\cumcm.write.0021.mdc"
+    "path": "rules/cumcm/write/cumcm.write.0021.mdc"
   },
   {
     "id": "cumcm.write.0022",
@@ -522,6 +522,6 @@
       "write",
       "conclusion"
     ],
-    "path": "C:\\Users\\anoth\\workspace\\project\\4beccf1700e043859b90688663590bac\\rules\\cumcm\\write\\cumcm.write.0022.mdc"
+    "path": "rules/cumcm/write/cumcm.write.0022.mdc"
   }
 ]
