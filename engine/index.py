@@ -46,6 +46,16 @@ def _discover_files(base: str) -> List[str]:
     return sorted(files)
 
 
+def resolve_path(p: str) -> str:
+    """Turn a possibly repo-relative path into an absolute filesystem path."""
+    return p if os.path.isabs(p) else os.path.join(ROOT, p)
+
+
+def to_rel(p: str) -> str:
+    """Normalize any path (absolute or repo-relative) to a portable repo-relative string."""
+    return os.path.normpath(os.path.relpath(resolve_path(p), ROOT)).replace("\\", "/")
+
+
 def build(*, include_drafts: bool = True) -> List[dict]:
     rules = []
     for path in _discover_files(RULES_DIR):
@@ -54,7 +64,11 @@ def build(*, include_drafts: bool = True) -> List[dict]:
             continue
         if rule.status == "draft" and not include_drafts:
             continue
-        rules.append(rule.to_json())
+        entry = rule.to_json()
+        # store a portable, repo-relative path so the committed index works on
+        # any machine (Windows dev + Linux CI), not just the box that built it.
+        entry["path"] = to_rel(path)
+        rules.append(entry)
     os.makedirs(RULES_DIR, exist_ok=True)
     with open(INDEX_PATH, "w", encoding="utf-8") as fh:
         json.dump(rules, fh, ensure_ascii=False, indent=2)

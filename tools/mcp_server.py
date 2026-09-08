@@ -103,7 +103,7 @@ def hand_learn_lesson(args: dict) -> dict:
         update_id=args.get("update"),
         apply=args.get("apply", False),
     )
-    return _json_result({"wrote": os.path.relpath(r["path"], index.ROOT),
+    return _json_result({"wrote": os.path.relpath(index.resolve_path(r["path"]), index.ROOT),
                          "rule_id": r["rule_id"], "version": r["version"],
                          "applied": r["applied"]})
 

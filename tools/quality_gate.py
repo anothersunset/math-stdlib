@@ -55,10 +55,10 @@ def main(argv=None) -> int:
     res = gate.quality_gate(text, stage=args.stage, domain=args.domain,
                             include_drafts=args.include_drafts,
                             min_priority=args.min_priority)
+    s = res["summary"]
     if args.json:
         print(json.dumps(res, ensure_ascii=False, indent=2))
     else:
-        s = res["summary"]
         print(f"[quality-gate] rules {s['total']} | pass {s['pass']} | "
               f"missing {s['missing']} | violation {s['violation']}")
         for r in res["rules"]:
