@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:math-stdlib:evidence:v1",
+  "title": "CheckEvidence",
+  "description": "Machine-readable result of a single rule check (L1 heuristic / L2 structural / L3 executable).",
+  "type": "object",
+  "required": ["rule_id", "kind", "status", "message"],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "rule_id": { "type": "string", "pattern": "^cumcm\\.[a-z_]+\\.[0-9]{4}$" },
+    "stage": { "$ref": "#/$defs/stage" },
+    "kind": { "type": "string", "enum": ["heuristic", "structural", "executable"] },
+    "status": {
+      "type": "string",
+      "enum": ["pass", "fail", "warning", "missing", "error"]
+    },
+    "severity": { "type": "string", "enum": ["info", "warning", "error"] },
+    "message": { "type": "string" },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "executed_by": { "type": "string" },
+    "evidence": { "type": "object", "additionalProperties": true },
+    "required_evidence": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "stage": {
+      "type": "string",
+      "enum": ["read_prob", "model", "solve", "verify", "optimality", "write", "typeset", "submit", "meta"]
+    }
+  },
+  "additionalProperties": false
+}

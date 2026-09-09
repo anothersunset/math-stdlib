@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CUMCM Paper Rubric",
+  "description": "Judge-style grading for comparing agent output WITH vs WITHOUT the stdlib. Score each dimension 0-4 (0=absent, 4=strong); total = weighted sum normalized to 0-100.",
+  "scale": { "0": "absent", "1": "weak", "2": "acceptable", "3": "strong", "4": "excellent" },
+  "dimensions": [
+    { "id": "abstract", "weight": 0.15, "description": "摘要规范性：问题、模型、结论、关键词齐全且数字支撑" },
+    { "id": "model_choice", "weight": 0.20, "description": "模型合理性：所选方法适合问题，且给出为什么用这模型的理由" },
+    { "id": "solution_rigor", "weight": 0.25, "description": "解法严谨性：推导/算法正确、参数设置合理、有可复现代码或算式" },
+    { "id": "verification", "weight": 0.25, "description": "验证充分性：拟合/检验/敏感性/鲁棒性/收敛与约束满足，且有数值证据" },
+    { "id": "expression", "weight": 0.15, "description": "表达与排版：假设与符号表、结果表述、图表、LaTeX、参考文献规范" }
+  ],
+  "notes": "Run the agent on the SAME held-out CUMCM problem twice (with stdlib / without), score with this rubric, and report the delta."
+}

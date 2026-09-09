@@ -1,0 +1,18 @@
+# Force UTF-8 / LF for all text so encoding and line-ending don't drift on Windows.
+# Rules, docs, and code are CJK-heavy; consistent encoding avoids diff churn.
+
+* text=auto eol=lf
+
+# Explicitly mark text-bearing extensions as text (and normalize to LF).
+*.md    text eol=lf
+*.mdc   text eol=lf
+*.py    text eol=lf
+*.json  text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+*.ps1   text eol=lf
+*.txt   text eol=lf
+
+# Never let these be autocrlf-normalized.
+.gitattributes  text eol=lf
+.editorconfig   text eol=lf
