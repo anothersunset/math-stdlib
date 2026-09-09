@@ -21,6 +21,9 @@ query_rules          Look up rules by stage/priority/tags/text.
 run_quality_gate     Validate an artifact/text against the rules' `check` gates.
 learn_lesson         Record a success/failure lesson as a draft rule.
 stdlib_stats         Rule counts + self-audit status.
+check_applicability  Decide whether an L3 checker applies to a structured payload.
+run_executable_check Run one L3 checker and return evidence-bearing JSON.
+run_stage_audit      Run L1 stage audit plus optional L3 checkers.
 
 Run directly:   python tools/mcp_server.py     (reads JSON-RPC from stdin)
 """
@@ -35,7 +38,7 @@ from typing import Callable, Dict, List
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from engine import pipe, index, learn, gate, schema  # noqa: E402
-from checks import run as run_check, CHECKERS  # noqa: E402
+from checks import run as run_check, CHECKERS, CHECKER_SPECS, applicability  # noqa: E402
 
 PROTOCOL_VERSION = "2025-06-18"
 SERVER_INFO = {"name": "math-stdlib", "version": "1.0.0"}
@@ -133,6 +136,23 @@ def hand_run_executable_check(args: dict) -> dict:
             result = {"rule_id": args["rule_id"], **result}
     return _json_result(result)
 
+
+
+
+def hand_check_applicability(args: dict) -> dict:
+    """Return Q5 applicability for one checker or all registered checkers."""
+    payload = args.get("input", {})
+    if not isinstance(payload, dict):
+        raise ValueError("'input' must be a JSON object when provided")
+    name = args.get("checker")
+    names = [name] if name else sorted(CHECKERS)
+    decisions = {}
+    for checker in names:
+        try:
+            decisions[checker] = {**CHECKER_SPECS[checker], **applicability(checker, payload)}
+        except KeyError as exc:
+            decisions[checker] = {"applicable": False, "reason": str(exc)}
+    return _json_result({"decisions": decisions})
 
 def _compact_evidence(statuses: list) -> list:
     """Trim per-check evidence for the audit snippet (drop empty patterns)."""
@@ -279,10 +299,22 @@ TOOLS: Dict[str, dict] = {
         "description": "Return rule counts by stage/status plus the result of the stdlib self-audit.",
         "inputSchema": {"type": "object", "properties": {}, "required": []},
     },
+    "check_applicability": {
+        "description": ("Determine whether one or all L3 checkers apply to a structured"
+                        " payload. Returns the required input field and applicability reason (Q5)."),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "checker": {"type": "string", "description": "Optional checker; omit to inspect all checkers."},
+                "input": {"type": "object", "description": "Candidate structured payload."},
+            },
+            "required": [],
+        },
+    },
     "run_executable_check": {
         "description": ("Run one L3 executable checker (weights_sum, probabilities_sum,"
                         " scores_range, residual_whiteness) against a structured payload"
-                        " and return evidence-bearing JSON."),
+                        " and return evidence-bearing JSON, including applicability (Q5)."),
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -323,6 +355,7 @@ _HANDLERS: Dict[str, Callable] = {
     "run_quality_gate": hand_run_quality_gate,
     "learn_lesson": hand_learn_lesson,
     "stdlib_stats": hand_stdlib_stats,
+    "check_applicability": hand_check_applicability,
     "run_executable_check": hand_run_executable_check,
     "run_stage_audit": hand_run_stage_audit,
 }

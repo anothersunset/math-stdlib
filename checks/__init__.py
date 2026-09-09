@@ -6,6 +6,6 @@ Each checker consumes a structured payload and returns a result conforming to
 TOPSIS/DEA ranges, and residual white-noise — implemented with only the Python
 stdlib so they run anywhere (including CI) with no extra dependencies.
 """
-from checks.registry import CHECKERS, run
+from checks.registry import CHECKERS, CHECKER_SPECS, applicability, run
 
-__all__ = ["CHECKERS", "run"]
+__all__ = ["CHECKERS", "CHECKER_SPECS", "applicability", "run"]
