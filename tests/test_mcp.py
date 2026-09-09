@@ -32,7 +32,19 @@ class TestMcpHandler(unittest.TestCase):
         names = [t["name"] for t in self.mcp._tools_list()]
         self.assertIn("run_executable_check", names)
         self.assertIn("run_stage_audit", names)
+        self.assertIn("check_applicability", names)
         self.assertIn("run_quality_gate", names)
+
+    def test_check_applicability(self) -> None:
+        r = _inner(self.mcp.hand_check_applicability(
+            {"checker": "weights_sum", "input": {"weights": [0.5, 0.5]}}))
+        self.assertTrue(r["decisions"]["weights_sum"]["applicable"])
+        self.assertEqual(r["decisions"]["weights_sum"]["required_field"], "weights")
+
+    def test_check_applicability_all_checkers(self) -> None:
+        r = _inner(self.mcp.hand_check_applicability({"input": {"weights": [1.0]}}))
+        self.assertEqual(set(r["decisions"]), {"weights_sum", "probabilities_sum", "scores_range", "residual_whiteness"})
+        self.assertFalse(r["decisions"]["probabilities_sum"]["applicable"])
 
     def test_run_executable_check_pass(self) -> None:
         r = _inner(self.mcp.hand_run_executable_check(
