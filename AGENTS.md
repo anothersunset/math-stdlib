@@ -87,3 +87,12 @@ python -c "from engine import schema,index,pipe,learn,gate; print('ok')"
 - 学习日志 → `logs/learn/`。
 - 静态分析配置 → `sonar-project.properties`；CI → `.github/workflows/ci.yml`。
 - 说明文档 → `README.md`（架构/用法）、`AGENTS.md`（本约定）。
+
+## 8. 每轮改动务必先记录（changelog）
+
+- 改动仓库（规则 / 引擎 / 工具 / CI / 文档）后、**提交前**，先到 `logs/changes/<日期>.md`（`YYYY-MM-DD`）追加一条：
+  时间、类型（新增规则│改代码│改 CI│文档│修复）、涉及文件、原因与影响。
+- 新日期就新建文件，如 `logs/changes/2026-09-09.md`；同一天多轮在同一文件里**按时间倒序**追加。
+- 该日志供人工/代理审核，与 `logs/learn/`（只记 learn 生成的草稿教训）用途不同——`logs/changes/` 记录**所有**改动。
+- 审核时可 `git show <sha> <file>` 复核某条改动的实际 diff。
+
