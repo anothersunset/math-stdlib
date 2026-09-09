@@ -128,6 +128,139 @@
     "path": "rules/cumcm/model/cumcm.model.0031.mdc"
   },
   {
+    "id": "cumcm.model.0046",
+    "title": "熵权法指标赋权",
+    "summary": "熵权法：统一指标方向后按信息熵赋权，权重和为1，客观性较强。",
+    "description": "熵权法：统一指标方向后按信息熵赋权，权重和为1。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "model",
+    "priority": "P0",
+    "version": 1,
+    "source": "评价模型_熵权法",
+    "tags": [
+      "cumcm",
+      "model",
+      "评价",
+      "熵权法"
+    ],
+    "path": "rules/cumcm/model/cumcm.model.0046.mdc"
+  },
+  {
+    "id": "cumcm.model.0047",
+    "title": "TOPSIS 逼近理想解",
+    "summary": "TOPSIS：构造加权决策矩阵，算正负理想解、欧氏距离与贴近度，按贴近度排序。",
+    "description": "TOPSIS：构造加权决策矩阵，算正负理想解、欧氏距离与贴近度排序。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "model",
+    "priority": "P0",
+    "version": 1,
+    "source": "评价模型_TOPSIS",
+    "tags": [
+      "cumcm",
+      "model",
+      "评价",
+      "TOPSIS"
+    ],
+    "path": "rules/cumcm/model/cumcm.model.0047.mdc"
+  },
+  {
+    "id": "cumcm.model.0048",
+    "title": "主客观组合赋权",
+    "summary": "主客观组合赋权：把主观(AHP/专家)与客观(熵权)权重做线性加权，说明组合系数。",
+    "description": "主客观组合赋权：主观与客观权重做线性加权，说明组合系数。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "model",
+    "priority": "P1",
+    "version": 1,
+    "source": "评价模型_组合赋权",
+    "tags": [
+      "cumcm",
+      "model",
+      "评价",
+      "组合赋权"
+    ],
+    "path": "rules/cumcm/model/cumcm.model.0048.mdc"
+  },
+  {
+    "id": "cumcm.model.0049",
+    "title": "灰色关联分析 GRA",
+    "summary": "灰色关联分析：选定参考序列、无量纲化、算关联系数与关联度排序，注明分辨率ρ。",
+    "description": "灰色关联分析：参考序列、无量纲化、关联系数与关联度排序，注明分辨率ρ。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "model",
+    "priority": "P1",
+    "version": 1,
+    "source": "评价模型_灰色关联",
+    "tags": [
+      "cumcm",
+      "model",
+      "评价",
+      "灰色关联"
+    ],
+    "path": "rules/cumcm/model/cumcm.model.0049.mdc"
+  },
+  {
+    "id": "cumcm.model.0050",
+    "title": "模糊综合评价",
+    "summary": "模糊综合评价：设评语集与因素集，构造隶属度矩阵，与权重合成得综合评价。",
+    "description": "模糊综合评价：评语集与因素集、隶属度矩阵、权重合成。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "model",
+    "priority": "P1",
+    "version": 1,
+    "source": "评价模型_模糊评价",
+    "tags": [
+      "cumcm",
+      "model",
+      "评价",
+      "模糊综合"
+    ],
+    "path": "rules/cumcm/model/cumcm.model.0050.mdc"
+  },
+  {
+    "id": "cumcm.model.0051",
+    "title": "DEA 数据包络分析",
+    "summary": "DEA：选DMU与投入/产出，用规模报酬不变/可变线性规划求各单元效率值(≤1)。",
+    "description": "DEA：选DMU与投入/产出，求各单元效率值(≤1)。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "model",
+    "priority": "P2",
+    "version": 1,
+    "source": "评价模型_DEA",
+    "tags": [
+      "cumcm",
+      "model",
+      "评价",
+      "DEA"
+    ],
+    "path": "rules/cumcm/model/cumcm.model.0051.mdc"
+  },
+  {
+    "id": "cumcm.model.0052",
+    "title": "综合评价指标体系构建",
+    "summary": "综合评价指标体系：目标→准则→指标递阶构建，指标可量化、方向一致、不重复。",
+    "description": "综合评价指标体系：目标→准则→指标递阶构建，指标可量化/方向一致/不重复。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "model",
+    "priority": "P0",
+    "version": 1,
+    "source": "综合评价_指标体系",
+    "tags": [
+      "cumcm",
+      "model",
+      "评价",
+      "指标体系"
+    ],
+    "path": "rules/cumcm/model/cumcm.model.0052.mdc"
+  },
+  {
     "id": "cumcm.optimality.0014",
     "title": "最优性-证据链分级",
     "summary": "区分可行解/预算内最优/上界/下界/严格最优，措辞与证据强度匹配，分栏表述不混用",

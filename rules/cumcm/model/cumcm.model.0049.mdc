@@ -1,0 +1,42 @@
+---
+description: 灰色关联分析：选定参考序列、无量纲化、算关联系数与关联度排序，注明分辨率ρ。
+globs: *.py,*.md
+---
+
+# 灰色关联分析 GRA
+
+GRA 适合小样本、信息不完全的多指标排序。用关联度衡量序列与参考序列的贴近程度。
+
+<rule>
+name: cumcm.model.0049
+description: 灰色关联分析：参考序列、无量纲化、关联系数与关联度排序，注明分辨率ρ。
+status: active
+domain: cumcm
+stage: model
+priority: P1
+version: 1
+source: 评价模型_灰色关联
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      确定参考序列（如最优值/母序列）与比较序列，做无量纲化。
+  - type: instruct
+    bullet: |
+      计算关联系数 ζ，取均值得关联度；注明分辨率 ρ（常取 0.5）。
+  - type: instruct
+    bullet: |
+      按关联度排序，说明“越大越贴近参考序列”。
+  - type: check
+    pass_pattern: (灰色关联|关联度|关联系数|ρ|分辨率).*(计算|排序|无量纲|参考)
+    fail_pattern: 关联度.*(未|没)|参考序列.*(未|没)|(无量纲|ρ).*(未|没)
+    message: 需给参考序列、无量纲化、ρ 与关联度排序。
+examples:
+  - input: |
+      直接对原始数据算欧氏距离排名。
+    output: |
+      参考序列=各指标最优；无量纲化；ρ=0.5，关联度：方案2 0.83/方案1 0.76/方案3 0.68。
+tags: [cumcm, model, 评价, 灰色关联]
+</rule>

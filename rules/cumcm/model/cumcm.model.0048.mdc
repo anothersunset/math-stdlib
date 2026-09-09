@@ -1,0 +1,42 @@
+---
+description: 主客观组合赋权：把主观(AHP/专家)与客观(熵权)权重做线性加权，说明组合系数。
+globs: *.py,*.md
+---
+
+# 主客观组合赋权
+
+单靠主观或客观各有偏颇。用组合系数 λ 平衡两者，并说明取值理由。
+
+<rule>
+name: cumcm.model.0048
+description: 主客观组合赋权：主观与客观权重做线性加权，说明组合系数。
+status: active
+domain: cumcm
+stage: model
+priority: P1
+version: 1
+source: 评价模型_组合赋权
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      分别得到主观权重 w_s（AHP/专家）与客观权重 w_o（熵权/变异系数）。
+  - type: instruct
+    bullet: |
+      组合权重 w = λ·w_s + (1-λ)·w_o，说明 λ 取值与理由（如 0.5 或按一致性/信度）。
+  - type: instruct
+    bullet: |
+      检验组合权重是否与主/客观结果方向一致，必要时做敏感性分析。
+  - type: check
+    pass_pattern: (组合|λ|线性加权|主客观).*(权重|系数|说明|取值)
+    fail_pattern: (组合|赋权).*(未|没).*(说明|系数)|只.*(主观|客观).*(未|没).*(结合)
+    message: 组合赋权需说明组合方式与系数取值，不能只堆一种权重。
+examples:
+  - input: |
+      用 AHP 一个权重就完事。
+    output: |
+      主观 w_s(0.45,0.35,0.20)+客观熵权 w_o(0.40,0.33,0.27)，λ=0.5 → w(0.425,0.34,0.235)，并做 λ 敏感性。
+tags: [cumcm, model, 评价, 组合赋权]
+</rule>
