@@ -1,0 +1,13 @@
+{
+  "name": "math-stdlib-control-plane",
+  "version": "0.1.0",
+  "description": "Typed control plane for the CUMCM rule stdlib: compile-time-checked rule/evidence/result contract and a typed L1 gate, mirroring specs/contracts/*.schema.json.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.4"
+  }
+}

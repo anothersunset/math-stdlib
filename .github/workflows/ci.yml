@@ -70,3 +70,20 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: https://sonarcloud.io
+
+  # Typed control plane: compiles the rule/evidence/result contract and runs
+  # the typed L1 gate. Strict `tsc --noEmit` = the compiler is the first layer
+  # of the three-layer check system (L1 static, L2 structural, L3 executable).
+  control-plane:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install dependencies (typescript)
+        run: npm ci --no-audit --no-fund
+        working-directory: control-plane
+      - name: Compiler-as-check (tsc --noEmit)
+        run: npm run typecheck
+        working-directory: control-plane
