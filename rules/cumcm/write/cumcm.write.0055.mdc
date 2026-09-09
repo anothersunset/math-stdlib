@@ -1,0 +1,42 @@
+---
+description: 结果表述：定量呈现＋用图表/序号引用，突出关键量并给出波动或显著性。
+globs: *.md,*.tex
+---
+
+# 结果表述规范
+
+结果要“可核对”：给出关键数值、单位与来源（表/图/公式编号），避免“效果显著”却无数值。
+
+<rule>
+name: cumcm.write.0055
+description: 结果表述：定量呈现＋用图表/序号引用，突出关键量并给出波动或显著性。
+status: active
+domain: cumcm
+stage: write
+priority: P1
+version: 1
+source: extracted_cumcm/CUMCM解题方法与经验全集/3_官方模板指南/Award_Paper_Style_Guide.md
+filters:
+  - type: event
+    pattern: write
+actions:
+  - type: instruct
+    bullet: |
+      每个关键结论用具体数值+单位支撑；注明数据来自哪张表/图/公式。
+  - type: instruct
+    bullet: |
+      涉及随机/启发式方法时给最优、最差、均值或置信区间，说明波动。
+  - type: instruct
+    bullet: |
+      比较类结论应给出“相对提升/降低”的具体幅度（如“运行时间降低约20%”）。
+  - type: check
+    pass_pattern: [0-9]+(\.[0-9]+)?
+    fail_pattern: 效果.(较好|良好|显著|明显)|性能.(大幅|显著).(提升|提高)
+    message: 结果缺具体数值/引用或用了模糊词时，数字化并标注来源。
+examples:
+  - input: |
+      “优化后方案效果显著提升。”
+    output: |
+      方案2贴近度为0.87（图4），较传统方法成本降低约18%，且三组随机种子下标准差仅0.02。
+tags: [cumcm, write, 结果表述, 定量]
+</rule>

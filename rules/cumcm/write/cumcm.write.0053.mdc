@@ -1,0 +1,42 @@
+---
+description: 问题重述：忠于原题事实与数据，不臆造背景，不擅自删改约束。
+globs: *.md,*.tex
+---
+
+# 问题重述规范
+
+重述是把题意“翻译”成可建模的表述，而不是复制或发明。事实、数据、约束必须与原题一致。
+
+<rule>
+name: cumcm.write.0053
+description: 问题重述：忠于原题事实与数据，不臆造背景，不擅自删改约束。
+status: active
+domain: cumcm
+stage: write
+priority: P1
+version: 1
+source: extracted_cumcm/CUMCM解题方法与经验全集/3_官方模板指南/Award_Paper_Style_Guide.md
+filters:
+  - type: event
+    pattern: write
+actions:
+  - type: instruct
+    bullet: |
+      用两三句概括问题目标与给定数据/约束；明确“输入是什么、要求得到什么”。
+  - type: instruct
+    bullet: |
+      不添加原题没有的背景、指标或假设；不把“要证明的结论”当已知条件。
+  - type: instruct
+    bullet: |
+      关键量用符号表列出，方便后续模型引用。
+  - type: check
+    pass_pattern: (目标|要求|给定|已知|约束|数据).*(得到|输出|求解|建立|满足)
+    fail_pattern: (原题|题目).*(没有|未给).*(假设|条件)|臆造|杜撰|无中生有
+    message: 问题重述需忠于原题；若出现原题外的背景或删改条件，按题意重写。
+examples:
+  - input: |
+      重述：“为提高景区收益，我们应引入网红景点、植入文创。”[原题只给了客流与定价数据]
+    output: |
+      已知各时段客流量与票价，要求在客流约束下优化定价以最大化收益。
+tags: [cumcm, write, 问题重述, 复述]
+</rule>

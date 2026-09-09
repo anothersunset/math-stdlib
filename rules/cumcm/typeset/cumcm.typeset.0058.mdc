@@ -1,0 +1,42 @@
+---
+description: 文献引用：规范著录、正文引用与文献表对应、不虚构文献、数据附出处。
+globs: *.md,*.tex
+---
+
+# 文献引用规范
+
+引用需真实可查、格式统一。虚构文献或“数据来源不明”是评审重大扣分项。
+
+<rule>
+name: cumcm.typeset.0058
+description: 文献引用：规范著录、正文引用与文献表对应、不虚构文献、数据附出处。
+status: active
+domain: cumcm
+stage: typeset
+priority: P1
+version: 1
+source: extracted_cumcm/CUMCM解题方法与经验全集/3_官方模板指南/Award_Paper_Style_Guide.md
+filters:
+  - type: event
+    pattern: typeset
+actions:
+  - type: instruct
+    bullet: |
+      正文用[数字]或作者-年份上标引用，与文末文献表一一对应。
+  - type: instruct
+    bullet: |
+      文献著录含作者/题名/来源/年份/卷期页；引用真实存在的文献，不编造。
+  - type: instruct
+    bullet: |
+      外部数据/前人结论须注明出处；无出处的数据不得用于支撑结论。
+  - type: check
+    pass_pattern: (\[[0-9]+\]|作者|出处|文献[0-9]|来源)
+    fail_pattern: (等|参考文献).(作者|数据来源)|没有.(出处|来源)|(据).(网传|传说)
+    message: 引用/数据缺出处或格式不统一时，按规范补齐并核对真实性。
+examples:
+  - input: |
+      “已有研究表明该指标更好。”[无编号引用]
+    output: |
+      已有研究[1]指出……；本文数据来源为[2]附录表3。
+tags: [cumcm, typeset, 文献, 引用]
+</rule>

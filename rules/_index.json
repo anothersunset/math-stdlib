@@ -796,6 +796,44 @@
     "path": "rules/cumcm/typeset/cumcm.typeset.0036.mdc"
   },
   {
+    "id": "cumcm.typeset.0057",
+    "title": "图表规范",
+    "summary": "图表规范：图表自明、有编号与标题、坐标轴单位清晰，不用代码截图。",
+    "description": "图表规范：图表自明、有编号与标题、坐标轴单位清晰，不用代码截图。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "typeset",
+    "priority": "P1",
+    "version": 1,
+    "source": "extracted_cumcm/CUMCM解题方法与经验全集/3_官方模板指南/Award_Paper_Style_Guide.md",
+    "tags": [
+      "cumcm",
+      "typeset",
+      "图表",
+      "排版"
+    ],
+    "path": "rules/cumcm/typeset/cumcm.typeset.0057.mdc"
+  },
+  {
+    "id": "cumcm.typeset.0058",
+    "title": "文献引用规范",
+    "summary": "文献引用：规范著录、正文引用与文献表对应、不虚构文献、数据附出处。",
+    "description": "文献引用：规范著录、正文引用与文献表对应、不虚构文献、数据附出处。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "typeset",
+    "priority": "P1",
+    "version": 1,
+    "source": "extracted_cumcm/CUMCM解题方法与经验全集/3_官方模板指南/Award_Paper_Style_Guide.md",
+    "tags": [
+      "cumcm",
+      "typeset",
+      "文献",
+      "引用"
+    ],
+    "path": "rules/cumcm/typeset/cumcm.typeset.0058.mdc"
+  },
+  {
     "id": "cumcm.verify.0011",
     "title": "校验-不共享逻辑",
     "summary": "校验程序与求解程序不共享任何计算代码，用不同算法路径复核",
@@ -959,5 +997,82 @@
       "写作"
     ],
     "path": "rules/cumcm/write/cumcm.write.0035.mdc"
+  },
+  {
+    "id": "cumcm.write.0053",
+    "title": "问题重述规范",
+    "summary": "问题重述：忠于原题事实与数据，不臆造背景，不擅自删改约束。",
+    "description": "问题重述：忠于原题事实与数据，不臆造背景，不擅自删改约束。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "write",
+    "priority": "P1",
+    "version": 1,
+    "source": "extracted_cumcm/CUMCM解题方法与经验全集/3_官方模板指南/Award_Paper_Style_Guide.md",
+    "tags": [
+      "cumcm",
+      "write",
+      "问题重述",
+      "复述"
+    ],
+    "path": "rules/cumcm/write/cumcm.write.0053.mdc"
+  },
+  {
+    "id": "cumcm.write.0054",
+    "title": "假设与符号规范",
+    "summary": "假设与符号：假设有依据且显式说明，符号/单位统一并在首次出现即定义。",
+    "description": "假设与符号：假设有依据且显式说明，符号/单位统一并在首次出现即定义。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "write",
+    "priority": "P1",
+    "version": 1,
+    "source": "extracted_cumcm/CUMCM解题方法与经验全集/3_官方模板指南/Award_Paper_Style_Guide.md",
+    "tags": [
+      "cumcm",
+      "write",
+      "假设",
+      "符号",
+      "单位"
+    ],
+    "path": "rules/cumcm/write/cumcm.write.0054.mdc"
+  },
+  {
+    "id": "cumcm.write.0055",
+    "title": "结果表述规范",
+    "summary": "结果表述：定量呈现＋用图表/序号引用，突出关键量并给出波动或显著性。",
+    "description": "结果表述：定量呈现＋用图表/序号引用，突出关键量并给出波动或显著性。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "write",
+    "priority": "P1",
+    "version": 1,
+    "source": "extracted_cumcm/CUMCM解题方法与经验全集/3_官方模板指南/Award_Paper_Style_Guide.md",
+    "tags": [
+      "cumcm",
+      "write",
+      "结果表述",
+      "定量"
+    ],
+    "path": "rules/cumcm/write/cumcm.write.0055.mdc"
+  },
+  {
+    "id": "cumcm.write.0056",
+    "title": "语言规范",
+    "summary": "语言与形式：客观书面语、避免口语/主观/“我”字与AI痕迹，术语一致。",
+    "description": "语言与形式：客观书面语、避免口语/主观/“我”字与AI痕迹，术语一致。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "write",
+    "priority": "P1",
+    "version": 1,
+    "source": "extracted_cumcm/CUMCM解题方法与经验全集/3_官方模板指南/Award_Paper_Style_Guide.md",
+    "tags": [
+      "cumcm",
+      "write",
+      "语言",
+      "书面语"
+    ],
+    "path": "rules/cumcm/write/cumcm.write.0056.mdc"
   }
 ]
