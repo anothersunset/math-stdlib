@@ -1,0 +1,42 @@
+---
+description: 读题后先判定题型（评价/预测/优化/分类/仿真/决策），再匹配候选方法族，避免选错模型。
+globs: *.py,*.md,*.tex,*.xlsx,*.csv
+---
+
+# 题型识别与方法族匹配
+
+建模翻车多因“题型都没判对就急着选模型”。先依据目标、已知、约束判定题型，再列候选方法族。
+
+<rule>
+name: cumcm.read_prob.0030
+description: 读题后先判定题型（评价/预测/优化/分类/仿真/决策），再匹配候选方法族。
+status: active
+domain: cumcm
+stage: read_prob
+priority: P0
+version: 1
+source: 计划_1_题型识别
+filters:
+  - type: event
+    pattern: read_prob
+actions:
+  - type: instruct
+    bullet: |
+      依“目标 + 已知 + 约束”判定为主题型：评价 / 预测 / 优化 / 分类 / 仿真 / 决策；复合题拆成主问题 + 子问题。
+  - type: instruct
+    bullet: |
+      每个题型列出 ≥2 个候选方法族（评价→AHP/熵权/TOPSIS；预测→回归/时序/灰色/ML；优化→LP/ILP/NLP/多目标）。
+  - type: instruct
+    bullet: |
+      把“题型判定结论 + 依据”写进问题分析段，不跳过。
+  - type: check
+    pass_pattern: (评价|预测|优化|分类|仿真|决策).*(匹配|采用|候选|方法族)
+    fail_pattern: (未|漏|没有).*(识别|判定|方法族|评价|预测|优化)
+    message: 若无法判定题型，先逐条列出目标与约束再重判；不要过早选定单一模型。
+examples:
+  - input: |
+      一堆数据，要排出优劣并给方案。
+    output: |
+      题型=评价+决策；候选：AHP/熵权/TOPSIS，再加目标规划给出推荐方案。
+tags: [cumcm, read_prob, 题型识别]
+</rule>

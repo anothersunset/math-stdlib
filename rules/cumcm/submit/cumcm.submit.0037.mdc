@@ -1,0 +1,42 @@
+---
+description: 提交前核对交付物清单与格式（正文/附录/代码/数据、命名、页数、无残留），缺一不可。
+globs: *.py,*.md,*.tex,*.zip,*.xlsx
+---
+
+# 交付物与完整性自查
+
+提交前一次性核对清单，避免“代码缺文件/命名不符/页数超限/残留TODO”这种低级丢分。
+
+<rule>
+name: cumcm.submit.0037
+description: 提交前核对交付物清单与格式（正文/附录/代码/数据、命名、页数、无残留）。
+status: active
+domain: cumcm
+stage: submit
+priority: P0
+version: 1
+source: 计划_7_提交规范
+filters:
+  - type: event
+    pattern: submit
+actions:
+  - type: instruct
+    bullet: |
+      核对清单：正文(.pdf/.tex)+附录+源代码+数据+结果图；打包成题目要求的格式(zip/单个文件)。
+  - type: instruct
+    bullet: |
+      核对命名与约束：文件名、页数上限、附件大小、是否允许程序脚本。
+  - type: instruct
+    bullet: |
+      全代码可一键运行：无 TODO、无占位、无调试打印、无硬编码临时路径。
+  - type: check
+    pass_pattern: (清单|交付|命名|页数|zip|运行).*(已|齐全|达标|通过|完成)
+    fail_pattern: TODO|占位|调试|硬编码|(缺|未).*(文件|命名|页数|运行)
+    message: 存在残缺/命名不符/无法运行/残留占位时，补齐并自查后才可提交。
+examples:
+  - input: |
+      正文交了，代码里数据路径写死。
+    output: |
+      改为相对路径并附示例数据；打包 pdf+tex+code+data；页数≤25；删除调试打印，复跑通过。
+tags: [cumcm, submit, 交付物, 自查]
+</rule>

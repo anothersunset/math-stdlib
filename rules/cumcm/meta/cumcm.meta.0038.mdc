@@ -1,0 +1,42 @@
+---
+description: 元规则：规定“何时把教训沉淀成新规则/何时修订”，一切变更走 draft→review→active。
+globs: *.py,*.mdc,*.md
+---
+
+# 规则新增与修订时机
+
+推动 stdlib 自进化的“元规则”：把反复出现的翻车点固化为规则，并保证变更不破坏线上库。
+
+<rule>
+name: cumcm.meta.0038
+description: 元规则：规定何时沉淀教训为新规则/何时修订，变更走 draft→review→active。
+status: active
+domain: cumcm
+stage: meta
+priority: P0
+version: 1
+source: 计划_8_自省
+filters:
+  - type: event
+    pattern: meta
+actions:
+  - type: instruct
+    bullet: |
+      凡同类型问题重复出现 ≥2 次，或导致严重丢分/误导，就沉淀为一条新规则。
+  - type: instruct
+    bullet: |
+      新增/修改一律先进 rules/_drafts/（status: draft），评审通过才 promote 为 active。
+  - type: instruct
+    bullet: |
+      修改后必须重建索引(python -m engine.index)并跑 check_stdlib 审计，保证索引新鲜。
+  - type: check
+    pass_pattern: (draft|review|active|索引|audit|审计|重建).*(通过|已|走|新鲜|唯一)
+    fail_pattern: (直接.*(改|删|加).*(rules|active)|未.*(索引|audit|重建)|(改|加).*(draft|active))
+    message: 变更未按 draft→review→active 或未重建索引/审计时，应回退该变更并走完整流程。
+examples:
+  - input: |
+      又因为漏掉“可行性校验”被扣分，直接改线上规则。
+    output: |
+      先写 draft@cumcm.<stage>，说明触发场景与预期；评审后 promote 为 active 并重建索引、跑审计。
+tags: [cumcm, meta, 自省, 规则治理]
+</rule>

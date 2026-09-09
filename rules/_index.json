@@ -36,6 +36,25 @@
     "path": "rules/cumcm/meta/cumcm.meta.0029.mdc"
   },
   {
+    "id": "cumcm.meta.0038",
+    "title": "规则新增与修订时机",
+    "summary": "元规则：规定“何时把教训沉淀成新规则/何时修订”，一切变更走 draft→review→active。",
+    "description": "元规则：规定何时沉淀教训为新规则/何时修订，变更走 draft→review→active。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "meta",
+    "priority": "P0",
+    "version": 1,
+    "source": "计划_8_自省",
+    "tags": [
+      "cumcm",
+      "meta",
+      "自省",
+      "规则治理"
+    ],
+    "path": "rules/cumcm/meta/cumcm.meta.0038.mdc"
+  },
+  {
     "id": "cumcm.model.0004",
     "title": "建模-独立推导",
     "summary": "从第一性原理独立推导，不查官方解法；每式做极限退化检验",
@@ -88,6 +107,25 @@
       "assumptions"
     ],
     "path": "rules/cumcm/model/cumcm.model.0006.mdc"
+  },
+  {
+    "id": "cumcm.model.0031",
+    "title": "层次分析法 AHP 评价建模",
+    "summary": "用层次分析法(AHP)把定性判断量化：构造判断矩阵、算权重、做一致性检验(CR<0.1)。",
+    "description": "用层次分析法(AHP)构造判断矩阵、算权重、做一致性检验(CR<0.1)。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "model",
+    "priority": "P0",
+    "version": 1,
+    "source": "评价模型_AHP",
+    "tags": [
+      "cumcm",
+      "model",
+      "评价",
+      "AHP"
+    ],
+    "path": "rules/cumcm/model/cumcm.model.0031.mdc"
   },
   {
     "id": "cumcm.optimality.0014",
@@ -180,6 +218,25 @@
     "path": "rules/cumcm/optimality/cumcm.optimality.0018.mdc"
   },
   {
+    "id": "cumcm.optimality.0034",
+    "title": "结论分级与严谨措辞",
+    "summary": "结论分级表述：区分严格成立/条件成立/近似成立，避免“一定/必然”等绝对措辞。",
+    "description": "结论分级表述：区分严格成立/条件成立/近似成立，避免绝对化措辞。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "optimality",
+    "priority": "P0",
+    "version": 1,
+    "source": "计划_4_学术写作",
+    "tags": [
+      "cumcm",
+      "optimality",
+      "结论分级",
+      "措辞"
+    ],
+    "path": "rules/cumcm/optimality/cumcm.optimality.0034.mdc"
+  },
+  {
     "id": "cumcm.read_prob.0001",
     "title": "读题-问题清单分解",
     "summary": "把每问的已知/求/约束/交付列成清单，逐句过题面",
@@ -232,6 +289,24 @@
       "indicators"
     ],
     "path": "rules/cumcm/read_prob/cumcm.read_prob.0003.mdc"
+  },
+  {
+    "id": "cumcm.read_prob.0030",
+    "title": "题型识别与方法族匹配",
+    "summary": "读题后先判定题型（评价/预测/优化/分类/仿真/决策），再匹配候选方法族，避免选错模型。",
+    "description": "读题后先判定题型（评价/预测/优化/分类/仿真/决策），再匹配候选方法族。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "read_prob",
+    "priority": "P0",
+    "version": 1,
+    "source": "计划_1_题型识别",
+    "tags": [
+      "cumcm",
+      "read_prob",
+      "题型识别"
+    ],
+    "path": "rules/cumcm/read_prob/cumcm.read_prob.0030.mdc"
   },
   {
     "id": "cumcm.solve.0007",
@@ -307,6 +382,25 @@
     "path": "rules/cumcm/solve/cumcm.solve.0010.mdc"
   },
   {
+    "id": "cumcm.solve.0032",
+    "title": "求解器与库选型",
+    "summary": "求解前按模型类型选对 Python 求解器/库，并声明为何选它，避免“用错库跑不动或结果可疑”。",
+    "description": "求解前按模型类型选对 Python 求解器/库，并声明选用理由。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "solve",
+    "priority": "P0",
+    "version": 1,
+    "source": "计划_2_工具链",
+    "tags": [
+      "cumcm",
+      "solve",
+      "工具链",
+      "求解"
+    ],
+    "path": "rules/cumcm/solve/cumcm.solve.0032.mdc"
+  },
+  {
     "id": "cumcm.submit.0025",
     "title": "提交-四阶段检查表",
     "summary": "赛前/建模中/成稿时/提交前2小时，每步可勾选，不能只凭『看起来没问题』通过",
@@ -362,6 +456,25 @@
     "path": "rules/cumcm/submit/cumcm.submit.0027.mdc"
   },
   {
+    "id": "cumcm.submit.0037",
+    "title": "交付物与完整性自查",
+    "summary": "提交前核对交付物清单与格式（正文/附录/代码/数据、命名、页数、无残留），缺一不可。",
+    "description": "提交前核对交付物清单与格式（正文/附录/代码/数据、命名、页数、无残留）。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "submit",
+    "priority": "P0",
+    "version": 1,
+    "source": "计划_7_提交规范",
+    "tags": [
+      "cumcm",
+      "submit",
+      "交付物",
+      "自查"
+    ],
+    "path": "rules/cumcm/submit/cumcm.submit.0037.mdc"
+  },
+  {
     "id": "cumcm.typeset.0023",
     "title": "排版-QA十条",
     "summary": "摘要一页/三线表全C列居中/图表[H]严格嵌入+四句式/needspace/生成表体LF+%转义/大标题居中中文序号/无独立结论章/参考文献编号章",
@@ -396,6 +509,25 @@
       "equations"
     ],
     "path": "rules/cumcm/typeset/cumcm.typeset.0024.mdc"
+  },
+  {
+    "id": "cumcm.typeset.0036",
+    "title": "LaTeX 文档结构与模板",
+    "summary": "LaTeX 文档结构规范：模板/摘要/章节/编号/目录齐全并编译无错。",
+    "description": "LaTeX 文档结构规范：模板/摘要/章节/编号/目录齐全并编译无错。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "typeset",
+    "priority": "P0",
+    "version": 1,
+    "source": "计划_6_LaTeX",
+    "tags": [
+      "cumcm",
+      "typeset",
+      "LaTeX",
+      "结构"
+    ],
+    "path": "rules/cumcm/typeset/cumcm.typeset.0036.mdc"
   },
   {
     "id": "cumcm.verify.0011",
@@ -451,6 +583,25 @@
       "seeds"
     ],
     "path": "rules/cumcm/verify/cumcm.verify.0013.mdc"
+  },
+  {
+    "id": "cumcm.verify.0033",
+    "title": "模型拟合检验",
+    "summary": "独立校验模型拟合质量：报调整R²、残差正态/无自相关/方差齐，且不只用训练集自评。",
+    "description": "独立校验模型拟合：报告调整R²、残差形态与参数显著性，并做交叉验证。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "verify",
+    "priority": "P0",
+    "version": 1,
+    "source": "计划_3_统计检验",
+    "tags": [
+      "cumcm",
+      "verify",
+      "拟合检验",
+      "回归"
+    ],
+    "path": "rules/cumcm/verify/cumcm.verify.0033.mdc"
   },
   {
     "id": "cumcm.write.0019",
@@ -523,5 +674,24 @@
       "conclusion"
     ],
     "path": "rules/cumcm/write/cumcm.write.0022.mdc"
+  },
+  {
+    "id": "cumcm.write.0035",
+    "title": "摘要写作规范",
+    "summary": "摘要写作：目的/方法/结果/结论四要素，字限内突出方法创新与关键定量结果。",
+    "description": "摘要写作：目的/方法/结果/结论四要素，字限内突出创新与关键定量结果。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "write",
+    "priority": "P0",
+    "version": 1,
+    "source": "计划_5_论文规范",
+    "tags": [
+      "cumcm",
+      "write",
+      "摘要",
+      "写作"
+    ],
+    "path": "rules/cumcm/write/cumcm.write.0035.mdc"
   }
 ]

@@ -1,0 +1,42 @@
+---
+description: 求解前按模型类型选对 Python 求解器/库，并声明为何选它，避免“用错库跑不动或结果可疑”。
+globs: *.py
+---
+
+# 求解器与库选型
+
+模型建好不等于能算。选对库并给出理由，保证求解正确、可复现。
+
+<rule>
+name: cumcm.solve.0032
+description: 求解前按模型类型选对 Python 求解器/库，并声明选用理由。
+status: active
+domain: cumcm
+stage: solve
+priority: P0
+version: 1
+source: 计划_2_工具链
+filters:
+  - type: event
+    pattern: solve
+actions:
+  - type: instruct
+    bullet: |
+      按模型匹配库：LP/ILP→pulp|scipy.optimize.milp；凸/二次→cvxpy；MILP大规模→gurobi；回归/时序→statsmodels|sklearn；ODE→scipy.integrate.solve_ivp。
+  - type: instruct
+    bullet: |
+      在代码或报告里写明“选该库的依据”（问题规模/是否线性/是否需要商用许可）。
+  - type: instruct
+    bullet: |
+      求解后校验可行性（所有约束满足）与最优性；固定随机种子。
+  - type: check
+    pass_pattern: (scipy|pulp|cvxpy|gurobi|sklearn|statsmodels).*(求解|求解器|采用|选)
+    fail_pattern: (未|没有|不).*(选库|求解器|安装|导入)
+    message: 若库选错或未声明，求解结果不可信；请按模型类型选库并核对。
+examples:
+  - input: |
+      整数规划求最小成本。
+    output: |
+      用 pulp 的 LpProblem，MILP 求解；选用依据：线性整数、规模小；后检查各约束残差≤1e-6。
+tags: [cumcm, solve, 工具链, 求解]
+</rule>

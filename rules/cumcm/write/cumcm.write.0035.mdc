@@ -1,0 +1,42 @@
+---
+description: 摘要写作：目的/方法/结果/结论四要素，字限内突出方法创新与关键定量结果。
+globs: *.md,*.tex
+---
+
+# 摘要写作规范
+
+摘要是评委第一眼。四要素齐全、突出创新点与关键结果，用一句结论收尾。
+
+<rule>
+name: cumcm.write.0035
+description: 摘要写作：目的/方法/结果/结论四要素，字限内突出创新与关键定量结果。
+status: active
+domain: cumcm
+stage: write
+priority: P0
+version: 1
+source: 计划_5_论文规范
+filters:
+  - type: event
+    pattern: write
+actions:
+  - type: instruct
+    bullet: |
+      四要素顺序：问题目的→所用方法/模型→关键结果(定量)→结论/推广。
+  - type: instruct
+    bullet: |
+      突出“为什么这样做”的创新点；用具体数字支撑结论，不写“效果较好”。
+  - type: instruct
+    bullet: |
+      控制字限（一般 300–500 字）；不引入正文没有的新概念。
+  - type: check
+    pass_pattern: (目的|问题).*(方法|模型).*(结果|得到|误差|RMSE|精度|最优).*(结论|推广|表明)
+    fail_pattern: (未|没有).*(方法|结果|结论)|效果.*(较好|良好|显著)
+    message: 摘要缺四要素之一或用模糊词时，按规范补齐并数字化。
+examples:
+  - input: |
+      摘要只用“我们建立了模型，效果好”。
+    output: |
+      针对X问题建立熵权-TOPSIS评价模型，最优方案为方案2，贴近度0.87；与传统方法相比运行时间降低约20%。
+tags: [cumcm, write, 摘要, 写作]
+</rule>

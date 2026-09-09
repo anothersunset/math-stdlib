@@ -1,0 +1,42 @@
+---
+description: 独立校验模型拟合质量：报调整R²、残差正态/无自相关/方差齐，且不只用训练集自评。
+globs: *.py,*.md
+---
+
+# 模型拟合检验
+
+拟合好坏的判定要独立、量化：R²、显著性、残差形态，并避免只在训练集上“自我感觉良好”。
+
+<rule>
+name: cumcm.verify.0033
+description: 独立校验模型拟合：报告调整R²、残差形态与参数显著性，并做交叉验证。
+status: active
+domain: cumcm
+stage: verify
+priority: P0
+version: 1
+source: 计划_3_统计检验
+filters:
+  - type: event
+    pattern: verify
+actions:
+  - type: instruct
+    bullet: |
+      报告调整R²（或AIC/BIC），并说明拟合在“解释力”还是“过拟合”里的定位。
+  - type: instruct
+    bullet: |
+      检查残差：均值≈0、无自相关、方差齐、近似正态；必要时做D-W/BP/Shapiro。
+  - type: instruct
+    bullet: |
+      用留出测试集或 k 折交叉验证，给出测试误差，不只报训练拟合优度。
+  - type: check
+    pass_pattern: (调整R²|R²|AIC|BIC|残差|交叉验证|验证集).*(通过|合理|显著|低|好|无)
+    fail_pattern: (只.*训练|未.*残差|过拟合|R².*(1\.0|过高)|未.*(验证|测试))
+    message: 缺少残差/验证集分析或明显过拟合时，拟合结论不可信，需补校验。
+examples:
+  - input: |
+      回归拟合，R²=0.99 但没做检验。
+    output: |
+      报告调整R²=0.98，残差无自相关(D-W=1.9)，10折CV测试RMSE=0.12；判断为新旧皆好而非过拟合。
+tags: [cumcm, verify, 拟合检验, 回归]
+</rule>
