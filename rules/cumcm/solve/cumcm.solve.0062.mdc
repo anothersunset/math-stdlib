@@ -1,0 +1,42 @@
+---
+description: 求解可靠性：数值求解给误差/收敛/约束满足说明，检查NaN与异常抖动。
+globs: *.md,*.tex
+---
+
+# 求解可靠性规范
+
+数值结果必须“可信”：说明收敛与误差控制，检查异常值，约束满足度。
+
+<rule>
+name: cumcm.solve.0062
+description: 求解可靠性：数值求解给误差/收敛/约束满足说明，检查NaN与异常抖动。
+status: active
+domain: cumcm
+stage: solve
+priority: P1
+version: 1
+source: extracted_cumcm/CUMCM解题方法与经验全集/4_参考管线_2023B/verify.py
+filters:
+  - type: event
+    pattern: solve
+actions:
+  - type: instruct
+    bullet: |
+      说明求解器/方法、终止条件（迭代次数/容差/误差界），并给出残差或误差数量级。
+  - type: instruct
+    bullet: |
+      报告解是否满足全部约束（可行/近似可行），标注约束违约量。
+  - type: instruct
+    bullet: |
+      检查并说明是否存在NaN/Inf、量级膨胀或结果随参数剧烈抖动，并给出处理。
+  - type: check
+    pass_pattern: (收敛|容差|残差|误差|迭代|可行|满足|违约|数量级|NaN|Inf).*(收敛|误差|残差|可行|满足|违约|[0-9]e|[0-9]+)
+    fail_pattern: (NaN|Inf|无穷|不收敛|发散|未满足).*[。.，,]?$|.*(发散|不收敛).*(未|没有).*(处理|说明)
+    message: 数值求解未说明收敛/误差/可行或存在异常值时，补齐可靠性说明。
+examples:
+  - input: |
+      “用梯度下降求出最优，结果如下。”[无收敛/可行说明]
+    output: |
+      采用梯度下降（容差1e-6，最大迭代5000，实际收敛于327次）；各变量均满足约束（最大违约0.0），残差量级1e-7。
+tags: [cumcm, solve, 求解, 收敛, 可行性]
+</rule>

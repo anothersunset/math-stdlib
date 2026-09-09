@@ -1,0 +1,42 @@
+---
+description: 敏感性分析：对关键参数/权重扰动给变化范围与稳健性结论，说明结论稳定性。
+globs: *.md,*.tex
+---
+
+# 敏感性分析规范
+
+结论必须经得起“参数变了还成立吗”。对权重、成本、阈值等关键参数做扰动，判断稳健性。
+
+<rule>
+name: cumcm.model.0060
+description: 敏感性分析：对关键参数/权重扰动给变化范围与稳健性结论，说明结论稳定性。
+status: active
+domain: cumcm
+stage: model
+priority: P1
+version: 1
+source: extracted_cumcm/CUMCM解题方法与经验全集/1_解题经验与方法总纲.md
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      对关键参数各给“合理邻域”做扰动（如权重±10%，成本±20%），记录结果变化。
+  - type: instruct
+    bullet: |
+      报告“在什么范围内结论不变/排序稳定”，指出敏感度最高的参数并解释。
+  - type: instruct
+    bullet: |
+      若某参数会让结论翻转，必须说明并给出依据，不能掩盖。
+  - type: check
+    pass_pattern: (敏感性|扰动|±|变化|邻域|区间).*(稳定|不变|翻转|敏感|排序|%%|±)
+    fail_pattern: (敏感性分析|参数.*).*(未|没有).*(分析|讨论)|结论.*(绝对|完全).*(稳定|最优)
+    message: 缺敏感性分析或结论被表述得过于绝对时，做扰动并给出稳健性范围。
+examples:
+  - input: |
+      “权重设定如下，得到方案3最优。”[无敏感性]
+    output: |
+      将权重在各指标±10%邻域扰动，方案3在26/32组参数下仍最优，仅当“成本”权重>0.6时方案2反超，故结论对成本权重较敏感。
+tags: [cumcm, model, 敏感性, 稳健性]
+</rule>

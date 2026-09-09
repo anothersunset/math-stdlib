@@ -261,6 +261,44 @@
     "path": "rules/cumcm/model/cumcm.model.0052.mdc"
   },
   {
+    "id": "cumcm.model.0059",
+    "title": "模型选择理由规范",
+    "summary": "模型选择理由：说明为何选该模型/算法，并与基线/备选做定量比较，不拍脑袋。",
+    "description": "模型选择理由：说明为何选该模型/算法，并与基线/备选做定量比较，不拍脑袋。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "model",
+    "priority": "P1",
+    "version": 1,
+    "source": "extracted_cumcm/CUMCM解题方法与经验全集/1_解题经验与方法总纲.md",
+    "tags": [
+      "cumcm",
+      "model",
+      "模型选择",
+      "基线比较"
+    ],
+    "path": "rules/cumcm/model/cumcm.model.0059.mdc"
+  },
+  {
+    "id": "cumcm.model.0060",
+    "title": "敏感性分析规范",
+    "summary": "敏感性分析：对关键参数/权重扰动给变化范围与稳健性结论，说明结论稳定性。",
+    "description": "敏感性分析：对关键参数/权重扰动给变化范围与稳健性结论，说明结论稳定性。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "model",
+    "priority": "P1",
+    "version": 1,
+    "source": "extracted_cumcm/CUMCM解题方法与经验全集/1_解题经验与方法总纲.md",
+    "tags": [
+      "cumcm",
+      "model",
+      "敏感性",
+      "稳健性"
+    ],
+    "path": "rules/cumcm/model/cumcm.model.0060.mdc"
+  },
+  {
     "id": "cumcm.optimality.0014",
     "title": "最优性-证据链分级",
     "summary": "区分可行解/预算内最优/上界/下界/严格最优，措辞与证据强度匹配，分栏表述不混用",
@@ -368,6 +406,25 @@
       "措辞"
     ],
     "path": "rules/cumcm/optimality/cumcm.optimality.0034.mdc"
+  },
+  {
+    "id": "cumcm.optimality.0061",
+    "title": "最优性说明规范",
+    "summary": "最优性/近似度说明：明确标注解的精确或近似属性，给近似比或gap，不滥用“最优”。",
+    "description": "最优性/近似度说明：明确标注解的精确或近似属性，给近似比或gap，不滥用“最优”。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "optimality",
+    "priority": "P1",
+    "version": 1,
+    "source": "extracted_cumcm/CUMCM解题方法与经验全集/4_参考管线_2023B/verify.py",
+    "tags": [
+      "cumcm",
+      "optimality",
+      "最优性",
+      "gap"
+    ],
+    "path": "rules/cumcm/optimality/cumcm.optimality.0061.mdc"
   },
   {
     "id": "cumcm.read_prob.0001",
@@ -665,6 +722,26 @@
       "求解"
     ],
     "path": "rules/cumcm/solve/cumcm.solve.0032.mdc"
+  },
+  {
+    "id": "cumcm.solve.0062",
+    "title": "求解可靠性规范",
+    "summary": "求解可靠性：数值求解给误差/收敛/约束满足说明，检查NaN与异常抖动。",
+    "description": "求解可靠性：数值求解给误差/收敛/约束满足说明，检查NaN与异常抖动。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "solve",
+    "priority": "P1",
+    "version": 1,
+    "source": "extracted_cumcm/CUMCM解题方法与经验全集/4_参考管线_2023B/verify.py",
+    "tags": [
+      "cumcm",
+      "solve",
+      "求解",
+      "收敛",
+      "可行性"
+    ],
+    "path": "rules/cumcm/solve/cumcm.solve.0062.mdc"
   },
   {
     "id": "cumcm.submit.0025",
