@@ -1,0 +1,42 @@
+---
+description: LaTeX 文档结构规范：模板/摘要/章节/编号/目录齐全并编译无错。
+globs: *.tex
+---
+
+# LaTeX 文档结构与模板
+
+先保证结构与编译通过，再谈美观。摘要、章节编号、交叉引用、目录必须在位。
+
+<rule>
+name: cumcm.typeset.0036
+description: LaTeX 文档结构规范：模板/摘要/章节/编号/目录齐全并编译无错。
+status: active
+domain: cumcm
+stage: typeset
+priority: P0
+version: 1
+source: 计划_6_LaTeX
+filters:
+  - type: event
+    pattern: typeset
+actions:
+  - type: instruct
+    bullet: |
+      用统一模板：标题、摘要、关键词、章节编号(\section)、图表编号连续。
+  - type: instruct
+    bullet: |
+      所有交叉引用用 \label + \ref/\eqref，不用手写数字；生成\tableofcontents。
+  - type: instruct
+    bullet: |
+      保证**一次编译通过**：无缺包、无未定义控制序列、无 overfull 越界。
+  - type: check
+    pass_pattern: (摘要|关键词|section|subsection|tableofcontents|label).*(有|存在|已|通过)
+    fail_pattern: (编译.*(失败|错误|Error|!)|Undefined control|未.*(标题|摘要|编号)|交叉引用.*(手写|??))
+    message: 编译报错或结构缺失时，补齐模板并修到可编译、引用命中。
+examples:
+  - input: |
+      正文只有正文，无摘要无编号。
+    output: |
+      补 title/abstract/关键词，\section 编号连续，图表用 \label+\ref，xelatex 一次编译通过。
+tags: [cumcm, typeset, LaTeX, 结构]
+</rule>

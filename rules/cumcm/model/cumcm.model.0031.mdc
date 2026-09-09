@@ -1,0 +1,42 @@
+---
+description: 用层次分析法(AHP)把定性判断量化：构造判断矩阵、算权重、做一致性检验(CR<0.1)。
+globs: *.py,*.md,*.tex
+---
+
+# 层次分析法 AHP 评价建模
+
+AHP 适合“多准则、难定量”的排序/评价。核心是判断矩阵 + 一致性校验，避免权重自相矛盾。
+
+<rule>
+name: cumcm.model.0031
+description: 用层次分析法(AHP)构造判断矩阵、算权重、做一致性检验(CR<0.1)。
+status: active
+domain: cumcm
+stage: model
+priority: P0
+version: 1
+source: 评价模型_AHP
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      建立 目标—准则—方案 层次结构；准则数不宜过多（≤9）。
+  - type: instruct
+    bullet: |
+      用 1–9 标度构造判断矩阵，行归一化或特征值法求权重；给出权重向量。
+  - type: instruct
+    bullet: |
+      计算一致性指标 CI 与一致性比率 CR=CI/RI；CR<0.1 才接受，否则调整判断矩阵。
+  - type: check
+    pass_pattern: (CR|一致性|λ).*(<|小于|通过|0.1)
+    fail_pattern: (CR.*(大于|≥|超过)|未.*(一致|CR|权重)|权重.*(未|没))
+    message: CR≥0.1 时必须回改判断矩阵，不要使用自相矛盾的权重。
+examples:
+  - input: |
+      三个方案按 价格/质量/服务 评价。
+    output: |
+      准则层权重(特征值法)：价格0.4/质量0.35/服务0.25，CR=0.04<0.1 通过，再对方案加权排序。
+tags: [cumcm, model, 评价, AHP]
+</rule>
