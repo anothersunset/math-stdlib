@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "date": "2026-09-09",
+  "note": "Initial baseline. Corpus coverage below is real (computed from rules/_index.json). The paper A/B scores (with/without stdlib) are pending an actual agent run on a held-out CUMCM problem; they are intentionally left null rather than fabricated.",
+  "corpus_coverage_per_stage": {
+    "read_prob": 11,
+    "model": 11,
+    "solve": 5,
+    "verify": 4,
+    "optimality": 6,
+    "write": 5,
+    "typeset": 3,
+    "submit": 4,
+    "meta": 3,
+    "total": 52
+  },
+  "executable_checkers": {
+    "count": 0,
+    "note": "No L3 executable checkers yet; quality gate is heuristic regex only."
+  },
+  "paper_ab": {
+    "problem": null,
+    "with_stdlib": {
+      "abstract": null, "model_choice": null, "solution_rigor": null,
+      "verification": null, "expression": null, "total": null
+    },
+    "without_stdlib": {
+      "abstract": null, "model_choice": null, "solution_rigor": null,
+      "verification": null, "expression": null, "total": null
+    },
+    "delta": null
+  }
+}

@@ -1,0 +1,22 @@
+# EditorConfig - https://editorconfig.org
+# Keep the repo UTF-8, LF, and consistent indentation. Rules are CJK-heavy,
+# so consistent encoding/line-endings is critical for cross-platform tooling.
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{py,ps1}]
+indent_style = space
+indent_size = 4
+
+[*.{md,mdc,yml,yaml,json,jsonc,txt}]
+indent_style = space
+indent_size = 2
+
+[Makefile]
+indent_style = tab
