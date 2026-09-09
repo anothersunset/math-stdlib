@@ -28,7 +28,7 @@ actions:
       用「从图X可以看到[观察]，这说明[结论]，因此在[决策]中[做法]」四句式写上下文。
   - type: check
     pass_pattern: 从图|可以看到|这说明
-    fail_pattern: (图|表).*(如下|所示).*$|。$
+    fail_pattern: (图|表).{0,12}(如下|所示)
     message: 图表必须配『看到→说明→决策』四句式上下文。
 tags: [cumcm, write, figures]
 </rule>

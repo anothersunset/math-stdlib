@@ -27,8 +27,8 @@ actions:
     bullet: |
       任务拆分前先确认交付物形态（数值表/多项式/方案/xlsx）。
   - type: check
-    pass_pattern: 已知.*求.*约束.*交付
-    fail_pattern: 已知|求|约束|交付.*(缺失|未列)
+    pass_pattern: 已知.*(求|未知).*约束.*交付
+    fail_pattern: (已知|求|约束|交付).{0,16}(缺失|未列|待补)
     message: 问题清单不完整，先补齐四要素再动手。
 examples:
   - input: |

@@ -19,6 +19,8 @@ source: 数理统计_假设
 filters:
   - type: event
     pattern: read_prob
+  - type: text
+    pattern: 正态|方差齐|参数检验|非参数|Shapiro|Levene
 actions:
   - type: instruct
     bullet: |

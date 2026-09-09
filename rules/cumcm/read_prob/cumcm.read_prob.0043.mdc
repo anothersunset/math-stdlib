@@ -19,6 +19,8 @@ source: 时序预处理
 filters:
   - type: event
     pattern: read_prob
+  - type: text
+    pattern: 时间序列|时序|ARIMA|平稳|季节
 actions:
   - type: instruct
     bullet: |

@@ -19,6 +19,8 @@ source: 评价模型_TOPSIS
 filters:
   - type: event
     pattern: model
+  - type: text
+    pattern: TOPSIS|理想解|贴近度
 actions:
   - type: instruct
     bullet: |

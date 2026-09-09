@@ -1,0 +1,34 @@
+{
+  "stage": "typeset",
+  "domain": "cumcm",
+  "items": [
+    {
+      "rule_id": "cumcm.typeset.0036",
+      "level": "L1",
+      "status": "pass",
+      "message": "static gate",
+      "checks": []
+    },
+    {
+      "rule_id": "cumcm.typeset.0057",
+      "level": "L1",
+      "status": "pass",
+      "message": "static gate",
+      "checks": []
+    },
+    {
+      "rule_id": "cumcm.typeset.0058",
+      "level": "L1",
+      "status": "pass",
+      "message": "static gate",
+      "checks": []
+    }
+  ],
+  "summary": {
+    "total": 3,
+    "pass": 3,
+    "missing": 0,
+    "violation": 0,
+    "skipped": 0
+  }
+}

@@ -19,6 +19,8 @@ source: extracted_cumcm/CUMCM解题方法与经验全集/3_官方模板指南/Aw
 filters:
   - type: event
     pattern: write
+  - type: text
+    pattern: 假设|符号
 actions:
   - type: instruct
     bullet: |

@@ -19,6 +19,8 @@ source: 评价模型_组合赋权
 filters:
   - type: event
     pattern: model
+  - type: text
+    pattern: 组合赋权|线性加权|主客观
 actions:
   - type: instruct
     bullet: |

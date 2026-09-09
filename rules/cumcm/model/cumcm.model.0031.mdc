@@ -19,6 +19,8 @@ source: 评价模型_AHP
 filters:
   - type: event
     pattern: model
+  - type: text
+    pattern: AHP|判断矩阵|层次分析
 actions:
   - type: instruct
     bullet: |

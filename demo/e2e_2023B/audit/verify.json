@@ -1,0 +1,44 @@
+{
+  "stage": "verify",
+  "domain": "cumcm",
+  "items": [
+    {
+      "rule_id": "cumcm.verify.0011",
+      "level": "L1",
+      "status": "pass",
+      "message": "static gate",
+      "checks": []
+    },
+    {
+      "rule_id": "verify:exec:scores_range",
+      "level": "L3",
+      "status": "pass",
+      "message": "所有值均在 [0.1, 0.2] 内（min=0.1200, max=0.1600）",
+      "checks": {
+        "values": [
+          0.12,
+          0.13,
+          0.14,
+          0.15,
+          0.16
+        ],
+        "min": 0.12,
+        "max": 0.16,
+        "lo": 0.1,
+        "hi": 0.2,
+        "applicability": {
+          "applicable": true,
+          "required_field": "values",
+          "reason": "A bounded score/efficiency/normalised index is available."
+        }
+      }
+    }
+  ],
+  "summary": {
+    "total": 1,
+    "pass": 1,
+    "missing": 0,
+    "violation": 0,
+    "skipped": 2
+  }
+}

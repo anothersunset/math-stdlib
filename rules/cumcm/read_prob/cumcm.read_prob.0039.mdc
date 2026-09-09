@@ -19,6 +19,8 @@ source: 数据预处理_缺失值
 filters:
   - type: event
     pattern: read_prob
+  - type: text
+    pattern: 缺失|NaN|null|缺失值
 actions:
   - type: instruct
     bullet: |
