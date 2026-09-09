@@ -1,0 +1,42 @@
+---
+description: 假设与符号：假设有依据且显式说明，符号/单位统一并在首次出现即定义。
+globs: *.md,*.tex
+---
+
+# 假设与符号规范
+
+假设不是“免责声明”。合理的假设要说明依据，并说明其对结论的可能影响；符号必须可追踪。
+
+<rule>
+name: cumcm.write.0054
+description: 假设与符号：假设有依据且显式说明，符号/单位统一并在首次出现即定义。
+status: active
+domain: cumcm
+stage: write
+priority: P1
+version: 1
+source: extracted_cumcm/CUMCM解题方法与经验全集/3_官方模板指南/Award_Paper_Style_Guide.md
+filters:
+  - type: event
+    pattern: write
+actions:
+  - type: instruct
+    bullet: |
+      每条假设用一句话说明“为什么可接受”，并标注适用条件或可能的影响。
+  - type: instruct
+    bullet: |
+      符号表列出符号、含义、单位；公式中符号首次出现即定义，不跨节含糊引用。
+  - type: instruct
+    bullet: |
+      量纲/单位在公式与图表中一致，避免“无量纲”与“有单位”混用。
+  - type: check
+    pass_pattern: (假设|符号|定义|单位|令|记).*(为|表示|定义)
+    fail_pattern: (假设|令).*(显然|显然.*成立)|符号.*(未定义|未说明)|单位.*(混乱|不一致)
+    message: 假设需说明依据、符号需定义且单位统一；缺失时补齐。
+examples:
+  - input: |
+      “假设成本函数为线性。”[无依据]
+    output: |
+      假设单位可变成本为常数 c（元/件），因短期内原材料价格稳定、产量未超产能上限，故成本 C(x)=c·x 近似线性。
+tags: [cumcm, write, 假设, 符号, 单位]
+</rule>

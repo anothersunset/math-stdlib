@@ -1,0 +1,42 @@
+---
+description: 语言与形式：客观书面语、避免口语/主观/“我”字与AI痕迹，术语一致。
+globs: *.md,*.tex
+---
+
+# 语言规范
+
+论文用客观书面语。出现第一人称、口语、绝对化结论或“AI感”句式会降低可信度。
+
+<rule>
+name: cumcm.write.0056
+description: 语言与形式：客观书面语、避免口语/主观/“我”字与AI痕迹，术语一致。
+status: active
+domain: cumcm
+stage: write
+priority: P1
+version: 1
+source: extracted_cumcm/CUMCM解题方法与经验全集/3_官方模板指南/Award_Paper_Style_Guide.md
+filters:
+  - type: event
+    pattern: write
+actions:
+  - type: instruct
+    bullet: |
+      用“本文/本文模型/由……可得”，避免“我认为、我们觉得、我这个”。
+  - type: instruct
+    bullet: |
+      结论用限定语（“在一定条件下”“近似成立”），不写成绝对真理。
+  - type: instruct
+    bullet: |
+      同一概念全文统一术语与符号，不混用中英文简写。
+  - type: check
+    pass_pattern: (本文|综上|由|可得|表明|说明|近似|在一定).(可得|表明|说明|成立|最优|满足)
+    fail_pattern: (我认为|我们觉得|我感觉|我这个)|绝对(最优|正确)|首次.(实现|提出)
+    message: 正文出现主观口语或AI痕迹时，改为客观书面语并加限定。
+examples:
+  - input: |
+      “我研究了三天，最终我觉得我们模型绝对是最好的。”
+    output: |
+      本文所建模型在测试集上RMSE=0.031，优于基线约22%（在给定数据范围内）。
+tags: [cumcm, write, 语言, 书面语]
+</rule>

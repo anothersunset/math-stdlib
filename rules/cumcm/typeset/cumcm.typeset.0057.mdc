@@ -1,0 +1,42 @@
+---
+description: 图表规范：图表自明、有编号与标题、坐标轴单位清晰，不用代码截图。
+globs: *.md,*.tex
+---
+
+# 图表规范
+
+图表是结果的“主干”。必须自明（看图知结论）、坐标轴带单位、与正文编号引用，禁止贴代码截图。
+
+<rule>
+name: cumcm.typeset.0057
+description: 图表规范：图表自明、有编号与标题、坐标轴单位清晰，不用代码截图。
+status: active
+domain: cumcm
+stage: typeset
+priority: P1
+version: 1
+source: extracted_cumcm/CUMCM解题方法与经验全集/3_官方模板指南/Award_Paper_Style_Guide.md
+filters:
+  - type: event
+    pattern: typeset
+actions:
+  - type: instruct
+    bullet: |
+      每个图/表编号+标题，正文用“图x/表x”引用；标题概括结论而非仅描述对象。
+  - type: instruct
+    bullet: |
+      坐标轴标注变量名与单位；图例说明不同系列；表格给出数据来源。
+  - type: instruct
+    bullet: |
+      严禁直接贴程序/代码/终端截图，应重绘为矢量图或用规范表格。
+  - type: check
+    pass_pattern: (图[0-9]|表[0-9]|单位|来源|图例|横轴|纵轴|标题)
+    fail_pattern: (截图|代码.(截图|粘贴)|terminal|console|Output:)
+    message: 图表未自明/无单位/贴了代码截图时，重绘并补编号标题。
+examples:
+  - input: |
+      [粘贴一段jupyter运行输出的截图，无标题无单位]
+    output: |
+      图2 不同定价下日收益曲线（横轴：票价/元，纵轴：收益/万元）；由图可见定价32元时收益最大。
+tags: [cumcm, typeset, 图表, 排版]
+</rule>
