@@ -1,0 +1,42 @@
+---
+description: 缺失值处理：统计缺失率，按缺失率与机制选删除/插值/模型填补，并说明策略。
+globs: *.py,*.csv,*.xlsx,*.md
+---
+
+# 缺失值识别与处理策略
+
+数据里的 null/NaN 会静默污染结果。先量化缺失，再按缺失率与机制选处理方式。
+
+<rule>
+name: cumcm.read_prob.0039
+description: 缺失值处理：统计缺失率，按缺失率与机制选删除/插值/模型填补，并说明策略。
+status: active
+domain: cumcm
+stage: read_prob
+priority: P0
+version: 1
+source: 数据预处理_缺失值
+filters:
+  - type: event
+    pattern: read_prob
+actions:
+  - type: instruct
+    bullet: |
+      统计每列缺失率，区分完全随机/随机/非随机缺失（MCAR/MAR/MNAR）。
+  - type: instruct
+    bullet: |
+      按缺失率选择：<5% 可删除；5–20% 用均值/中位数/线性插值；>20% 或缺失与目标相关时用回归/模型填补。
+  - type: instruct
+    bullet: |
+      在报告写明“为何这么填”，并保留原始数据，避免破坏依据。
+  - type: check
+    pass_pattern: (缺失|NaN|null).*(率|策略|填补|插值|删除|说明)
+    fail_pattern: NaN|null|缺失.*(静默|未|没|忽略)
+    message: 缺失值必须显式处理并说明策略，不能静默留 null。
+examples:
+  - input: |
+      缺失率 30% 但直接填 0。
+    output: |
+      缺失率30%且非随机，用回归填补并写明理由；报告保留原始缺失记录，填补后做敏感性对比。
+tags: [cumcm, read_prob, 缺失值, 数据预处理]
+</rule>

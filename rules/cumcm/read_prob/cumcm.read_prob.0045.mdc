@@ -1,0 +1,42 @@
+---
+description: 分布与前置假设检查：核对正态性/方差齐性，以决定用参数还是非参数方法。
+globs: *.py,*.md
+---
+
+# 分布与前置假设检查
+
+选统计方法前先核对分布/方差假设，否则显著性结论可能失效。
+
+<rule>
+name: cumcm.read_prob.0045
+description: 分布与前置假设检查：核对正态性/方差齐性，以决定参数或非参数方法。
+status: active
+domain: cumcm
+stage: read_prob
+priority: P2
+version: 1
+source: 数理统计_假设
+filters:
+  - type: event
+    pattern: read_prob
+actions:
+  - type: instruct
+    bullet: |
+      对样本做正态性(Shapiro)与方差齐性(Levene/Bartlett)检验，记录 p 值。
+  - type: instruct
+    bullet: |
+      据结论选方法：满足正态齐性用参数检验（t/F），否则用非参数（Mann-Whitney/Kruskal）。
+  - type: instruct
+    bullet: |
+      说明“检验结论→所选方法”的对应关系。
+  - type: check
+    pass_pattern: (正态|方差齐|Shapiro|Levene|Bartlett).*(满足|通过|p|结论|采用)
+    fail_pattern: 正态.*(未|没|不)|方差齐.*(未|没|不)|选.*(参数|非参数).*(未|没说)
+    message: 选定统计方法前需核对分布/方差假设并给出检验依据。
+examples:
+  - input: |
+      两组比较直接做 t 检验。
+    output: |
+      Shapiro 显示第二组显著偏离正态(p<0.05)，改用 Mann-Whitney，并在文中说明假设不满足故用非参数。
+tags: [cumcm, read_prob, 假设检验, 分布]
+</rule>

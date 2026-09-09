@@ -1,0 +1,42 @@
+---
+description: 数据标准化/归一化：按模型需求选 min-max/z-score/鲁棒缩放，注明公式与参数。
+globs: *.py,*.csv,*.xlsx
+---
+
+# 数据标准化与归一化
+
+不同量纲/量级的指标不能直接比较。按模型需求选缩放方法并注明公式，避免口径混乱。
+
+<rule>
+name: cumcm.read_prob.0041
+description: 数据标准化/归一化：按模型需求选 min-max/z-score/鲁棒缩放，注明公式与参数。
+status: active
+domain: cumcm
+stage: read_prob
+priority: P0
+version: 1
+source: 数据预处理_标准化
+filters:
+  - type: event
+    pattern: read_prob
+actions:
+  - type: instruct
+    bullet: |
+      按模型要求选：距离/聚类类用归一化或 z-score；存在异常值用鲁棒缩放（中位数/IQR）；评价类注意方向一致。
+  - type: instruct
+    bullet: |
+      写明缩放公式并记录 mean/std 或 min/max，便于反算；训练/测试需用同一参数。
+  - type: instruct
+    bullet: |
+      说明成本型/效益型指标方向是否已统一。
+  - type: check
+    pass_pattern: (min-max|z-score|标准化|归一化|鲁棒|缩放).*(公式|参数|mean|std|min|max)
+    fail_pattern: 不同量纲.*(未|没|直接)|未.*(标准化|归一化)|漏.*(方向|公式)
+    message: 不同量纲指标需统一口径并注明方法与参数。
+examples:
+  - input: |
+      价格 0-10000，评分 0-10，直接加权。
+    output: |
+      用 z-score 统一（价格 z=…，评分 z=…），写明公式；评价类再统一成本/效益方向，记录 mean/std。
+tags: [cumcm, read_prob, 标准化, 数据预处理]
+</rule>

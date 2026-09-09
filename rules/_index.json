@@ -309,6 +309,139 @@
     "path": "rules/cumcm/read_prob/cumcm.read_prob.0030.mdc"
   },
   {
+    "id": "cumcm.read_prob.0039",
+    "title": "缺失值识别与处理策略",
+    "summary": "缺失值处理：统计缺失率，按缺失率与机制选删除/插值/模型填补，并说明策略。",
+    "description": "缺失值处理：统计缺失率，按缺失率与机制选删除/插值/模型填补，并说明策略。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "read_prob",
+    "priority": "P0",
+    "version": 1,
+    "source": "数据预处理_缺失值",
+    "tags": [
+      "cumcm",
+      "read_prob",
+      "缺失值",
+      "数据预处理"
+    ],
+    "path": "rules/cumcm/read_prob/cumcm.read_prob.0039.mdc"
+  },
+  {
+    "id": "cumcm.read_prob.0040",
+    "title": "异常值/离群点检测",
+    "summary": "异常值检测：用 IQR/3σ/箱线图定位离群点，判断舍弃或修正并记录依据。",
+    "description": "异常值检测：用 IQR/3σ/箱线图定位离群点，判断舍弃或修正并记录依据。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "read_prob",
+    "priority": "P0",
+    "version": 1,
+    "source": "数据预处理_异常值",
+    "tags": [
+      "cumcm",
+      "read_prob",
+      "异常值",
+      "数据预处理"
+    ],
+    "path": "rules/cumcm/read_prob/cumcm.read_prob.0040.mdc"
+  },
+  {
+    "id": "cumcm.read_prob.0041",
+    "title": "数据标准化与归一化",
+    "summary": "数据标准化/归一化：按模型需求选 min-max/z-score/鲁棒缩放，注明公式与参数。",
+    "description": "数据标准化/归一化：按模型需求选 min-max/z-score/鲁棒缩放，注明公式与参数。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "read_prob",
+    "priority": "P0",
+    "version": 1,
+    "source": "数据预处理_标准化",
+    "tags": [
+      "cumcm",
+      "read_prob",
+      "标准化",
+      "数据预处理"
+    ],
+    "path": "rules/cumcm/read_prob/cumcm.read_prob.0041.mdc"
+  },
+  {
+    "id": "cumcm.read_prob.0042",
+    "title": "指标·变量·假设·约束清单",
+    "summary": "指标·变量·假设·约束清单：列出决策变量/目标/约束/假设，逐项写清并确认可执行。",
+    "description": "指标·变量·假设·约束清单：列出决策变量/目标/约束/假设，逐项写清并确认可执行。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "read_prob",
+    "priority": "P0",
+    "version": 1,
+    "source": "概述_3.1_要素",
+    "tags": [
+      "cumcm",
+      "read_prob",
+      "清单",
+      "要素"
+    ],
+    "path": "rules/cumcm/read_prob/cumcm.read_prob.0042.mdc"
+  },
+  {
+    "id": "cumcm.read_prob.0043",
+    "title": "时间序列数据预处理",
+    "summary": "时间序列预处理：重采样、差分、平稳性(ADF)，处理趋势/季节并记录滞后阶数。",
+    "description": "时间序列预处理：重采样、差分、平稳性(ADF)，处理趋势/季节并记录滞后阶数。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "read_prob",
+    "priority": "P1",
+    "version": 1,
+    "source": "时序预处理",
+    "tags": [
+      "cumcm",
+      "read_prob",
+      "时序",
+      "平稳性"
+    ],
+    "path": "rules/cumcm/read_prob/cumcm.read_prob.0043.mdc"
+  },
+  {
+    "id": "cumcm.read_prob.0044",
+    "title": "探索性数据分析",
+    "summary": "探索性数据分析（EDA）：统计描述+可视化，为建模决策提供数据概貌与依据。",
+    "description": "探索性数据分析（EDA）：统计描述+可视化，为建模决策提供依据。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "read_prob",
+    "priority": "P1",
+    "version": 1,
+    "source": "统计描述_EDA",
+    "tags": [
+      "cumcm",
+      "read_prob",
+      "EDA",
+      "数据探索"
+    ],
+    "path": "rules/cumcm/read_prob/cumcm.read_prob.0044.mdc"
+  },
+  {
+    "id": "cumcm.read_prob.0045",
+    "title": "分布与前置假设检查",
+    "summary": "分布与前置假设检查：核对正态性/方差齐性，以决定用参数还是非参数方法。",
+    "description": "分布与前置假设检查：核对正态性/方差齐性，以决定参数或非参数方法。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "read_prob",
+    "priority": "P2",
+    "version": 1,
+    "source": "数理统计_假设",
+    "tags": [
+      "cumcm",
+      "read_prob",
+      "假设检验",
+      "分布"
+    ],
+    "path": "rules/cumcm/read_prob/cumcm.read_prob.0045.mdc"
+  },
+  {
     "id": "cumcm.solve.0007",
     "title": "求解-管线化+数字同源",
     "summary": "几何内核→各问→独立校验→数字宏→插图→论文，数字单一来源注入",
