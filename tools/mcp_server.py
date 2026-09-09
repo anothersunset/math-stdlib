@@ -35,6 +35,7 @@ from typing import Callable, Dict, List
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from engine import pipe, index, learn, gate, schema  # noqa: E402
+from checks import run as run_check, CHECKERS  # noqa: E402
 
 PROTOCOL_VERSION = "2025-06-18"
 SERVER_INFO = {"name": "math-stdlib", "version": "1.0.0"}
@@ -115,6 +116,99 @@ def hand_stdlib_stats(args: dict) -> dict:
                          "audit_errors": audit["errors"][:20]})
 
 
+def hand_run_executable_check(args: dict) -> dict:
+    """Run one L3 executable checker, returning evidence-bearing JSON."""
+    name = args.get("checker")
+    if not name:
+        raise ValueError("'checker' is required")
+    payload = args.get("input")
+    if not isinstance(payload, dict):
+        raise ValueError("'input' must be a JSON object")
+    try:
+        result = run_check(name, payload, rule_id=args.get("rule_id", ""))
+    except (KeyError, ValueError) as exc:
+        result = {"kind": "executable", "status": "error",
+                  "severity": "error", "message": str(exc), "evidence": {}}
+        if args.get("rule_id"):
+            result = {"rule_id": args["rule_id"], **result}
+    return _json_result(result)
+
+
+def _compact_evidence(statuses: list) -> list:
+    """Trim per-check evidence for the audit snippet (drop empty patterns)."""
+    return [{"pass_pattern": c.get("pass_pattern", ""), "fail_pattern": c.get("fail_pattern", ""),
+             "message": c.get("message", ""), "status": c.get("status")}
+            for c in statuses]
+
+
+def _append_learn_log(stage: str, summary: dict) -> None:
+    import datetime
+    fmt = datetime.datetime.now().isoformat(timespec="seconds")
+    log_dir = os.path.join(index.ROOT, "logs", "learn")
+    os.makedirs(log_dir, exist_ok=True)
+    path = os.path.join(log_dir, f"{datetime.date.today().isoformat()}.md")
+    line = (f"- audit {stage} @ {fmt}: total={summary['total']} "
+            f"pass={summary['pass']} missing={summary['missing']} "
+            f"violation={summary['violation']}\n")
+    with open(path, "a", encoding="utf-8") as fh:
+        fh.write(line)
+
+
+def hand_run_stage_audit(args: dict) -> dict:
+    """Stage-level audit: L1 static gate + optional L3 executable checks.
+
+    Returns the per-rule ``rule_id -> status/evidence`` audit snippet and an
+    aggregate summary, which is exactly what an agent emits at each of the
+    9 pipeline stages. If ``learn`` is true, a one-line record is appended to
+    logs/learn/ (self-improvement loop).
+    """
+    stage = args.get("stage")
+    text = args.get("text", "")
+    if not stage:
+        raise ValueError("'stage' is required")
+    if not text:
+        raise ValueError("'text' is required (the section/artifact to audit)")
+    domain = args.get("domain", "cumcm")
+    checks = args.get("checks") or []
+
+    gate_res = gate.quality_gate(text, stage=stage, domain=domain,
+                                 include_drafts=args.get("include_drafts", False),
+                                 min_priority=args.get("min_priority"))
+
+    items = []
+    for r in gate_res["rules"]:
+        status = r["status"]
+        items.append({
+            "rule_id": r["id"],
+            "level": "L1",
+            "status": status,
+            "message": "static gate" if status == "pass" else f"static gate: {status}",
+            "checks": _compact_evidence(r["checks"]) if status != "pass" else [],
+        })
+
+    # L3 executable checkers, validated against a structured payload
+    payload = args.get("payload") or {}
+    if isinstance(payload, dict):
+        for name in checks:
+            try:
+                res = run_check(name, payload, rule_id=f"{stage}:exec:{name}")
+            except (KeyError, ValueError) as exc:
+                items.append({"rule_id": f"{stage}:exec:{name}", "level": "L3",
+                              "status": "error", "message": str(exc), "checks": []})
+                continue
+            items.append({"rule_id": res.get("rule_id", f"{stage}:exec:{name}"),
+                          "level": "L3", "status": res.get("status"),
+                          "message": res.get("message"),
+                          "checks": res.get("evidence", {})})
+
+    summary = gate_res["summary"]
+    if args.get("learn"):
+        _append_learn_log(stage, summary)
+
+    return _json_result({"stage": stage, "domain": domain,
+                         "items": items, "summary": summary})
+
+
 TOOLS: Dict[str, dict] = {
     "get_stage_guidance": {
         "description": "Render one or more pipeline stages into an instruction block for the agent.",
@@ -185,6 +279,42 @@ TOOLS: Dict[str, dict] = {
         "description": "Return rule counts by stage/status plus the result of the stdlib self-audit.",
         "inputSchema": {"type": "object", "properties": {}, "required": []},
     },
+    "run_executable_check": {
+        "description": ("Run one L3 executable checker (weights_sum, probabilities_sum,"
+                        " scores_range, residual_whiteness) against a structured payload"
+                        " and return evidence-bearing JSON."),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "checker": {"type": "string",
+                            "description": "One of: weights_sum, probabilities_sum, scores_range, residual_whiteness."},
+                "input": {"type": "object", "description": "Payload for the checker, e.g. {'weights': [...]}."},
+                "rule_id": {"type": "string", "description": "Optional rule_id to stamp on the evidence."},
+            },
+            "required": ["checker", "input"],
+        },
+    },
+    "run_stage_audit": {
+        "description": ("Stage-level audit: static (L1) gate over a section/text plus optional"
+                        " executable (L3) checks, returning the per-rule rule_id->status/evidence"
+                        " audit snippet. Set 'learn' to persist a one-line record to logs/learn/."),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "stage": {"type": "string", "description": "Pipeline stage to audit, e.g. 'verify'."},
+                "text": {"type": "string", "description": "The section/artifact the agent produced."},
+                "checks": {"type": "array", "items": {"type": "string"},
+                           "description": "Executable checker names to also run against 'payload'."},
+                "payload": {"type": "object", "description": "Structured input for the executable checks."},
+                "domain": {"type": "string", "default": "cumcm"},
+                "min_priority": {"type": "string"},
+                "include_drafts": {"type": "boolean", "default": False},
+                "learn": {"type": "boolean", "default": False,
+                          "description": "Append a one-line audit record to logs/learn/."},
+            },
+            "required": ["stage", "text"],
+        },
+    },
 }
 
 _HANDLERS: Dict[str, Callable] = {
@@ -193,6 +323,8 @@ _HANDLERS: Dict[str, Callable] = {
     "run_quality_gate": hand_run_quality_gate,
     "learn_lesson": hand_learn_lesson,
     "stdlib_stats": hand_stdlib_stats,
+    "run_executable_check": hand_run_executable_check,
+    "run_stage_audit": hand_run_stage_audit,
 }
 
 
