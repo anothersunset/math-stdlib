@@ -26,6 +26,9 @@ jobs:
       - name: Check UTF-8 encoding
         run: python -X utf8 tools/check_utf8.py
 
+      - name: Install test dependencies (jsonschema)
+        run: python -m pip install --quiet jsonschema
+
       - name: Unit tests
         run: python -m unittest discover -s tests -v
 
