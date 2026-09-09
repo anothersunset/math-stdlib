@@ -94,5 +94,8 @@ python -c "from engine import schema,index,pipe,learn,gate; print('ok')"
   时间、类型（新增规则│改代码│改 CI│文档│修复）、涉及文件、原因与影响。
 - 新日期就新建文件，如 `logs/changes/2026-09-09.md`；同一天多轮在同一文件里**按时间倒序**追加。
 - 该日志供人工/代理审核，与 `logs/learn/`（只记 learn 生成的草稿教训）用途不同——`logs/changes/` 记录**所有**改动。
-- 审核时可 `git show <sha> <file>` 复核某条改动的实际 diff。
+- **每条必须带可追溯字段**（保证审计/追溯闭环）：
+  `验证: <命令> → <结果>；（CI）run <id> → <conclusion>` 与 `追溯: PR #<n> / merge <sha> / branch <branch-name>`。
+- 审核一条链：`logs/changes/<日期>.md`（改了什么）→ `git show <merge-sha>`（实际 diff）→ `gh run view <ci-run-id>`（CI 证据）。
+- 总任务与优先级见 `docs/ROADMAP.md`（每任务独立 ID：语料批 B3–B10、基础设施 I1–I4），本约定与之一致。
 
