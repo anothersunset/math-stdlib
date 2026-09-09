@@ -1,0 +1,42 @@
+---
+description: 指标·变量·假设·约束清单：列出决策变量/目标/约束/假设，逐项写清并确认可执行。
+globs: *.py,*.md,*.tex
+---
+
+# 指标·变量·假设·约束清单
+
+动手前把四要素列全，避免“边做边漏约束/假设”。这是建模质量的底座。
+
+<rule>
+name: cumcm.read_prob.0042
+description: 指标·变量·假设·约束清单：列出决策变量/目标/约束/假设，逐项写清并确认可执行。
+status: active
+domain: cumcm
+stage: read_prob
+priority: P0
+version: 1
+source: 概述_3.1_要素
+filters:
+  - type: event
+    pattern: read_prob
+actions:
+  - type: instruct
+    bullet: |
+      列出已知数据、未知待求（决策变量）、优化目标、硬/软约束、模型假设；逐项写清口径。
+  - type: instruct
+    bullet: |
+      检查每条约束可执行、每条假设有理由；标注哪些假设会被后续放宽。
+  - type: instruct
+    bullet: |
+      把清单同步进「问题分析」段，不额外引入未声明变量。
+  - type: check
+    pass_pattern: (已知|未知|决策变量|目标|约束|假设).*(清单|列出|明确|逐项)
+    fail_pattern: (缺|漏|没有).*(约束|假设|目标|变量|已知)
+    message: 变量/目标/约束/假设四要素不全时，先补齐再建模。
+examples:
+  - input: |
+      直接开始跑模型，没写约束。
+    output: |
+      清单：变量=各班次人数；目标=总成本最小；约束=需求满足、班时长上限；假设=需求确定、无迟到。逐项列清后再建模。
+tags: [cumcm, read_prob, 清单, 要素]
+</rule>

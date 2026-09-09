@@ -1,0 +1,42 @@
+---
+description: 异常值检测：用 IQR/3σ/箱线图定位离群点，判断舍弃或修正并记录依据。
+globs: *.py,*.csv,*.xlsx
+---
+
+# 异常值/离群点检测
+
+个别的极端值会让拟合/均值失真。先定位，再决定是剔除、修正还是保留（并说明）。
+
+<rule>
+name: cumcm.read_prob.0040
+description: 异常值检测：用 IQR/3σ/箱线图定位离群点，判断舍弃或修正并记录依据。
+status: active
+domain: cumcm
+stage: read_prob
+priority: P0
+version: 1
+source: 数据预处理_异常值
+filters:
+  - type: event
+    pattern: read_prob
+actions:
+  - type: instruct
+    bullet: |
+      用 IQR 四分位距或 3σ、箱线图定位离群点；同时关注业务是否本应存在（如极端但真实的值）。
+  - type: instruct
+    bullet: |
+      对每个判定点给出结论：剔除/修正/保留，并记录依据；不要一律删掉。
+  - type: instruct
+    bullet: |
+      若剔除，说明被剔点数占比与对结果的影响。
+  - type: check
+    pass_pattern: (IQR|3σ|箱线|σ|离群|异常).*(定位|剔除|修正|保留|占比)
+    fail_pattern: 异常.*(未|没|忽略)|离群.*(一律|直接.*删|未.*说明)
+    message: 异常值需识别并给出处理结论与依据，避免无差别删除。
+examples:
+  - input: |
+      有个点特别大，直接删了。
+    output: |
+      用 IQR 判定该点为离群（IQR×1.5外），但业务上可能为极端需求，改为保留并列入稳健性讨论；剔除后结果变化<1%。
+tags: [cumcm, read_prob, 异常值, 数据预处理]
+</rule>

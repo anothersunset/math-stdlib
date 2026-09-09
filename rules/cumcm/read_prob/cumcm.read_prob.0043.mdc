@@ -1,0 +1,42 @@
+---
+description: 时间序列预处理：重采样、差分、平稳性(ADF)，处理趋势/季节并记录滞后阶数。
+globs: *.py,*.csv,*.xlsx
+---
+
+# 时间序列数据预处理
+
+未处理趋势/季节的序列直接做 ARIMA 会失真。先重采样、差分、检验平稳性。
+
+<rule>
+name: cumcm.read_prob.0043
+description: 时间序列预处理：重采样、差分、平稳性(ADF)，处理趋势/季节并记录滞后阶数。
+status: active
+domain: cumcm
+stage: read_prob
+priority: P1
+version: 1
+source: 时序预处理
+filters:
+  - type: event
+    pattern: read_prob
+actions:
+  - type: instruct
+    bullet: |
+      统一时间粒度并重采样，处理缺失日期；检查是否有趋势/季节/周期性。
+  - type: instruct
+    bullet: |
+      对需要平稳的模型做差分/去趋势，用 ADF 检验平稳性。
+  - type: instruct
+    bullet: |
+      记录采用的差分阶数 d 与滞后信息，便于还原预测。
+  - type: check
+    pass_pattern: (重采样|差分|ADF|平稳|季节|去趋势).*(处理|检验|记录|阶数)
+    fail_pattern: 未.*(平稳|差分|重采样)|(趋势|季节).*(未|没).*(处理|考虑)
+    message: 建模前需处理趋势/季节并检验平稳性，记录所用差分/滞后。
+examples:
+  - input: |
+      直接对原始月度销量跑 ARIMA。
+    output: |
+      先重采样为月度、识别季节周期12，做一阶季节差分并 ADF 检验平稳(p<0.05)，d=1 含季节差，再定阶。
+tags: [cumcm, read_prob, 时序, 平稳性]
+</rule>
