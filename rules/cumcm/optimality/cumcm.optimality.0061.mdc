@@ -1,0 +1,42 @@
+---
+description: 最优性/近似度说明：明确标注解的精确或近似属性，给近似比或gap，不滥用“最优”。
+globs: *.md,*.tex
+---
+
+# 最优性说明规范
+
+“最优”是强主张。若非精确算法，需给gap、近似比、或“启发式/局部最优”的明确声明。
+
+<rule>
+name: cumcm.optimality.0061
+description: 最优性/近似度说明：明确标注解的精确或近似属性，给近似比或gap，不滥用“最优”。
+status: active
+domain: cumcm
+stage: optimality
+priority: P1
+version: 1
+source: extracted_cumcm/CUMCM解题方法与经验全集/4_参考管线_2023B/verify.py
+filters:
+  - type: event
+    pattern: optimality
+actions:
+  - type: instruct
+    bullet: |
+      声明算法类型：精确 / 近似（启发式、元启发式）；近似则给gap或近似比或与精确解的比较。
+  - type: instruct
+    bullet: |
+      对小规模实例可做精确求解做基准，说明近似解与其差距。
+  - type: instruct
+    bullet: |
+      多轮/随机算法给最优、最差、均值，说明收敛与终止条件。
+  - type: check
+    pass_pattern: (精确|近似|gap|启发式|局部最优|收敛|终止|平均|最优值|误差).*(gap|%%|±|最优|近似|差|误差|区间)
+    fail_pattern: (全局)?最优.*(保证|一定)|.*(近似|启发式).*(即为|就是).*(全局)?最优
+    message: 最优性声明过强或未给gap/近似说明时，明确近似属性并量化差距。
+examples:
+  - input: |
+      “模拟退火求得该问题最优解。”[未说明为近似]
+    output: |
+      模拟退火为近似算法；对100个随机实例，其平均Gap=1.8%（相对CPLEX精确解），最优、最差Gap分别为0.3%与5.2%。
+tags: [cumcm, optimality, 最优性, gap]
+</rule>

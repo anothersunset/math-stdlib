@@ -1,0 +1,42 @@
+---
+description: 模型选择理由：说明为何选该模型/算法，并与基线/备选做定量比较，不拍脑袋。
+globs: *.md,*.tex
+---
+
+# 模型选择理由规范
+
+“为什么用这个模型”是评委会追问的重点。不能只报结果，要给出选择依据与比较。
+
+<rule>
+name: cumcm.model.0059
+description: 模型选择理由：说明为何选该模型/算法，并与基线/备选做定量比较，不拍脑袋。
+status: active
+domain: cumcm
+stage: model
+priority: P1
+version: 1
+source: extracted_cumcm/CUMCM解题方法与经验全集/1_解题经验与方法总纲.md
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      给出选择依据：数据特征（规模/噪声/结构）、问题性质（线性？约束？）、精度与可解释性权衡。
+  - type: instruct
+    bullet: |
+      至少与一个基线/备选做同口径比较（如 RMSE、时间、覆盖率），并说明差距。
+  - type: instruct
+    bullet: |
+      若因计算量/时间限制选近似方法，说明近似假设与适用边界。
+  - type: check
+    pass_pattern: (因为|由于|依据|相比|对比|权衡|适用于|复杂度|精度|RMSE|误差).*(比|更|较好|低|高|适合)
+    fail_pattern: (我们)?[^。]*(选择|采用).*(因为|由于)?[^。]*(模型|算法).*(，|。)?[^。]*(直接用|效果.*好)
+    message: 模型选择缺依据或未与基线比较时，补充“为什么”与定量对比。
+examples:
+  - input: |
+      “我们采用了BP神经网络，效果好。”[无依据无对比]
+    output: |
+      数据高维且含噪声、样本量中等，故选用带L2正则的神经网络；在测试集上RMSE=0.031，优于线性回归基线（0.042）约26%。
+tags: [cumcm, model, 模型选择, 基线比较]
+</rule>
