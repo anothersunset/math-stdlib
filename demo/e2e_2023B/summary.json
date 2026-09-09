@@ -1,0 +1,13 @@
+{
+  "protocol": "2025-06-18",
+  "stages_covered": 9,
+  "l1_totals": {
+    "total": 29,
+    "pass": 29,
+    "missing": 0,
+    "violation": 0
+  },
+  "l3_interceptions": 4,
+  "l3_false_positives": 0,
+  "non_applicable_safe_error": true
+}

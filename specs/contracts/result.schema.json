@@ -15,7 +15,8 @@
         "pass": { "type": "integer" },
         "missing": { "type": "integer" },
         "violation": { "type": "integer" },
-        "error": { "type": "integer" }
+        "error": { "type": "integer" },
+        "skipped": { "type": "integer", "description": "Rules not applicable to this artifact (text filter did not match)." }
       }
     },
     "overall": { "type": "string", "enum": ["violation", "missing", "pass"] },

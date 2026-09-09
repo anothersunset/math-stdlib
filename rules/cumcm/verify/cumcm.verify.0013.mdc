@@ -19,6 +19,8 @@ source: 华数杯_稳定性
 filters:
   - type: event
     pattern: verify
+  - type: text
+    pattern: 种子|seed|随机|蒙特卡洛|启发
 actions:
   - type: instruct
     bullet: |

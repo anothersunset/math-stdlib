@@ -1,0 +1,20 @@
+{
+  "stage": "meta",
+  "domain": "cumcm",
+  "items": [
+    {
+      "rule_id": "cumcm.meta.0038",
+      "level": "L1",
+      "status": "pass",
+      "message": "static gate",
+      "checks": []
+    }
+  ],
+  "summary": {
+    "total": 1,
+    "pass": 1,
+    "missing": 0,
+    "violation": 0,
+    "skipped": 0
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "stage": "submit",
+  "domain": "cumcm",
+  "items": [
+    {
+      "rule_id": "cumcm.submit.0037",
+      "level": "L1",
+      "status": "pass",
+      "message": "static gate",
+      "checks": []
+    }
+  ],
+  "summary": {
+    "total": 1,
+    "pass": 1,
+    "missing": 0,
+    "violation": 0,
+    "skipped": 0
+  }
+}

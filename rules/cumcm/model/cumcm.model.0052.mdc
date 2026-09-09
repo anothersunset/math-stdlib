@@ -19,6 +19,8 @@ source: 综合评价_指标体系
 filters:
   - type: event
     pattern: model
+  - type: text
+    pattern: 指标体系|准则层|指标层|递阶
 actions:
   - type: instruct
     bullet: |

@@ -1,0 +1,41 @@
+{
+  "stage": "solve",
+  "domain": "cumcm",
+  "items": [
+    {
+      "rule_id": "cumcm.solve.0007",
+      "level": "L1",
+      "status": "pass",
+      "message": "static gate",
+      "checks": []
+    },
+    {
+      "rule_id": "cumcm.solve.0009",
+      "level": "L1",
+      "status": "pass",
+      "message": "static gate",
+      "checks": []
+    },
+    {
+      "rule_id": "cumcm.solve.0032",
+      "level": "L1",
+      "status": "pass",
+      "message": "static gate",
+      "checks": []
+    },
+    {
+      "rule_id": "cumcm.solve.0062",
+      "level": "L1",
+      "status": "pass",
+      "message": "static gate",
+      "checks": []
+    }
+  ],
+  "summary": {
+    "total": 4,
+    "pass": 4,
+    "missing": 0,
+    "violation": 0,
+    "skipped": 0
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "cases": [
+    {
+      "checker": "weights_sum",
+      "error": "AHP 判断矩阵行平均未归一化（和为 1.15）",
+      "bad_status": "fail",
+      "good_status": "pass",
+      "bad_message": "权重和为 1.150000，偏离 1 达 1.50e-01（容差 1.0e-06）",
+      "good_message": "权重和为 1.000000，|和-1|=0.00e+00（容差 1.0e-06）"
+    },
+    {
+      "checker": "scores_range",
+      "error": "一条测线重叠率 0.095 低于 10% 设计下界",
+      "bad_status": "fail",
+      "good_status": "pass",
+      "bad_message": "值域超出 [0.1, 0.2]：min=0.0950, max=0.1400",
+      "good_message": "所有值均在 [0.1, 0.2] 内（min=0.1200, max=0.1550）"
+    },
+    {
+      "checker": "residual_whiteness",
+      "error": "拟合残差呈趋势（强自相关），模型漏检系统项",
+      "bad_status": "fail",
+      "good_status": "pass",
+      "bad_message": "残差存在显著自相关（max|ACF|=0.8333 > 0.4620），模型可能未充分提取信息",
+      "good_message": "残差滞后1..1自相关均 ≤ 0.5658（max=0.1667）→ 近似白噪声"
+    },
+    {
+      "checker": "probabilities_sum",
+      "error": "马尔可夫转移概率行和为 1.1",
+      "bad_status": "fail",
+      "good_status": "pass",
+      "bad_message": "概率和为 1.100000，偏离 1 达 1.00e-01（容差 1.0e-06）",
+      "good_message": "概率和为 1.000000，|和-1|=0.00e+00（容差 1.0e-06）"
+    }
+  ],
+  "caught": 4,
+  "false_positives": 0,
+  "non_applicable_safe_error": true
+}

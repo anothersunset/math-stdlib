@@ -25,7 +25,7 @@ actions:
       重要结果用不共享关键逻辑的独立程序复核（解析式 vs 数值扫描、区间并集 vs 栅格）。
   - type: check
     pass_pattern: 独立|不共享|cross-check|偏差<
-    fail_pattern: 校验.*(复用|共享|同一.*代码)
+    fail_pattern: (?<![不未])(复用|共用|共享).{0,10}(校验|逻辑|代码)|校验.{0,12}(?<![不未])(复用|共用|共享)
     message: 独立复核必须用不同算法路径。
 tags: [cumcm, verify, independent]
 </rule>

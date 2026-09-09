@@ -19,6 +19,8 @@ source: 评价模型_灰色关联
 filters:
   - type: event
     pattern: model
+  - type: text
+    pattern: 灰色|关联度|关联系数
 actions:
   - type: instruct
     bullet: |

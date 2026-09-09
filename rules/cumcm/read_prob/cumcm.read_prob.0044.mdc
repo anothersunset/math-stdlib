@@ -19,6 +19,8 @@ source: 统计描述_EDA
 filters:
   - type: event
     pattern: read_prob
+  - type: text
+    pattern: 探索|直方|散点|相关矩阵|统计描述|EDA
 actions:
   - type: instruct
     bullet: |

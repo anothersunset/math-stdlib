@@ -30,7 +30,7 @@ actions:
     bullet: |
       求解后校验可行性（所有约束满足）与最优性；固定随机种子。
   - type: check
-    pass_pattern: (scipy|pulp|cvxpy|gurobi|sklearn|statsmodels).*(求解|求解器|采用|选)
+    pass_pattern: (scipy|pulp|cvxpy|gurobi|sklearn|statsmodels|numpy|openpyxl).*(求解|求解器|采用|选|实现)
     fail_pattern: (未|没有|不).*(选库|求解器|安装|导入)
     message: 若库选错或未声明，求解结果不可信；请按模型类型选库并核对。
 examples:

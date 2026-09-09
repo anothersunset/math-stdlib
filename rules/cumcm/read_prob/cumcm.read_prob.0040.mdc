@@ -19,6 +19,8 @@ source: 数据预处理_异常值
 filters:
   - type: event
     pattern: read_prob
+  - type: text
+    pattern: 离群|异常值|箱线|IQR|3σ
 actions:
   - type: instruct
     bullet: |

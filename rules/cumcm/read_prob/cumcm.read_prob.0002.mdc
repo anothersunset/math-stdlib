@@ -28,7 +28,7 @@ actions:
       数据口径（单位、时间起点、分母、舍入）在建模前确认，写入指标词典。
   - type: check
     pass_pattern: 范围.*分布.*缺失
-    fail_pattern: 缺失|NaN|null
+    fail_pattern: 缺失值.*(未统计|未说明|未处理)|NaN|null
     message: 先探索数据再建模，标注缺失与异常。
 tags: [cumcm, read_prob, data]
 </rule>

@@ -76,7 +76,7 @@ def quality_gate(text: str, *, stage: Optional[str] = None, domain: str = "cumcm
                  if order.get(r.get("priority", "P2"), 9) <= order.get(min_priority, 9)]
 
     results: List[Dict] = []
-    summary = {"total": 0, "pass": 0, "missing": 0, "violation": 0}
+    summary = {"total": 0, "pass": 0, "missing": 0, "violation": 0, "skipped": 0}
     for meta in rules:
         path = meta.get("path")
         rule = schema.load(index.resolve_path(path)) if path else None
@@ -84,6 +84,26 @@ def quality_gate(text: str, *, stage: Optional[str] = None, domain: str = "cumcm
             continue
         checks = [a for a in rule.actions if a.get("type") == "check"]
         if not checks:
+            continue
+        # L1 applicability: a `type: text` filter must match for the rule to
+        # gate this artifact (e.g. the TOPSIS rule should not audit a paper
+        # section that never mentions TOPSIS). Rules without text filters,
+        # and filters with broken regexes, keep the old always-apply behavior.
+        applicable = True
+        for flt in rule.filters:
+            if flt.get("type") != "text":
+                continue
+            pat = (flt.get("pattern") or "").strip()
+            if not pat:
+                continue
+            try:
+                if not re.search(pat, text):
+                    applicable = False
+                    break
+            except re.error:
+                continue
+        if not applicable:
+            summary["skipped"] += 1
             continue
         per_check = []
         statuses = []

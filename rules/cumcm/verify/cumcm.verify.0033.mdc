@@ -19,6 +19,8 @@ source: 计划_3_统计检验
 filters:
   - type: event
     pattern: verify
+  - type: text
+    pattern: R²|残差|拟合|AIC|交叉验证|验证集
 actions:
   - type: instruct
     bullet: |

@@ -19,6 +19,8 @@ source: 评价模型_DEA
 filters:
   - type: event
     pattern: model
+  - type: text
+    pattern: DEA|数据包络|DMU
 actions:
   - type: instruct
     bullet: |

@@ -19,6 +19,8 @@ source: 评价模型_模糊评价
 filters:
   - type: event
     pattern: model
+  - type: text
+    pattern: 模糊|隶属度|评语
 actions:
   - type: instruct
     bullet: |

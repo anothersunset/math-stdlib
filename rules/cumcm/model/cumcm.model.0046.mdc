@@ -19,6 +19,8 @@ source: 评价模型_熵权法
 filters:
   - type: event
     pattern: model
+  - type: text
+    pattern: 熵权|信息熵|差异系数
 actions:
   - type: instruct
     bullet: |
