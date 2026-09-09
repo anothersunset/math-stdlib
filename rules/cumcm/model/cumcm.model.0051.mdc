@@ -1,0 +1,42 @@
+---
+description: DEA：选DMU与投入/产出，用规模报酬不变/可变线性规划求各单元效率值(≤1)。
+globs: *.py,*.md
+---
+
+# DEA 数据包络分析
+
+DEA 测度多投入多产出的相对效率。要求 DMU 数量足够，效率值∈(0,1]。
+
+<rule>
+name: cumcm.model.0051
+description: DEA：选DMU与投入/产出，求各单元效率值(≤1)。
+status: active
+domain: cumcm
+stage: model
+priority: P2
+version: 1
+source: 评价模型_DEA
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      明确 DMU 与投入/产出指标；DMU 数 ≥ 投入+产出 数（经验至少 2 倍）。
+  - type: instruct
+    bullet: |
+      选规模报酬不变(CRS)或可变(VRS)模型，说明理由；求解各单元效率值。
+  - type: instruct
+    bullet: |
+      给出 effective(θ=1) 与无效单元、投入冗余/产出不足分析。
+  - type: check
+    pass_pattern: (DEA|数据包络|效率值|DMU|冗余).*(计算|≤|有效|分析)
+    fail_pattern: 效率.*(大于1|>1|超过1)|DMU.*(未|没)|.*投入.*产出.*(未|没).*(选|定义)
+    message: 需给出效率值，保证 DMU 数≥投入+产出数。
+examples:
+  - input: |
+      20个单元比效率，直接算均值。
+    output: |
+      用DEA-CCR，投入2产出2，20 DMU≥(2+2)×2；单元3/5/9 θ=1 有效，其余有投入冗余并给出改进方向。
+tags: [cumcm, model, 评价, DEA]
+</rule>

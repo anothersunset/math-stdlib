@@ -1,0 +1,42 @@
+---
+description: 模糊综合评价：设评语集与因素集，构造隶属度矩阵，与权重合成得综合评价。
+globs: *.py,*.md
+---
+
+# 模糊综合评价
+
+适合指标难精确定量、需主观评级的情形。用隶属度 + 权重做模糊合成。
+
+<rule>
+name: cumcm.model.0050
+description: 模糊综合评价：评语集与因素集、隶属度矩阵、权重合成。
+status: active
+domain: cumcm
+stage: model
+priority: P1
+version: 1
+source: 评价模型_模糊评价
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      确定因素集与评语集（如 很好/好/一般/差），二者需配套。
+  - type: instruct
+    bullet: |
+      构造隶属度矩阵 R（每行和为1，元素∈[0,1]），结合权重向量做模糊合成（加权平均/最大隶属度）。
+  - type: instruct
+    bullet: |
+      给出最终评语/得分，并说明最大隶属度原则。
+  - type: check
+    pass_pattern: (隶属度|评语|评价矩阵|模糊综合|合成).*(计算|合成|[0,1]|最大)
+    fail_pattern: (隶属度|评价矩阵).*(未|没)|评语集.*(未|没)|.*(权重|隶属)未.*(合成|给)
+    message: 需给出隶属度矩阵、权重与合成结果，并说明如何下评语。
+examples:
+  - input: |
+      就一个总分排序。
+    output: |
+      评语集={优/良/中/差}，隶属度矩阵 + 权重(0.4,0.35,0.25)复合 → 方案1属“良”，最大隶属度0.48。
+tags: [cumcm, model, 评价, 模糊综合]
+</rule>

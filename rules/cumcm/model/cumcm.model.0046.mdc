@@ -1,0 +1,42 @@
+---
+description: 熵权法：统一指标方向后按信息熵赋权，权重和为1，客观性较强。
+globs: *.py,*.md
+---
+
+# 熵权法指标赋权
+
+熵权法用指标差异程度客观定权，适合无专家打分的场景。先统一方向，再算熵与权重。
+
+<rule>
+name: cumcm.model.0046
+description: 熵权法：统一指标方向后按信息熵赋权，权重和为1。
+status: active
+domain: cumcm
+stage: model
+priority: P0
+version: 1
+source: 评价模型_熵权法
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      先把成本型/效益型指标统一为同向（如都最大化）。
+  - type: instruct
+    bullet: |
+      计算各指标比重、信息熵 e、差异系数 d、权重 w=d/Σd；保证权重和为1。
+  - type: instruct
+    bullet: |
+      说明熵权法的客观性与局限（差异大则权重高）。
+  - type: check
+    pass_pattern: (熵|信息熵|差异系数|权重).*(归一|方向|和为1|计算)
+    fail_pattern: 权重.*(未|没|和.*(1|一)不)|(成本|效益).*(未|没).*(方向|同向)
+    message: 熵权法需先统一方向、按熵值赋权、权重和为1。
+examples:
+  - input: |
+      三个指标直接归一化就算权重。
+    output: |
+      价格成本型取反向、质量服务效益型取正向；计算比重/熵/差异系数 → 权重(0.4,0.35,0.25)，和为1。
+tags: [cumcm, model, 评价, 熵权法]
+</rule>

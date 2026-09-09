@@ -1,0 +1,42 @@
+---
+description: TOPSIS：构造加权决策矩阵，算正负理想解、欧氏距离与贴近度，按贴近度排序。
+globs: *.py,*.md
+---
+
+# TOPSIS 逼近理想解
+
+TOPSIS 用“离正理想解越近、离负理想解越远”来排序，直观且无需主观权重也可先做。
+
+<rule>
+name: cumcm.model.0047
+description: TOPSIS：构造加权决策矩阵，算正负理想解、欧氏距离与贴近度排序。
+status: active
+domain: cumcm
+stage: model
+priority: P0
+version: 1
+source: 评价模型_TOPSIS
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      指标同向化并归一化，乘以权重得加权决策矩阵。
+  - type: instruct
+    bullet: |
+      取每列最优/最劣组成正/负理想解，计算各方案欧氏距离与贴近度 C（∈[0,1]）。
+  - type: instruct
+    bullet: |
+      按贴近度排序；贴近度越大越优，并解释排序合理性。
+  - type: check
+    pass_pattern: (正负理想|理想解|贴近度|TOPSIS).*(排序|计算|0|1|最大)
+    fail_pattern: (理想解|贴近度).*(未|没)|.*未.*(加权|归一)
+    message: 需给出正负理想解与贴近度并排序，说明所用的权重。
+examples:
+  - input: |
+      直接按加权和评分排序。
+    output: |
+      加权决策矩阵 + 正负理想解，贴近度：方案A 0.86 / 方案B 0.72 / 方案C 0.55 → 最优为 A。
+tags: [cumcm, model, 评价, TOPSIS]
+</rule>

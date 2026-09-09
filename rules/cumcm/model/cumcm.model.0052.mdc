@@ -1,0 +1,42 @@
+---
+description: 综合评价指标体系：目标→准则→指标递阶构建，指标可量化、方向一致、不重复。
+globs: *.py,*.md
+---
+
+# 综合评价指标体系构建
+
+评价结果好不好，取决于指标体系。先建可量化、方向一致、互不重复的指标层级。
+
+<rule>
+name: cumcm.model.0052
+description: 综合评价指标体系：目标→准则→指标递阶构建，指标可量化/方向一致/不重复。
+status: active
+domain: cumcm
+stage: model
+priority: P0
+version: 1
+source: 综合评价_指标体系
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      按 目标—准则—指标 三层展开，准则数不过多，避免层级臃肿。
+  - type: instruct
+    bullet: |
+      每个指标可量化、有清晰口径；同类指标方向统一（成本/效益一致）。
+  - type: instruct
+    bullet: |
+      检查指标间无重复/强共线性，必要时用相关剔除或合并。
+  - type: check
+    pass_pattern: (指标|准则|递阶|分层).*(可量化|方向|不重复|构建|接口径)
+    fail_pattern: 指标.*(不可量化|重复|口径不|方向.*(未|没))
+    message: 指标体系需分层、可量化、方向统一、避免重复或共线。
+examples:
+  - input: |
+      综合竞争力要怎么评价？还没有指标。
+    output: |
+      target=综合竞争力；准则=经济/技术/环境；指标各3个，价格与成本同向效益型经合并，方向统一，相关矩阵无高共线(r<0.7)。
+tags: [cumcm, model, 评价, 指标体系]
+</rule>
