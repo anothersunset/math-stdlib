@@ -13,7 +13,7 @@ import os
 import sys
 
 # Text-bearing extensions to scan. Anything else is assumed binary.
-TEXT_EXTS = {".md", ".mdc", ".py", ".json", ".yml", ".yaml", ".ps1", ".txt", ".cfg", ".ini", ".toml"}
+TEXT_EXTS = {".md", ".mdc", ".py", ".json", ".yml", ".yaml", ".ps1", ".txt", ".cfg", ".ini", ".toml", ".ts", ".mts"}
 # Paths to skip entirely (vcs, caches, venvs, vendored binaries, large dumps).
 SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", ".mypy_cache", ".pytest_cache", ".tox"}
 DEFAULT_PATHS = [".", ]
