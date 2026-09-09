@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "date": "2026-09-09",
-  "note": "Initial baseline. Corpus coverage below is real (computed from rules/_index.json). The paper A/B scores (with/without stdlib) are pending an actual agent run on a held-out CUMCM problem; they are intentionally left null rather than fabricated.",
+  "note": "Corpus coverage below is real (computed from rules/_index.json). Paper A/B scores measured 2026-09-09 on 2023B with glm-5.3-flash (two fresh contexts, serial with cooldown, blind rubric scoring); full evidence in benchmarks/ab_result_glm-5.3-flash.json. Both arms share a core geometry error (transducer half-angle reference), capping solution_rigor at 2/4 for both.",
   "corpus_coverage_per_stage": {
     "read_prob": 11,
     "model": 11,
@@ -19,15 +19,15 @@
     "note": "No L3 executable checkers yet; quality gate is heuristic regex only."
   },
   "paper_ab": {
-    "problem": null,
+    "problem": "2023B",
     "with_stdlib": {
-      "abstract": null, "model_choice": null, "solution_rigor": null,
-      "verification": null, "expression": null, "total": null
+      "abstract": 0, "model_choice": 4, "solution_rigor": 2,
+      "verification": 3, "expression": 3, "total": 62.5
     },
     "without_stdlib": {
-      "abstract": null, "model_choice": null, "solution_rigor": null,
-      "verification": null, "expression": null, "total": null
+      "abstract": 0, "model_choice": 2, "solution_rigor": 2,
+      "verification": 1, "expression": 2, "total": 36.25
     },
-    "delta": null
+    "delta": 26.25
   }
 }
