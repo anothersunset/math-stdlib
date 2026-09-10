@@ -1,0 +1,42 @@
+---
+description: 三维直观呈现：地形/曲面/空间几何数据优先给 3D 视图（surf+色标+视角规范），与等高线/平面图互补成对出现。
+globs: *.py,*.tex
+---
+
+# 三维直观呈现
+
+评委对"一眼看懂"的三维图最敏感：地形扭曲、坡向旋转、波束几何，平面等高线说不清的三维结构必须给 3D 视图。
+
+<rule>
+name: cumcm.typeset.0059
+description: 三维直观呈现：地形/曲面/空间几何数据优先给 3D 视图（surf+色标+视角规范），与等高线/平面图互补成对出现。
+status: active
+domain: cumcm
+stage: typeset
+priority: P0
+version: 1
+source: 2023B实战/优秀论文对标(B311/B477)
+filters:
+  - type: event
+    pattern: typeset
+actions:
+  - type: instruct
+    bullet: |
+      网格地形/拟合曲面/空间几何体优先补 3D 视图：matplotlib plot_surface（cmap+colorbar+antialiased），水深类数据取负画成"高程"更直观。
+  - type: instruct
+    bullet: |
+      3D 图要素：view_init(elev≈22~32, azim 依数据主走向)、style 去灰底 pane、set_box_aspect 防压扁、z 轴标签带单位；示意几何允许夸张比例但 caption 必须注明"示意/夸张"。
+  - type: instruct
+    bullet: |
+      3D 与 2D 互补成对：双栏（左 3D 曲面，右等高线/坡向箭头场）或正文 3D+附录 2D；测线/轨迹类结果画在 3D 曲面上时抬升少量偏移并 computed_zorder=False 保证可见。
+  - type: check
+    pass_pattern: (plot_surface|三维|3D|surf).*(色标|colorbar|视角|高程)
+    fail_pattern: (地形|曲面|高程).*(仅|只).*(等高线|平面图|contour)
+    message: 地形/曲面/空间几何仅给平面图时，补 3D 曲面视图（surf+色标+规范视角）。
+examples:
+  - input: |
+      问题四只给等高线填色图。
+    output: |
+      改双栏：左 plot_surface 三维高程曲面+colorbar，右等高线+坡向箭头场，caption 注明两栏内容。
+tags: [cumcm, typeset, matplotlib, 3D]
+</rule>

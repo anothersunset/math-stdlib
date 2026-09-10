@@ -1,5 +1,5 @@
 ---
-description: 摘要一页/三线表全C列居中/图表[H]严格嵌入+四句式/needspace/生成表体LF+%转义/大标题居中中文序号/无独立结论章/参考文献编号章
+description: 摘要一页/三线表全C列居中/图表[H]严格嵌入+四句式/禁needspace与节前newpage（逐页墨迹检测防空白）/生成表体LF+%转义/大标题居中中文序号/无独立结论章/参考文献编号章
 globs: *.py,*.tex,*.md
 ---
 
@@ -9,13 +9,13 @@ globs: *.py,*.tex,*.md
 
 <rule>
 name: cumcm.typeset.0023
-description: 摘要一页/三线表全C列居中/图表[H]严格嵌入+四句式/needspace/生成表体LF+%转义/大标题居中中文序号/无独立结论章/参考文献编号章
+description: 摘要一页/三线表全C列居中/图表[H]严格嵌入+四句式/禁needspace与节前newpage（逐页墨迹检测防空白）/生成表体LF+%转义/大标题居中中文序号/无独立结论章/参考文献编号章
 status: active
 domain: cumcm
 stage: typeset
 priority: P0
-version: 1
-source: 总纲_一_排版QA十条/六_排版速查
+version: 2
+source: 总纲_一_排版QA十条/六_排版速查/2023B实战修订
 filters:
   - type: event
     pattern: typeset
@@ -28,7 +28,10 @@ actions:
       三线表所有列用C{宽度}居中；长表头用\shortstack断行；表体文件行尾LF、%转义为\%。
   - type: instruct
     bullet: |
-      图表全部[H]严格嵌入引出段与总结段之间；\section前加\needspace{30\baselineskip}防孤标题。
+      图表全部[H]严格嵌入引出段与总结段之间；图放不下跳页时把图源码位置移到其后分析段之后让文字回填。
+  - type: instruct
+    bullet: |
+      禁用\needspace屏障与节前\newpage（实测造成 28%~81% 页底空白）；孤标题与空白用程序检测：渲染后逐页测正文末行墨迹位置，页底空白>15%即报警；孤标题=页末块匹配节标题正则。
   - type: instruct
     bullet: |
       大标题居中+中文序号（\ctexset section name={,、}）；无独立结论章；参考文献亦是编号章。

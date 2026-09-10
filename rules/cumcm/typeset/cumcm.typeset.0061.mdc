@@ -1,0 +1,36 @@
+---
+description: 几何示意图规范：黑线架+红色强调关键量+灰色实体填充+字母点标+角度弧+虚线辅助线，评委一眼看懂推导。
+globs: *.py
+---
+
+# 几何示意图规范
+
+几何题的示意图承担"代推导"的功能：优秀论文（B477/B311）的图都是黑线几何骨架 + 少量红色强调，绝不堆颜色。
+
+<rule>
+name: cumcm.typeset.0061
+description: 几何示意图规范：黑线架+红色强调关键量+灰色实体填充+字母点标+角度弧+虚线辅助线，评委一眼看懂推导。
+status: active
+domain: cumcm
+stage: typeset
+priority: P1
+version: 1
+source: 2023B实战/优秀论文对标(B477 图2-图4)
+filters:
+  - type: event
+    pattern: typeset
+actions:
+  - type: instruct
+    bullet: |
+      几何骨架用黑/深灰细线；被推导的关键量（覆盖宽度、重叠段、最短路径）用红色加粗单独强调，一图红色不超过两处。
+  - type: instruct
+    bullet: |
+      实体（海底、截面、区域）用浅灰/浅蓝低饱和填充；辅助线（铅垂线、延长线、投影）用虚线/点线且细于骨架线。
+  - type: instruct
+    bullet: |
+      关键点用字母标注（O/A/B…斜体），角度画弧线+符号标注；引出标注用 annotate 短引线，标签之间、标签与图元不重叠；坐标轴/方向约定在轴标签或图例中说明。
+  - type: instruct
+    bullet: |
+      图注四句式照常：正文先引用编号，再写"从图X可见[观察]，说明[机制]，因此[决策]"。
+tags: [cumcm, typeset, 几何, 示意图]
+</rule>
