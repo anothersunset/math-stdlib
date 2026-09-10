@@ -820,14 +820,14 @@
   {
     "id": "cumcm.typeset.0023",
     "title": "排版-QA十条",
-    "summary": "摘要一页/三线表全C列居中/图表[H]严格嵌入+四句式/needspace/生成表体LF+%转义/大标题居中中文序号/无独立结论章/参考文献编号章",
-    "description": "摘要一页/三线表全C列居中/图表[H]严格嵌入+四句式/needspace/生成表体LF+%转义/大标题居中中文序号/无独立结论章/参考文献编号章",
+    "summary": "摘要一页/三线表全C列居中/图表[H]严格嵌入+四句式/禁needspace与节前newpage（逐页墨迹检测防空白）/生成表体LF+%转义/大标题居中中文序号/无独立结论章/参考文献编号章",
+    "description": "摘要一页/三线表全C列居中/图表[H]严格嵌入+四句式/禁needspace与节前newpage（逐页墨迹检测防空白）/生成表体LF+%转义/大标题居中中文序号/无独立结论章/参考文献编号章",
     "status": "active",
     "domain": "cumcm",
     "stage": "typeset",
     "priority": "P0",
-    "version": 1,
-    "source": "总纲_一_排版QA十条/六_排版速查",
+    "version": 2,
+    "source": "总纲_一_排版QA十条/六_排版速查/2023B实战修订",
     "tags": [
       "cumcm",
       "typeset",
@@ -909,6 +909,63 @@
       "引用"
     ],
     "path": "rules/cumcm/typeset/cumcm.typeset.0058.mdc"
+  },
+  {
+    "id": "cumcm.typeset.0059",
+    "title": "三维直观呈现",
+    "summary": "三维直观呈现：地形/曲面/空间几何数据优先给 3D 视图（surf+色标+视角规范），与等高线/平面图互补成对出现。",
+    "description": "三维直观呈现：地形/曲面/空间几何数据优先给 3D 视图（surf+色标+视角规范），与等高线/平面图互补成对出现。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "typeset",
+    "priority": "P0",
+    "version": 1,
+    "source": "2023B实战/优秀论文对标(B311/B477)",
+    "tags": [
+      "cumcm",
+      "typeset",
+      "matplotlib",
+      "3D"
+    ],
+    "path": "rules/cumcm/typeset/cumcm.typeset.0059.mdc"
+  },
+  {
+    "id": "cumcm.typeset.0060",
+    "title": "插图矢量可编辑",
+    "summary": "插图矢量可编辑：savefig PDF+fonttype42，禁 PNG 位图入正文；图内不放标题（caption 唯一图题）；中文标签不乱码。",
+    "description": "插图矢量可编辑：savefig PDF+fonttype42，禁 PNG 位图入正文；图内不放标题（caption 唯一图题）；中文标签不乱码。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "typeset",
+    "priority": "P0",
+    "version": 1,
+    "source": "2023B实战/用户反馈",
+    "tags": [
+      "cumcm",
+      "typeset",
+      "matplotlib",
+      "矢量"
+    ],
+    "path": "rules/cumcm/typeset/cumcm.typeset.0060.mdc"
+  },
+  {
+    "id": "cumcm.typeset.0061",
+    "title": "几何示意图规范",
+    "summary": "几何示意图规范：黑线架+红色强调关键量+灰色实体填充+字母点标+角度弧+虚线辅助线，评委一眼看懂推导。",
+    "description": "几何示意图规范：黑线架+红色强调关键量+灰色实体填充+字母点标+角度弧+虚线辅助线，评委一眼看懂推导。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "typeset",
+    "priority": "P1",
+    "version": 1,
+    "source": "2023B实战/优秀论文对标(B477 图2-图4)",
+    "tags": [
+      "cumcm",
+      "typeset",
+      "几何",
+      "示意图"
+    ],
+    "path": "rules/cumcm/typeset/cumcm.typeset.0061.mdc"
   },
   {
     "id": "cumcm.verify.0011",
@@ -1151,5 +1208,24 @@
       "书面语"
     ],
     "path": "rules/cumcm/write/cumcm.write.0056.mdc"
+  },
+  {
+    "id": "cumcm.write.0057",
+    "title": "论证密度",
+    "summary": "论证密度：建模求解节要有完整推理链——推导中间步、退化/对称性检验、定理+证明、算法伪码、反直觉现象的机制解释、独立复核口径。",
+    "description": "论证密度：建模求解节要有完整推理链——推导中间步、退化/对称性检验、定理+证明、算法伪码、反直觉现象的机制解释、独立复核口径。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "write",
+    "priority": "P1",
+    "version": 1,
+    "source": "2023B实战/用户反馈（论证性不强）",
+    "tags": [
+      "cumcm",
+      "write",
+      "论证",
+      "推理链"
+    ],
+    "path": "rules/cumcm/write/cumcm.write.0057.mdc"
   }
 ]
