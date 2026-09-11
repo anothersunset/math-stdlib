@@ -1,42 +1,43 @@
 ---
-description: LaTeX 文档结构规范：模板/摘要/章节/编号/目录齐全并编译无错。
+description: LaTeX 文档结构规范：摘要页+正文+附录，章节/图表编号与交叉引用齐全并编译无错；不设目录/封面/承诺书。
 globs: *.tex
 ---
 
 # LaTeX 文档结构与模板
 
-先保证结构与编译通过，再谈美观。摘要、章节编号、交叉引用、目录必须在位。
+先保证结构与编译通过，再谈美观。国赛电子版论文 = 摘要页 + 正文 + 附录；
+摘要、章节编号、交叉引用必须在位，**不得出现目录、图表清单、封面、承诺书、编号专用页**。
 
 <rule>
 name: cumcm.typeset.0036
-description: LaTeX 文档结构规范：模板/摘要/章节/编号/目录齐全并编译无错。
+description: LaTeX 文档结构规范：摘要页+正文+附录，章节/图表编号与交叉引用齐全并编译无错；不设目录/封面/承诺书。
 status: active
 domain: cumcm
 stage: typeset
 priority: P0
-version: 1
-source: 计划_6_LaTeX
+version: 2
+source: extracted_cumcm/CUMCM解题方法与经验全集/2_模板_已验证排版_paper.tex（2023B 已验证版式：摘要页+正文+附录，无 \tableofcontents）
 filters:
   - type: event
     pattern: typeset
 actions:
   - type: instruct
     bullet: |
-      用统一模板：标题、摘要、关键词、章节编号(\section)、图表编号连续。
+      用统一模板：标题、摘要页、关键词、章节编号(\section)、图表编号连续；论文不设目录、封面、承诺书与编号专用页。
   - type: instruct
     bullet: |
-      所有交叉引用用 \label + \ref/\eqref，不用手写数字；生成\tableofcontents。
+      所有交叉引用用 \label + \ref/\eqref，不用手写数字；禁止 \tableofcontents、\listoffigures、\listoftables（国赛电子版不接受目录，已由已验证论文版式确认）。
   - type: instruct
     bullet: |
       保证**一次编译通过**：无缺包、无未定义控制序列、无 overfull 越界。
   - type: check
-    pass_pattern: (摘要|关键词|section|subsection|tableofcontents|label).*(有|存在|已|通过)
-    fail_pattern: (编译.*(失败|错误|Error|!)|Undefined control|未.*(标题|摘要|编号)|交叉引用.*(手写|??))
-    message: 编译报错或结构缺失时，补齐模板并修到可编译、引用命中。
+    pass_pattern: (摘要|关键词|section|subsection|label).*(有|存在|已|通过)
+    fail_pattern: (?m)^\s*#{0,6}\s*目\s*录\s*[:：]?\s*$|\\section\*?\{目\s*录\}|\\tableofcontents|\\listoffigures|\\listoftables|\\addcontentsline\{toc\}|编译.*(失败|错误|Error|!)|Undefined control|未.*(标题|摘要|编号)|交叉引用.*(手写|\?\?)
+    message: 出现目录/图表清单或编译报错、结构缺失时，删除目录类命令并修到可编译、引用命中。
 examples:
   - input: |
       正文只有正文，无摘要无编号。
     output: |
-      补 title/abstract/关键词，\section 编号连续，图表用 \label+\ref，xelatex 一次编译通过。
+      补 title/摘要页/关键词，\section 编号连续，图表用 \label+\ref，无 \tableofcontents，xelatex 一次编译通过。
 tags: [cumcm, typeset, LaTeX, 结构]
 </rule>
