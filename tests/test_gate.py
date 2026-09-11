@@ -71,5 +71,41 @@ class TestFixedPatterns(unittest.TestCase):
         self.assertEqual(_status(bad, "read_prob", "cumcm.read_prob.0002"), "violation")
 
 
+class TestTypesetTocBan(unittest.TestCase):
+    """The stdlib must never require a TOC, and must reject TOC commands.
+
+    Pre-v2 `cumcm.typeset.0036` was sourced from a generic LaTeX checklist
+    ("计划_6_LaTeX") and demanded `\\tableofcontents`, even listing it as
+    passing evidence. Stdlib-guided papers therefore added a 目录, which the
+    verified 2023B template (no `\\tableofcontents`) and the official 2026
+    electronic-format rules do not allow.
+    """
+
+    GOOD = ("排版：正文按 摘要-问题重述-模型建立与求解-模型评价 组织；摘要、关键词、section 编号与 label 均存在；"
+            "支撑材料目录结构与各文件对应论文位置见表 3，代码放在 code 目录下。")
+
+    def test_good_paper_passes_without_any_toc(self) -> None:
+        self.assertEqual(_status(self.GOOD, "typeset", "cumcm.typeset.0036"), "pass")
+        self.assertEqual(_status(self.GOOD, "typeset", "cumcm.typeset.0063"), "pass")
+
+    def test_toc_commands_are_violations(self) -> None:
+        for cmd in ("\\tableofcontents", "\\listoffigures", "\\listoftables",
+                    "\\addcontentsline{toc}{section}{x}"):
+            text = self.GOOD + "\n" + cmd
+            self.assertEqual(_status(text, "typeset", "cumcm.typeset.0036"), "violation", cmd)
+            self.assertEqual(_status(text, "typeset", "cumcm.typeset.0063"), "violation", cmd)
+
+    def test_bare_toc_heading_is_violation(self) -> None:
+        self.assertEqual(_status(self.GOOD + "\n目 录\n", "typeset",
+                                "cumcm.typeset.0063"), "violation")
+        self.assertEqual(_status(self.GOOD + "\n\\section{目录}\n", "typeset",
+                                "cumcm.typeset.0063"), "violation")
+
+    def test_prose_mention_of_dirlu_is_not_violation(self) -> None:
+        prose = "支撑材料目录 / 文件与复现步骤见附录 B，代码在 code 目录下；摘要、关键词与附录已齐全。"
+        self.assertEqual(_status(prose, "typeset", "cumcm.typeset.0036"), "pass")
+        self.assertEqual(_status(prose, "typeset", "cumcm.typeset.0063"), "pass")
+
+
 if __name__ == "__main__":
     unittest.main()

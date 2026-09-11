@@ -1,0 +1,35 @@
+---
+description: 电子版论文禁项：不得出现目录/图表清单（\tableofcontents、\listoffigures、\listoftables、\addcontentsline{toc}）。
+globs: *.tex,*.md
+---
+
+# 电子版论文禁项（目录与图表清单）
+
+CUMCM 电子版论文只有摘要页 + 正文 + 附录，**没有目录页**。已验证论文版式与官方电子版硬性要求均无目录；
+通用 LaTeX 清单里的“目录齐全”是**错误要求**，会直接导致排版不合格。
+
+<rule>
+name: cumcm.typeset.0063
+description: 电子版论文禁项：不得出现目录/图表清单（\tableofcontents、\listoffigures、\listoftables、\addcontentsline{toc}）。
+status: active
+domain: cumcm
+stage: typeset
+priority: P0
+version: 1
+source: 官方2026_电子版硬性要求 + extracted_cumcm/CUMCM解题方法与经验全集/2_模板_已验证排版_paper.tex（无目录版式）
+filters:
+  - type: event
+    pattern: typeset
+actions:
+  - type: instruct
+    bullet: |
+      论文不生成目录、图目录、表目录：禁止 \tableofcontents、\listoffigures、\listoftables、\addcontentsline{toc}。
+  - type: instruct
+    bullet: |
+      结构只有摘要页、正文（\section 编号）与附录；正文里出现“支撑材料目录”“code 目录”等普通用词不算目录页。
+  - type: check
+    pass_pattern: (摘要|关键词|附录|section)
+    fail_pattern: (?m)^\s*#{0,6}\s*目\s*录\s*[:：]?\s*$|\\section\*?\{目\s*录\}|\\tableofcontents|\\listoffigures|\\listoftables|\\addcontentsline\{toc\}
+    message: 论文出现目录/图表清单命令：删除后再编译（电子版只保留摘要页+正文+附录）。
+tags: [cumcm, typeset, latex, 禁项]
+</rule>

@@ -856,14 +856,14 @@
   {
     "id": "cumcm.typeset.0036",
     "title": "LaTeX 文档结构与模板",
-    "summary": "LaTeX 文档结构规范：模板/摘要/章节/编号/目录齐全并编译无错。",
-    "description": "LaTeX 文档结构规范：模板/摘要/章节/编号/目录齐全并编译无错。",
+    "summary": "LaTeX 文档结构规范：摘要页+正文+附录，章节/图表编号与交叉引用齐全并编译无错；不设目录/封面/承诺书。",
+    "description": "LaTeX 文档结构规范：摘要页+正文+附录，章节/图表编号与交叉引用齐全并编译无错；不设目录/封面/承诺书。",
     "status": "active",
     "domain": "cumcm",
     "stage": "typeset",
     "priority": "P0",
-    "version": 1,
-    "source": "计划_6_LaTeX",
+    "version": 2,
+    "source": "extracted_cumcm/CUMCM解题方法与经验全集/2_模板_已验证排版_paper.tex（2023B 已验证版式：摘要页+正文+附录，无 \\tableofcontents）",
     "tags": [
       "cumcm",
       "typeset",
@@ -966,6 +966,25 @@
       "示意图"
     ],
     "path": "rules/cumcm/typeset/cumcm.typeset.0061.mdc"
+  },
+  {
+    "id": "cumcm.typeset.0063",
+    "title": "电子版论文禁项（目录与图表清单）",
+    "summary": "电子版论文禁项：不得出现目录/图表清单（\\tableofcontents、\\listoffigures、\\listoftables、\\addcontentsline{toc}）。",
+    "description": "电子版论文禁项：不得出现目录/图表清单（\\tableofcontents、\\listoffigures、\\listoftables、\\addcontentsline{toc}）。",
+    "status": "active",
+    "domain": "cumcm",
+    "stage": "typeset",
+    "priority": "P0",
+    "version": 1,
+    "source": "官方2026_电子版硬性要求 + extracted_cumcm/CUMCM解题方法与经验全集/2_模板_已验证排版_paper.tex（无目录版式）",
+    "tags": [
+      "cumcm",
+      "typeset",
+      "latex",
+      "禁项"
+    ],
+    "path": "rules/cumcm/typeset/cumcm.typeset.0063.mdc"
   },
   {
     "id": "cumcm.verify.0011",
