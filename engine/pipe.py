@@ -26,15 +26,16 @@ from __future__ import annotations
 
 import argparse
 import sys
-from typing import List
+from typing import List, Optional
 
 from . import index, schema
 
 
 def render_stage(stage: str, ctx: str = "", *, domain: str = "cumcm",
-                 priority: Optional[str] = None, tag: Optional[str] = None) -> str:
+                 priority: Optional[str] = None, tag: Optional[str] = None,
+                 include_drafts: bool = False) -> str:
     """Render the guidance for one stage, appending incoming `ctx`."""
-    kwargs: dict = {"stage": stage, "domain": domain, "include_drafts": True}
+    kwargs: dict = {"stage": stage, "domain": domain, "include_drafts": include_drafts}
     if priority:
         kwargs["priority"] = priority
     if tag:
@@ -60,10 +61,12 @@ def render_stage(stage: str, ctx: str = "", *, domain: str = "cumcm",
 
 
 def chain(stages: List[str], *, domain: str = "cumcm", priority: Optional[str] = None,
-          tag: Optional[str] = None, stdin_text: str = "") -> str:
+          tag: Optional[str] = None, stdin_text: str = "",
+          include_drafts: bool = False) -> str:
     ctx = stdin_text.strip()
     for s in stages:
-        ctx = render_stage(s, ctx, domain=domain, priority=priority, tag=tag)
+        ctx = render_stage(s, ctx, domain=domain, priority=priority, tag=tag,
+                           include_drafts=include_drafts)
     return ctx
 
 
@@ -73,6 +76,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--domain", default="cumcm")
     p.add_argument("--priority", default=None, help="only rules at or above this priority (P0..P3)")
     p.add_argument("--tag", default=None, help="only rules carrying this tag")
+    p.add_argument("--include-drafts", action="store_true", help="include draft rules in output")
     p.add_argument("--stdin", action="store_true", help="read prepended context from stdin")
     p.add_argument("--stages-only", action="store_true", help="print available stage names and exit")
     args = p.parse_args(argv)
@@ -103,7 +107,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         stdin_text = sys.stdin.read()
 
     out = chain(stages, domain=args.domain, priority=args.priority,
-                tag=args.tag, stdin_text=stdin_text)
+                tag=args.tag, stdin_text=stdin_text,
+                include_drafts=args.include_drafts)
     sys.stdout.write(out)
     return 0
 

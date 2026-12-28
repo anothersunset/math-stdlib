@@ -14,8 +14,8 @@ status: active
 domain: cumcm
 stage: write
 priority: P0
-version: 1
-source: 计划_5_论文规范
+version: 2
+source: extracted_cumcm/CUMCM解题方法与经验全集/3_官方模板指南/Award_Paper_Style_Guide.md
 filters:
   - type: event
     pattern: write
@@ -28,10 +28,10 @@ actions:
       突出“为什么这样做”的创新点；用具体数字支撑结论，不写“效果较好”。
   - type: instruct
     bullet: |
-      控制字限（一般 300–500 字）；不引入正文没有的新概念。
+      与 cumcm.write.0019 的 1+N 结构一致：国赛摘要专用页原则上不超过一页且排版饱满（约 800–1200 字，避免 300 字式大片留白或跨页）；不引入正文没有的新概念。
   - type: check
-    pass_pattern: (目的|问题).*(方法|模型).*(结果|得到|误差|RMSE|精度|最优).*(结论|推广|表明)
-    fail_pattern: (未|没有).*(方法|结果|结论)|效果.*(较好|良好|显著)
+    pass_pattern: (目的|问题|针对).*(方法|模型).*(结果|得到|误差|RMSE|精度|最优|方案).*(结论|推广|表明)
+    fail_pattern: (未|没有).*(方法|结果|结论)|效果.{0,4}(较好|良好|显著)
     message: 摘要缺四要素之一或用模糊词时，按规范补齐并数字化。
 examples:
   - input: |

@@ -14,11 +14,13 @@ status: active
 domain: cumcm
 stage: typeset
 priority: P0
-version: 1
+version: 2
 source: 2023B实战/优秀论文对标(B311/B477)
 filters:
   - type: event
     pattern: typeset
+  - type: text
+    pattern: 地形|曲面|高程|三维|3D|坡面|海底|空间几何|plot_surface|contour|等高线
 actions:
   - type: instruct
     bullet: |

@@ -14,20 +14,24 @@ status: active
 domain: cumcm
 stage: submit
 priority: P0
-version: 1
-source: 官方2026_电子版硬性要求
+version: 2
+source: extracted_cumcm/CUMCM解题方法与经验全集/3_官方模板指南/Official_2026_Rules.md
 filters:
   - type: event
     pattern: submit
 actions:
   - type: instruct
     bullet: |
-      参赛论文=单一PDF或Word（建议PDF），未压缩、≤20MB；第一页必须是摘要专用页。
+      参赛论文=单一PDF或Word（建议PDF），未压缩、≤20MB；第一页必须是摘要专用页；正文不超过30页，附录页数不限。
   - type: instruct
     bullet: |
-      电子版不含承诺书/编号专用页；除摘要页外全文不含身份信息；页边距≥2.5cm，页码从摘要页1开始居中。
+      电子版不含承诺书/编号专用页；摘要专用页、正文、附录及支撑材料任何地方均不得出现参赛者姓名、学校、学院、赛区等身份信息；页边距≥2.5cm，页码从摘要页1开始居中。
   - type: instruct
     bullet: |
-      支撑材料用WinRAR压成RAR/ZIP、≤20MB，含可运行源码、数据资料、较大中间结果图表。
-tags: [cumcm, submit, pdf, format]
+      支撑材料压成RAR/ZIP、≤20MB，含可运行源码、自主查阅数据资料、较大中间结果图表（均不得含承诺书/编号页或身份信息）。
+  - type: check
+    pass_pattern: (摘要专用页|首页.{0,4}摘要|不含承诺书|无身份信息|支撑材料)
+    fail_pattern: 除摘要页外.{0,8}不含身份信息|(?<![不含无禁去删非])\s*(附|含|包含|保留|放进).{0,6}(承诺书|编号专用页)
+    message: 电子版首页必须为摘要专用页，且摘要页/正文/附录/支撑材料全程严禁承诺书、编号专用页与任何身份信息。
+tags: [cumcm, submit, pdf, format, anonymity]
 </rule>

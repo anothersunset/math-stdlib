@@ -397,7 +397,7 @@
     "domain": "cumcm",
     "stage": "optimality",
     "priority": "P0",
-    "version": 1,
+    "version": 2,
     "source": "计划_4_学术写作",
     "tags": [
       "cumcm",
@@ -770,13 +770,14 @@
     "domain": "cumcm",
     "stage": "submit",
     "priority": "P0",
-    "version": 1,
-    "source": "官方2026_电子版硬性要求",
+    "version": 2,
+    "source": "extracted_cumcm/CUMCM解题方法与经验全集/3_官方模板指南/Official_2026_Rules.md",
     "tags": [
       "cumcm",
       "submit",
       "pdf",
-      "format"
+      "format",
+      "anonymity"
     ],
     "path": "rules/cumcm/submit/cumcm.submit.0026.mdc"
   },
@@ -919,7 +920,7 @@
     "domain": "cumcm",
     "stage": "typeset",
     "priority": "P0",
-    "version": 1,
+    "version": 2,
     "source": "2023B实战/优秀论文对标(B311/B477)",
     "tags": [
       "cumcm",
@@ -938,7 +939,7 @@
     "domain": "cumcm",
     "stage": "typeset",
     "priority": "P0",
-    "version": 1,
+    "version": 2,
     "source": "2023B实战/用户反馈",
     "tags": [
       "cumcm",
@@ -1031,8 +1032,8 @@
     "domain": "cumcm",
     "stage": "verify",
     "priority": "P0",
-    "version": 1,
-    "source": "华数杯_稳定性",
+    "version": 2,
+    "source": "extracted_cumcm/CUMCM解题方法与经验全集/3_官方模板指南/20260826T2352-huashubei-review-lessons.md",
     "tags": [
       "cumcm",
       "verify",
@@ -1105,8 +1106,8 @@
     "domain": "cumcm",
     "stage": "write",
     "priority": "P1",
-    "version": 1,
-    "source": "样式指南_6_图表",
+    "version": 2,
+    "source": "extracted_cumcm/CUMCM解题方法与经验全集/3_官方模板指南/Award_Paper_Style_Guide.md",
     "tags": [
       "cumcm",
       "write",
@@ -1141,8 +1142,8 @@
     "domain": "cumcm",
     "stage": "write",
     "priority": "P0",
-    "version": 1,
-    "source": "计划_5_论文规范",
+    "version": 2,
+    "source": "extracted_cumcm/CUMCM解题方法与经验全集/3_官方模板指南/Award_Paper_Style_Guide.md",
     "tags": [
       "cumcm",
       "write",

@@ -159,6 +159,24 @@ def audit() -> Dict:
             errors.append(f"duplicate rule id '{rule.id}' ({seen[rule.id]} & {path})")
         else:
             seen[rule.id] = path
+        rel_path = os.path.relpath(path, index.ROOT)
+        for flt in rule.filters:
+            if flt.get("type") == "text":
+                pat = (flt.get("pattern") or "").strip()
+                if pat:
+                    try:
+                        re.compile(pat)
+                    except re.error as exc:
+                        errors.append(f"{rel_path}: invalid text filter regex: {exc}")
+        for act in rule.actions:
+            if act.get("type") == "check":
+                for key in ("pass_pattern", "fail_pattern"):
+                    pat = (act.get(key) or "").strip()
+                    if pat:
+                        try:
+                            re.compile(pat)
+                        except re.error as exc:
+                            errors.append(f"{rel_path}: invalid {key} regex: {exc}")
 
     # index freshness: does _index.json cover exactly the on-disk .mdc files?
     on_disk = {p: True for p in index._discover_files(index.RULES_DIR)}

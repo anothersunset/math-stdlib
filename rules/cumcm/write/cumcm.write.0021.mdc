@@ -14,8 +14,8 @@ status: active
 domain: cumcm
 stage: write
 priority: P1
-version: 1
-source: 样式指南_6_图表
+version: 2
+source: extracted_cumcm/CUMCM解题方法与经验全集/3_官方模板指南/Award_Paper_Style_Guide.md
 filters:
   - type: event
     pattern: write
@@ -25,10 +25,10 @@ actions:
       每张图/表先引用再出现，图题下置/表题上置，列头带单位，最终PDF文字≥8-9pt。
   - type: instruct
     bullet: |
-      用「从图X可以看到[观察]，这说明[结论]，因此在[决策]中[做法]」四句式写上下文。
+      用「从图X可以看到[观察]，这说明[结论]，因此在[决策]中[做法]」四句式写上下文，避免仅写“结果如图X所示。”就结束。
   - type: check
-    pass_pattern: 从图|可以看到|这说明
-    fail_pattern: (图|表).{0,12}(如下|所示)
-    message: 图表必须配『看到→说明→决策』四句式上下文。
+    pass_pattern: 从图|可以看到|这说明|表明|反映
+    fail_pattern: (?:图|表)\s*[0-9A-Za-z.-]*\s*(?:如下|所示)[。．.\s]*$
+    message: 图表不能只写“如图/表所示”草草结束，必须配『看到→说明→决策』分析上下文。
 tags: [cumcm, write, figures]
 </rule>

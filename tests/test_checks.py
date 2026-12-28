@@ -5,9 +5,8 @@ import json
 import os
 import unittest
 
-from jsonschema import Draft202012Validator
-
 from checks import run
+from tests._schema_validator import make_validator
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -18,7 +17,7 @@ class TestEvidenceSchemaConformance(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         with open(os.path.join(ROOT, "specs", "contracts", "evidence.schema.json"), encoding="utf-8") as fh:
-            cls.v = Draft202012Validator(json.load(fh))
+            cls.v = make_validator(json.load(fh))
 
     def test_weights_sum_conforms(self) -> None:
         self.v.validate(run("weights_sum", {"weights": [0.4, 0.35, 0.25]}, rule_id="cumcm.model.0046"))
