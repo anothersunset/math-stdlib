@@ -1,0 +1,41 @@
+---
+description: Pair every modeling assumption with an explicit Justification paragraph and provide a complete booktabs Nomenclature table with units.
+globs: *.py,*.tex,*.md
+---
+
+# Justified Assumptions & Standardized Nomenclature Table
+
+Unjustified assumptions ('we assume linear growth') look lazy; every assumption must explain WHY it is reasonable and which later section relaxes it.
+
+<rule>
+name: mcm.model.0002
+description: Pair every modeling assumption with an explicit Justification paragraph and provide a complete booktabs Nomenclature table with units.
+status: active
+domain: mcm
+stage: model
+priority: P0
+version: 1
+scope: always
+source: mcm_o_award_structure
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      Format every core assumption as **Assumption k**: [Precise Statement] followed immediately by *Justification*: [Empirical data, physical law, or literature basis + note if relaxed in Model II].
+  - type: instruct
+    bullet: |
+      Include a clean 3-column `booktabs` Nomenclature table (`Symbol | Definition | Unit`) covering all core variables, parameters, and indices shared across sub-problems.
+  - type: instruct
+    bullet: |
+      Keep symbol notation 100% consistent across equations, figures, tables, and prose (never redefine `alpha` to mean two different things in Sections 3 and 5).
+  - type: check
+    message: Every assumption must include an explicit Justification, and all core symbols must appear with units in the Nomenclature table.
+examples:
+  - bad: |
+      Assumption 1: External shocks are ignored.
+    good: |
+      Assumption 1: Baseline demand evolves without exogenous macroeconomic shocks. Justification: 2010-2023 variance decomposes 89% into trend+seasonality; Section 6 relaxes this via +/-20% shock stress tests.
+tags: [mcm, model, assumptions, nomenclature, symbols]
+</rule>

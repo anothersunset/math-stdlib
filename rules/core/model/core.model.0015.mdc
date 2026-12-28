@@ -1,0 +1,43 @@
+---
+description: Expose genuine trade-offs via a non-dominated Pareto front and principled knee-point selection instead of arbitrary fixed weights.
+globs: *.py,*.tex,*.md
+---
+
+# Multi-Objective Optimization & Pareto Front (NSGA-II / Epsilon-Constraint)
+
+Real ICM D/E problems pit cost against resilience, equity, or emissions; showing the Pareto frontier lets decision makers see exact marginal trade-offs.
+
+<rule>
+name: core.model.0015
+description: Expose genuine trade-offs via a non-dominated Pareto front and principled knee-point selection instead of arbitrary fixed weights.
+status: active
+domain: core
+stage: model
+priority: P1
+version: 1
+scope: on_demand
+tracks: [D, E]
+executable_checks: [optimization_feasibility]
+source: icm_multi_objective
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      Generate the Pareto front using epsilon-constraint (exact for bi-objective MILP) or NSGA-II (nonlinear/large-scale), verifying every Pareto point satisfies all hard constraints.
+  - type: instruct
+    bullet: |
+      Plot the 2D/3D Pareto front clearly, annotate extreme anchor points (Min Cost, Max Resilience/Equity), and identify the knee point (e.g., minimum normalized utopia distance or marginal trade-off elbow).
+  - type: instruct
+    bullet: |
+      Compare multiple stakeholder preference profiles on the frontier rather than pretending one single weight vector is universally optimal.
+  - type: check
+    message: All reported Pareto points must pass optimization_feasibility and explicitly report trade-off slopes + knee-point selection.
+examples:
+  - bad: |
+      We set objective = 0.5*Cost + 0.5*Emissions directly (unscaled dollars and tons).
+    good: |
+      Epsilon-constraint tracing produced 15 exact Pareto-optimal schedules; moving from Min-Cost to the knee point cut emissions 27.4% for only +4.8% cost.
+tags: [core, model, multi_objective, pareto, nsga2, optimization]
+</rule>

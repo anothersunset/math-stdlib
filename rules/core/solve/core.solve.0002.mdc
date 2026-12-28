@@ -1,0 +1,41 @@
+---
+description: Check solver termination status, tolerances, NaN/Inf guards, and enforce every hard constraint inside the solver rather than ignoring violations.
+globs: *.py,*.tex,*.md
+---
+
+# Numerical Reliability, Convergence & Hard-Constraint Enforcement
+
+Silently accepting a non-converged optimizer or an infeasible rounded heuristic breaks mathematical rigor.
+
+<rule>
+name: core.solve.0002
+description: Check solver termination status, tolerances, NaN/Inf guards, and enforce every hard constraint inside the solver rather than ignoring violations.
+status: active
+domain: core
+stage: solve
+priority: P0
+version: 1
+scope: always
+source: core_numerical_methods
+filters:
+  - type: event
+    pattern: solve
+actions:
+  - type: instruct
+    bullet: |
+      Assert solver status explicitly (e.g., `res.success`, `LpStatus == 'Optimal'`, finite gradients, zero NaN/Inf) and log iteration count, wall time, and termination tolerance.
+  - type: instruct
+    bullet: |
+      Choose the right Python ecosystem library for the structure (`scipy.optimize` / `PuLP` / `ortools` / `cvxpy` / `networkx` / `statsmodels` / `scikit-learn` / `lightgbm`) and state solver version & settings.
+  - type: instruct
+    bullet: |
+      Never treat a hard constraint as a soft afterthought; assert constraint satisfaction programmatically after solving and rounding.
+  - type: check
+    message: Verify solver termination status, zero NaN/Inf, and zero hard-constraint violations in code.
+examples:
+  - bad: |
+      SLSQP hit maxiter=100 without converging, but we used `res.x` anyway.
+    good: |
+      Switched to analytical Jacobian + L-BFGS-B/trust-constr with ftol=1e-10 across 10 multi-starts; all 10 converged (`status=0`, max constraint violation < 1e-9).
+tags: [core, solve, convergence, constraints, toolchain]
+</rule>

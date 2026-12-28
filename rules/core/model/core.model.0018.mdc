@@ -1,0 +1,43 @@
+---
+description: Check traffic intensity stability (rho < 1), fit arrival/service distributions empirically, and cross-check analytical Erlang formulas with DES.
+globs: *.py,*.tex,*.md
+---
+
+# Queuing Theory & Discrete-Event Simulation
+
+Applying M/M/c steady-state formulas when rho >= 1 or arrivals are strongly time-varying produces nonsensical infinite-queue results.
+
+<rule>
+name: core.model.0018
+description: Check traffic intensity stability (rho < 1), fit arrival/service distributions empirically, and cross-check analytical Erlang formulas with DES.
+status: active
+domain: core
+stage: model
+priority: P2
+version: 1
+scope: on_demand
+tracks: [D]
+executable_checks: [probabilities_sum]
+source: core_stochastic_or
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      Verify arrival rate lambda, service rate mu, server count c, and traffic intensity rho = lambda / (c * mu); explicitly analyze transient queue buildup if peak rho >= 1.
+  - type: instruct
+    bullet: |
+      Use analytical M/M/c or M/G/c formulas for quick baseline capacity sizing (Wait time W_q, queue length L_q, utilization), then cross-check non-stationary/priority rules with Discrete-Event Simulation (DES).
+  - type: instruct
+    bullet: |
+      Report multi-seed simulation confidence intervals (mean +/- 95% CI across >= 10 replications) and verify discrete state probabilities via `probabilities_sum`.
+  - type: check
+    message: Verify stability rho < 1 (or transient DES), empirical fit of arrival/service rates, and multi-seed CIs.
+examples:
+  - bad: |
+      We used M/M/1 steady-state wait time even though peak arrivals exceeded service capacity.
+    good: |
+      Peak-hour rho=1.14 violated steady state; time-inhomogeneous DES (20 seeds) showed adding 2 flexible servers during 17:00-19:00 cut 95th-percentile wait time from 41.2 to 9.6 min.
+tags: [core, model, queuing, erlang, des, stochastic]
+</rule>

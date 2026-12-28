@@ -1,0 +1,43 @@
+---
+description: Run >= 10 independent seeds, plot convergence curves, enforce feasibility, and benchmark against exact/greedy baselines.
+globs: *.py,*.tex,*.md
+---
+
+# Metaheuristics Discipline (GA / SA / PSO / LNS)
+
+Single-run metaheuristic numbers are statistically meaningless and vulnerable to cherry-picking.
+
+<rule>
+name: core.solve.0003
+description: Run >= 10 independent seeds, plot convergence curves, enforce feasibility, and benchmark against exact/greedy baselines.
+status: active
+domain: core
+stage: solve
+priority: P1
+version: 1
+scope: on_demand
+tracks: [D, B]
+executable_checks: [optimization_feasibility]
+source: core_metaheuristics
+filters:
+  - type: event
+    pattern: solve
+actions:
+  - type: instruct
+    bullet: |
+      Document encoding, constraint-repair/penalty mechanism, neighborhood/crossover operators, population/cooling schedule, and stopping rule cleanly.
+  - type: instruct
+    bullet: |
+      Execute at least 5-10 independent random seeds (explicit seed list for reproducibility) and report best / median / worst (or mean +/- std) plus convergence-vs-iteration curve.
+  - type: instruct
+    bullet: |
+      Benchmark against both a fast greedy baseline AND an exact MILP/LP lower bound (at least on smaller sub-instances) so solution quality is quantified.
+  - type: check
+    message: Report multi-seed distribution (best/median/worst), baseline comparison, and feasibility via optimization_feasibility.
+examples:
+  - bad: |
+      GA found cost = 41,200 on seed=42, which is optimal.
+    good: |
+      Across 10 seeds (0..9), ALNS achieved median cost 41,380 (best 41,190, IQR 210), beating greedy by 16.2% and sitting within 2.4% of the LP relaxation lower bound.
+tags: [core, solve, metaheuristics, ga, sa, pso, lns, heuristics]
+</rule>

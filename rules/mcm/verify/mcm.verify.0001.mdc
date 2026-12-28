@@ -1,0 +1,43 @@
+---
+description: Before drafting paper prose, execute track-appropriate L3 checkers + sensitivity_completeness and pass evaluate_checkpoint('CP2') for human review.
+globs: *.py,*.tex,*.md
+---
+
+# CP2 Numerical & L3 Verification Hard Stop-Gate
+
+Writing 20 pages of LaTeX before numbers are verified causes catastrophic rework when a bug is discovered on Day 4.
+
+<rule>
+name: mcm.verify.0001
+description: Before drafting paper prose, execute track-appropriate L3 checkers + sensitivity_completeness and pass evaluate_checkpoint('CP2') for human review.
+status: active
+domain: mcm
+stage: verify
+priority: P0
+version: 1
+scope: always
+checkpoint: CP2
+evidence_required: [metrics.json, code_run_log, checks_report.json]
+source: mcm_hitl_workflow
+filters:
+  - type: event
+    pattern: verify
+actions:
+  - type: instruct
+    bullet: |
+      Run every applicable L3 checker for your track via MCP (`cv_leakage_and_metrics` / `residual_whiteness` for C; `optimization_feasibility` / `network_metrics` for D; `ahp_consistency` / `weights_sum` / `scores_range` for E) plus `sensitivity_completeness`.
+  - type: instruct
+    bullet: |
+      Call MCP `evaluate_checkpoint(checkpoint='CP2', submission=...)` with `metrics`, real `code_run_log`, `baseline_comparison`, `l3_inputs`, and `sensitivity_experiments`.
+  - type: instruct
+    bullet: |
+      STOP and present the CP2 Verification Report + key figures to the human team for sign-off before entering the `write` stage.
+  - type: check
+    message: CP2 evaluate_checkpoint must return status='pass' (0 failed L3 checks + real execution logs) before paper writing starts.
+examples:
+  - bad: |
+      Started writing Sections 1-6 while sensitivity analysis was still 'TBD'.
+    good: |
+      All Track E L3 checks (`ahp_consistency` CR=0.024, `weights_sum`, `scores_range`, `sensitivity_completeness`) passed CP2 with logged stdout; human team approved numbers and unlocked writing.
+tags: [mcm, verify, cp2, checkpoint, l3]
+</rule>

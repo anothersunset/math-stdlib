@@ -1,0 +1,41 @@
+---
+description: Run the 96-hour sprint around 3 hard checkpoints (CP1 Hour 12 -> CP2 Hour 52 -> CP3 Hour 84) and distill post-mock lessons into `_drafts/` via learn_lesson.
+globs: *.py,*.tex,*.md
+---
+
+# 96-Hour MCM/ICM Human-in-the-Loop Cadence & Self-Learning Protocol
+
+Pacing beats perfectionism; locking CP1/CP2/CP3 milestones leaves 12 hours of buffer for polishing Page 1, figures, and PDF compliance.
+
+<rule>
+name: mcm.meta.0001
+description: Run the 96-hour sprint around 3 hard checkpoints (CP1 Hour 12 -> CP2 Hour 52 -> CP3 Hour 84) and distill post-mock lessons into `_drafts/` via learn_lesson.
+status: active
+domain: mcm
+stage: meta
+priority: P0
+version: 1
+scope: always
+source: mcm_sprint_protocol
+filters:
+  - type: event
+    pattern: meta
+actions:
+  - type: instruct
+    bullet: |
+      Follow the 96-hour milestone budget: Hours 0-12 (Problem selection, Data Audit, CP1 Decision Card sign-off) -> Hours 12-52 (Baseline + Enhanced solvers, L3 checks, Sensitivity, CP2 sign-off) -> Hours 52-84 (Vector figures, English drafting, Policy Memo, LaTeX typesetting, CP3 sign-off) -> Hours 84-96 (Page-1 polish, visual QA, final PDF upload).
+  - type: instruct
+    bullet: |
+      During pre-contest mock runs (before Jan 22), capture every failure or winning technique via MCP `learn_lesson(kind='failure'|'success', domain='mcm', ...)` into `rules/_drafts/`, review carefully, and promote only verified improvements.
+  - type: instruct
+    bullet: |
+      Always query MCP with explicit `domain='mcm'`, `track='C'|'D'|'E'`, and `methods=[...]` so only relevant rules enter context.
+  - type: check
+    message: Maintain CP1/CP2/CP3 milestone discipline and route every mock-run lesson through draft review.
+examples:
+  - bad: |
+      Still tweaking ML hyperparameters at Hour 88 with zero LaTeX drafted.
+    good: |
+      Locked CP1 at Hour 10, passed CP2 at Hour 48, finished full 24-page LaTeX draft + CP3 at Hour 82, and spent 10 hours elevating Summary Sheet and visual polish.
+tags: [mcm, meta, cadence, checkpoint, self_learning]
+</rule>

@@ -1,0 +1,43 @@
+---
+description: Elevate static scoring into multi-decade Policy/Scenario Simulation (BAU vs Moderate vs Aggressive) with feedback loops and stakeholder trade-offs.
+globs: *.py,*.tex,*.md
+---
+
+# [O-Award Uplift E] Dynamic Policy & Scenario Simulation
+
+Static evaluation alone rarely wins O/F in ICM E; judges reward models that simulate how policy levers shift sustainability trajectories over time.
+
+<rule>
+name: core.model.0022
+description: Elevate static scoring into multi-decade Policy/Scenario Simulation (BAU vs Moderate vs Aggressive) with feedback loops and stakeholder trade-offs.
+status: active
+domain: core
+stage: model
+priority: P1
+version: 1
+scope: on_demand
+tracks: [E]
+executable_checks: [sensitivity_completeness]
+source: icm_track_e_o_award_pattern
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      Couple the sustainability index to a dynamic transition model (System Dynamics stocks-and-flows, coupled difference/ODE equations, or scenario-conditioned forecasting) spanning a realistic policy horizon (e.g., 10-30 years).
+  - type: instruct
+    bullet: |
+      Simulate at least 3-4 concrete, parameter-explicit policy scenarios: Business-as-Usual (BAU), Conservation-First, Growth-First, and Balanced/Adaptive Optimal Intervention.
+  - type: instruct
+    bullet: |
+      Present a multi-stakeholder impact matrix (Ecological Health, Local Economy, Equity/Residents, Fiscal Cost) plus sensitivity sweeps validated via `sensitivity_completeness`.
+  - type: check
+    message: Compare >= 3 policy scenarios quantitatively over time and pass sensitivity_completeness across key policy levers.
+examples:
+  - bad: |
+      We recommend the government invest more in green energy.
+    good: |
+      Simulating 2025-2045 under BAU vs Carbon-Tax+Subsidy (Balanced) showed the Balanced policy raised composite sustainability from 0.54 to 0.79 by 2040 while keeping annual GDP growth >= 2.1%.
+tags: [core, model, system_dynamics, policy, scenario, simulation, sustainability, o_award]
+</rule>

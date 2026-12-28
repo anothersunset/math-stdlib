@@ -1,0 +1,43 @@
+---
+description: Apply small-sample grey models, fuzzy membership synthesis, or DEA efficiency frontiers only when their formal domain prerequisites hold.
+globs: *.py,*.tex,*.md
+---
+
+# Grey Systems (GM(1,1) / GRA), Fuzzy Evaluation & DEA
+
+Classic MCM/CUMCM tools like GM(1,1) and DEA are easy to misuse when step-ratio bounds or DMU sample-size rules are ignored.
+
+<rule>
+name: core.model.0023
+description: Apply small-sample grey models, fuzzy membership synthesis, or DEA efficiency frontiers only when their formal domain prerequisites hold.
+status: active
+domain: core
+stage: model
+priority: P2
+version: 1
+scope: on_demand
+tracks: [E, C]
+executable_checks: [scores_range]
+source: core_evaluation_methods
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      For Grey GM(1,1), verify step-ratio feasibility lambda(k) in (exp(-2/(n+1)), exp(2/(n+1))), restrict to monotonic short-term series (4-10 points), and report posterior error ratio C (< 0.35 good) and small-error probability P.
+  - type: instruct
+    bullet: |
+      For Grey Relational Analysis (GRA), state resolution coefficient rho (typically 0.5) and verify relational grades lie in [0,1]; for Fuzzy Evaluation, verify membership rows sum to 1.
+  - type: instruct
+    bullet: |
+      For DEA (CCR/BCC), ensure number of DMUs >= max(2*(inputs + outputs), 3*(inputs + outputs) preferred) and verify efficiency scores lie in (0, 1] via `scores_range`.
+  - type: check
+    message: Verify domain prerequisites (GM(1,1) step ratio, DEA DMU count) and score bounds via scores_range.
+examples:
+  - bad: |
+      We ran GM(1,1) on oscillating 40-year climate data and got huge errors.
+    good: |
+      Step-ratio checks failed on oscillating 40-year data, so we replaced GM(1,1) with damped SARIMA and used GRA (rho=0.5) solely as an independent cross-check for TOPSIS rankings.
+tags: [core, model, grey, gm11, gra, fuzzy, dea, evaluation]
+</rule>

@@ -1,0 +1,43 @@
+---
+description: Construct justified directed/weighted graphs, compute multi-faceted centrality & community metrics, and validate graph integrity via network_metrics.
+globs: *.py,*.tex,*.md
+---
+
+# Complex Network Topology, Centrality & Community Detection
+
+ICM D frequently centers on transportation, supply chain, power, or social/collaboration networks where structural bottlenecks drive decisions.
+
+<rule>
+name: core.model.0013
+description: Construct justified directed/weighted graphs, compute multi-faceted centrality & community metrics, and validate graph integrity via network_metrics.
+status: active
+domain: core
+stage: model
+priority: P1
+version: 1
+scope: on_demand
+tracks: [D]
+executable_checks: [network_metrics]
+source: icm_track_d_network
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      Explicitly define nodes V, edges E, directedness, and edge weight semantics (capacity vs distance vs inverse flow—note that shortest-path weight is cost, whereas flow/affinity weight is strength).
+  - type: instruct
+    bullet: |
+      Compute complementary structural metrics: degree distribution, average shortest path / global efficiency, clustering coefficient, betweenness/eigenvector/PageRank centrality, and modularity-based communities (Louvain/Leiden).
+  - type: instruct
+    bullet: |
+      Validate node/edge integrity, connectivity, and reported summary statistics programmatically via `network_metrics`.
+  - type: check
+    message: Verify node/edge consistency, components, and reported topology statistics with network_metrics.
+examples:
+  - bad: |
+      We ran networkx betweenness_centrality on raw flow weights so high-flow links looked 'longest'.
+    good: |
+      Edge distance weights were defined as d_uv = 1/flow_uv for shortest-path betweenness while raw capacity was kept for max-flow; network_metrics confirmed |V|=84, |E|=216, 1 connected component.
+tags: [core, model, network, graph, centrality, community]
+</rule>

@@ -1,0 +1,42 @@
+---
+description: Design a balanced 3-tier Goal-Criterion-Indicator hierarchy grounded in domain dimensions (Environmental / Economic / Social) with collinearity pruning.
+globs: *.py,*.tex,*.md
+---
+
+# Sustainability Indicator System Construction (Track E)
+
+ICM E papers live or die by the credibility of their evaluation index; overlapping or unmeasurable indicators ruin downstream weighting.
+
+<rule>
+name: core.model.0019
+description: Design a balanced 3-tier Goal-Criterion-Indicator hierarchy grounded in domain dimensions (Environmental / Economic / Social) with collinearity pruning.
+status: active
+domain: core
+stage: model
+priority: P1
+version: 1
+scope: on_demand
+tracks: [E]
+source: icm_track_e_sustainability
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      Organize indicators into a 3-level hierarchy (Goal -> 3-5 Pillars such as Ecological Integrity, Economic Viability, Social Equity, Resilience -> 8-15 measurable Leaf Indicators).
+  - type: instruct
+    bullet: |
+      Document every indicator's exact formula, physical unit, data source, and polarity (benefit/cost/interval) in a clean table.
+  - type: instruct
+    bullet: |
+      Prune redundant indicators using pairwise correlation (|r| > 0.85) or domain consolidation so no single underlying factor gets double-counted.
+  - type: check
+    message: Indicator hierarchy must specify pillars, units, polarity, data sources, and collinearity screening.
+examples:
+  - bad: |
+      We picked 25 random indicators from Wikipedia without checking overlap.
+    good: |
+      From 18 candidate sustainability metrics across Ecological/Economic/Social pillars, correlation pruning (|r|>0.85) retained 11 independent, unit-verified indicators.
+tags: [core, model, indicator, hierarchy, sustainability, evaluation]
+</rule>

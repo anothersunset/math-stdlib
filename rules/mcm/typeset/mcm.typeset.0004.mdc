@@ -1,0 +1,42 @@
+---
+description: Present algorithmic logic via compact 10-20 line LaTeX `algorithm2e`/`algorithmic` pseudocode boxes instead of raw Python listings.
+globs: *.py,*.tex,*.md
+---
+
+# Concise Algorithm Pseudocode Over Raw Code Dumps
+
+Dumping raw Python imports and pandas boilerplate burns precious pages in a 25-page MCM PDF and hurts readability.
+
+<rule>
+name: mcm.typeset.0004
+description: Present algorithmic logic via compact 10-20 line LaTeX `algorithm2e`/`algorithmic` pseudocode boxes instead of raw Python listings.
+status: active
+domain: mcm
+stage: typeset
+priority: P1
+version: 1
+scope: always
+executable_checks: [mcm_tex_compliance]
+source: mcm_o_award_typesetting
+filters:
+  - type: event
+    pattern: typeset
+actions:
+  - type: instruct
+    bullet: |
+      Represent core custom algorithms (ALNS, cascading failure loop, conformal calibration, coupled SD stepper) as numbered LaTeX pseudocode blocks (`Algorithm 1`) with clear Input, Output, and Time Complexity.
+  - type: instruct
+    bullet: |
+      Never use `\lstinputlisting` or > 120 lines of raw `lstlisting`/`verbatim` code inside the MCM PDF (`mcm_tex_compliance` flags raw code dumps automatically).
+  - type: instruct
+    bullet: |
+      Keep full runnable Python code neatly archived locally in `src/` for reproducibility and AI verification auditability.
+  - type: check
+    message: Pass mcm_tex_compliance RAW_CODE_DUMP guard; use compact pseudocode instead of raw source listings.
+examples:
+  - bad: |
+      Appended 6 pages of raw matplotlib and pandas code in Appendix A.
+    good: |
+      Presented a 15-line `Algorithm 1: Adaptive Cascading-Failure Simulator` pseudocode block with explicit inputs, outputs, and O(|E| log |V|) complexity.
+tags: [mcm, typeset, pseudocode, algorithm, latex]
+</rule>

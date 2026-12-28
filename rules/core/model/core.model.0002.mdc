@@ -1,0 +1,42 @@
+---
+description: Structure modeling as a disciplined progression from a transparent Baseline Model to an Enhanced/Coupled Model that fixes concrete baseline defects.
+globs: *.py,*.tex,*.md
+---
+
+# Model Evolution: Baseline to Enhanced Architecture
+
+MCM/ICM Outstanding papers rarely drop one monolithic model from the sky; they earn trust by showing what a clean baseline gets right, where it fails, and how the enhanced model fixes it.
+
+<rule>
+name: core.model.0002
+description: Structure modeling as a disciplined progression from a transparent Baseline Model to an Enhanced/Coupled Model that fixes concrete baseline defects.
+status: active
+domain: core
+stage: model
+priority: P0
+version: 1
+scope: always
+checkpoint: CP1
+source: mcm_outstanding_papers
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      Build and run an interpretable Baseline Model first (e.g., Ridge, static AHP-TOPSIS, shortest-path greedy, deterministic LP) to establish a rock-solid benchmark.
+  - type: instruct
+    bullet: |
+      Diagnose a concrete weakness in the baseline using real residual/error/constraint diagnostics (e.g., spatial heterogeneity, nonlinear interaction, stochastic demand, cascading bottlenecks).
+  - type: instruct
+    bullet: |
+      Introduce the Enhanced Model specifically to resolve that diagnosed defect, and report the exact quantitative improvement over the baseline.
+  - type: check
+    message: Document explicit Baseline -> Diagnosed Limitation -> Enhanced Model -> Quantified Gain progression.
+examples:
+  - bad: |
+      We designed a 5-module hybrid neural-fuzzy-genetic ensemble directly.
+    good: |
+      Model I (Static Entropy-TOPSIS) ranked regions cleanly but ignored policy lag; Model II couples a System Dynamics feedback loop, cutting 10-year projection error from 11.4% to 4.1%.
+tags: [core, model, evolution, architecture]
+</rule>

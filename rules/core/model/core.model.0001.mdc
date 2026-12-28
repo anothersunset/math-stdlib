@@ -1,0 +1,42 @@
+---
+description: Compare >= 2 plausible model families per sub-problem and justify the chosen model by data/problem structure and validation evidence.
+globs: *.py,*.tex,*.md
+---
+
+# Model Selection Rationale & Candidate Comparison
+
+Judges penalize arbitrary model choices ('we used XGBoost because it is popular'). Defensible selection rationale is one of the highest-leverage rubric dimensions.
+
+<rule>
+name: core.model.0001
+description: Compare >= 2 plausible model families per sub-problem and justify the chosen model by data/problem structure and validation evidence.
+status: active
+domain: core
+stage: model
+priority: P0
+version: 1
+scope: always
+checkpoint: CP1
+source: core_modeling_methodology
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      For every core sub-problem, enumerate at least 2-3 candidate model families spanning simple interpretable baselines and richer alternatives.
+  - type: instruct
+    bullet: |
+      Build a compact decision comparison (assumptions, strengths, weaknesses, data requirements) and justify selection using problem mechanisms AND empirical validation metrics.
+  - type: instruct
+    bullet: |
+      Avoid unnecessary complexity: only adopt a heavier model when it measurably outperforms or unlocks a capability (nonlinearity, constraints, uncertainty) the simpler model lacks.
+  - type: check
+    message: Each core model must compare >= 2 candidates and give explicit mechanism + empirical selection rationale.
+examples:
+  - bad: |
+      We chose LSTM to predict annual regional water demand (N=25 years).
+    good: |
+      With N=25 annual observations, deep RNNs overfit severely; we compared ARIMA(1,1,0), Holt-Winters, and Ridge with lag features via rolling CV, selecting Ridge+AR(1) (MAE 3.2% vs ARIMA 4.7%).
+tags: [core, model, selection, rationale]
+</rule>

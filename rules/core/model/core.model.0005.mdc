@@ -1,0 +1,43 @@
+---
+description: Enforce stationarity testing (ADF/KPSS), AIC/BIC order selection, Ljung-Box residual whiteness, and multi-step prediction intervals.
+globs: *.py,*.tex,*.md
+---
+
+# Time Series Modeling: ARIMA / SARIMA / ARIMAX
+
+Non-stationary series and autocorrelated residuals are classic Track C/E pitfalls that invalidate multi-year forecasts.
+
+<rule>
+name: core.model.0005
+description: Enforce stationarity testing (ADF/KPSS), AIC/BIC order selection, Ljung-Box residual whiteness, and multi-step prediction intervals.
+status: active
+domain: core
+stage: model
+priority: P1
+version: 1
+scope: on_demand
+tracks: [C, E]
+executable_checks: [residual_whiteness, cv_leakage_and_metrics]
+source: core_timeseries
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      Test stationarity (ADF/KPSS) and apply differencing d (and seasonal D) until stationary; record transformations (e.g., log) to invert forecasts cleanly.
+  - type: instruct
+    bullet: |
+      Select (p,d,q)(P,D,Q)s via ACF/PACF + AICc/BIC grid search, and evaluate strictly via rolling-origin time-series CV against a seasonal naive baseline.
+  - type: instruct
+    bullet: |
+      Run Ljung-Box whiteness testing (`residual_whiteness`) on residuals across multiple lags (e.g., max_lag=6..12) and always plot 80%/95% prediction intervals.
+  - type: check
+    message: Verify residual whiteness with residual_whiteness (Ljung-Box p >= 0.05) and report rolling-origin holdout accuracy.
+examples:
+  - bad: |
+      We fitted ARIMA(2,1,2) and plotted a single line forecast to 2050.
+    good: |
+      ADF confirmed I(1) (p=0.004 after d=1); SARIMA(1,1,1)(0,1,1)_12 minimized AICc, passed Ljung-Box (Q=7.4, p=0.49), beat seasonal naive RMSE by 31%, and reports 95% intervals.
+tags: [core, model, arima, sarima, arimax, timeseries, forecasting]
+</rule>

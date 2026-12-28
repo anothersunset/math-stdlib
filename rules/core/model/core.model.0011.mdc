@@ -1,0 +1,42 @@
+---
+description: Use PCA/clustering for typology discovery with justified k/components, internal validity indices, and interpretable archetype profiles.
+globs: *.py,*.tex,*.md
+---
+
+# Dimensionality Reduction & Clustering (PCA / K-Means / DBSCAN / GMM)
+
+Clustering without validity metrics or semantic archetype labels adds noise rather than insight.
+
+<rule>
+name: core.model.0011
+description: Use PCA/clustering for typology discovery with justified k/components, internal validity indices, and interpretable archetype profiles.
+status: active
+domain: core
+stage: model
+priority: P2
+version: 1
+scope: on_demand
+tracks: [C, E]
+source: core_unsupervised
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      For PCA, standardize features first, report cumulative explained variance (target >= 80-85%), and name each principal component via its top factor loadings.
+  - type: instruct
+    bullet: |
+      For K-Means/GMM/Hierarchical clustering, justify cluster count k using Elbow + Silhouette score (or BIC for GMM) across k=2..10, and test stability across random initializations.
+  - type: instruct
+    bullet: |
+      Profile every cluster with centroid radar/bar summaries and domain archetype names tied directly to tailored strategies (e.g., differentiated policies per cluster).
+  - type: check
+    message: Report explained variance or Silhouette/BIC selection metrics and domain profiles for every cluster.
+examples:
+  - bad: |
+      We ran K-Means with k=4 to group cities.
+    good: |
+      Silhouette peaked at k=3 (0.58 vs 0.44 for k=4), separating cities into Coastal-High-Growth, Industrial-Transition, and Resource-Constrained archetypes requiring distinct policies.
+tags: [core, model, clustering, pca, umap, kmeans, dbscan, dimension]
+</rule>

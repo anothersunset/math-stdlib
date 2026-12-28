@@ -1,0 +1,43 @@
+---
+description: Use regularized regression or GLMs (Poisson/Logit/Gamma) as interpretable baselines with VIF, residual, and out-of-sample checks.
+globs: *.py,*.tex,*.md
+---
+
+# Regularized & Generalized Linear Regression (OLS / Ridge / Lasso / GLM)
+
+Well-specified linear/GLM models often beat overparameterized black boxes on small-to-medium competition datasets while yielding direct policy elasticities.
+
+<rule>
+name: core.model.0003
+description: Use regularized regression or GLMs (Poisson/Logit/Gamma) as interpretable baselines with VIF, residual, and out-of-sample checks.
+status: active
+domain: core
+stage: model
+priority: P1
+version: 1
+scope: on_demand
+tracks: [C, E]
+executable_checks: [cv_leakage_and_metrics, residual_whiteness]
+source: core_statistical_modeling
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      Match link/loss to target support: Gaussian/Huber for continuous, Poisson/Negative Binomial for counts (medals, incidents), Logit for binary probabilities.
+  - type: instruct
+    bullet: |
+      Standardize predictors before Ridge/Lasso/ElasticNet and select penalty alpha via leak-free CV; report coefficients with 95% confidence intervals or bootstrap SEs.
+  - type: instruct
+    bullet: |
+      Inspect residual normality, heteroscedasticity, and autocorrelation (residual_whiteness for time-ordered data); report out-of-sample RMSE/MAE/R2 alongside in-sample Adjusted R2.
+  - type: check
+    message: Verify out-of-sample metrics via cv_leakage_and_metrics and report collinearity + residual diagnostics.
+examples:
+  - bad: |
+      OLS on medal counts predicted -3.4 medals for small nations.
+    good: |
+      We used a Zero-Inflated Negative Binomial GLM (handling overdispersion and excess zeros), eliminating negative predictions and reducing test MAE by 28%.
+tags: [core, model, regression, linear, ridge, lasso, glm, prediction]
+</rule>

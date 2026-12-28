@@ -1,0 +1,42 @@
+---
+description: Inspect raw datasets programmatically, lock down units/definitions, and justify every missing-value or outlier treatment.
+globs: *.py,*.tex,*.md
+---
+
+# Data Audit, Units Dictionary & Missing/Outlier Strategy
+
+Silent NaN dropping, unit mismatches (e.g., km vs nautical miles, % vs decimal), and blind outlier deletion destroy downstream accuracy.
+
+<rule>
+name: core.read_prob.0002
+description: Inspect raw datasets programmatically, lock down units/definitions, and justify every missing-value or outlier treatment.
+status: active
+domain: core
+stage: read_prob
+priority: P0
+version: 1
+scope: always
+evidence_required: [eda_summary.json]
+source: core_data_engineering
+filters:
+  - type: event
+    pattern: read_prob
+actions:
+  - type: instruct
+    bullet: |
+      Run a programmatic data audit script before modeling: record row/column counts, data types, physical units, date spans, missingness rates, duplicate keys, and summary quantiles.
+  - type: instruct
+    bullet: |
+      Choose missing-data handling by mechanism and rate (<5% listwise/simple imputation; 5-20% interpolation or model-based imputation; >20% missingness indicator or domain justification) and never leave silent NaNs.
+  - type: instruct
+    bullet: |
+      Detect outliers with IQR / modified z-score / domain bounds, inspect whether extreme values are genuine events (e.g., storms, Olympic hosts) vs recording errors, and report the exact count/percentage modified.
+  - type: check
+    message: Data audit must record units, missingness rates, and justified outlier decisions without silent dropping.
+examples:
+  - bad: |
+      We dropped all missing rows and removed outliers above 3 sigma.
+    good: |
+      Column 'rainfall_mm' had 6.4% MAR missingness (1998-2001) imputed via seasonal Kalman smoothing; 4 extreme flood observations (>3 sigma) were verified real events and retained using Huber loss.
+tags: [core, read_prob, data, missing, outlier, units]
+</rule>

@@ -1,0 +1,43 @@
+---
+description: Apply tree ensembles on tabular Track C data with strict anti-leakage CV, regularization against overfitting, and baseline comparison.
+globs: *.py,*.tex,*.md
+---
+
+# Gradient Boosted Trees & Random Forest (XGBoost / LightGBM / RF)
+
+GBDTs dominate structured tabular data, but unregularized deep trees overfit small competition tables badly.
+
+<rule>
+name: core.model.0004
+description: Apply tree ensembles on tabular Track C data with strict anti-leakage CV, regularization against overfitting, and baseline comparison.
+status: active
+domain: core
+stage: model
+priority: P1
+version: 1
+scope: on_demand
+tracks: [C]
+executable_checks: [cv_leakage_and_metrics]
+source: mcm_track_c_ml
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      Constrained capacity on modest sample sizes (N < 5000): limit max_depth (3-6), set min_child_samples / min_child_weight, subsample/colsample_bytree < 1, and use early stopping on a clean validation fold.
+  - type: instruct
+    bullet: |
+      Report training vs validation vs test metrics side by side to prove the generalization gap is controlled.
+  - type: instruct
+    bullet: |
+      Pair every GBDT model with an interpretable baseline (Ridge/Logistic) AND SHAP/ablation explanations so predictions become actionable insights.
+  - type: check
+    message: Run cv_leakage_and_metrics to verify holdout RMSE/MAE/R2, zero overlap, and improvement over baseline.
+examples:
+  - bad: |
+      LightGBM achieved train R2=0.998; we trust its predictions.
+    good: |
+      With max_depth=4 and temporal CV, LightGBM achieved val RMSE=1.82 (train 1.54) vs Ridge 2.41, confirmed leak-free by cv_leakage_and_metrics.
+tags: [core, model, xgboost, lightgbm, gbdt, rf, ml, prediction]
+</rule>

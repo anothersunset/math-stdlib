@@ -1,0 +1,42 @@
+---
+description: Ban cliché LLM filler words ('delve', 'tapestry', 'multifaceted', 'comprehensive framework', 'paramount') and write crisp, conclusion-first, evidence-dense English.
+globs: *.py,*.tex,*.md
+---
+
+# Anti-AI-Slop & Concise Academic English
+
+COMAP judges immediately spot generic AI-generated prose by its inflated adjectives, hollow transitions, and repetitive tripartite lists—and penalize it heavily.
+
+<rule>
+name: mcm.write.0002
+description: Ban cliché LLM filler words ('delve', 'tapestry', 'multifaceted', 'comprehensive framework', 'paramount') and write crisp, conclusion-first, evidence-dense English.
+status: active
+domain: mcm
+stage: write
+priority: P0
+version: 1
+scope: always
+source: mcm_anti_ai_slop_standard
+filters:
+  - type: event
+    pattern: write
+actions:
+  - type: instruct
+    bullet: |
+      STRICTLY AVOID AI clichés and empty intensifiers: 'delve into', 'tapestry', 'multifaceted', 'comprehensive framework', 'paramount importance', 'testament to', 'nuanced interplay', 'leverage' (overused), 'pivotal', 'underscore', 'notably', 'furthermore' spam, and qualitative claims without numbers ('significantly better', 'remarkably effective').
+  - type: instruct
+    bullet: |
+      Lead paragraphs with the takeaway conclusion first, then mechanism, then exact number: `Conclusion -> Mechanism -> Quantified Evidence -> Operational Implication`.
+  - type: instruct
+    bullet: |
+      Keep paragraphs scannable (4-6 lines max), prefer active voice ('We formulate...', 'Figure 4 reveals...'), and use **bold lead-in anchors** sparingly for multi-point lists.
+  - type: check
+    fail_pattern: (?i)\b(delve into|rich tapestry|tapestry of|multifaceted|paramount importance|testament to|nuanced interplay|comprehensive framework)\b
+    message: Detected cliché LLM filler ('delve/tapestry/multifaceted/comprehensive framework/paramount'); rewrite in crisp, quantified academic English.
+examples:
+  - bad: |
+      In today's rapidly evolving landscape, it is of paramount importance to delve into this multifaceted challenge via a comprehensive framework that yields notably superior results.
+    good: |
+      Urban transit resilience degrades sharply once hub load exceeds 85% capacity. Our coupled MILP-cascade model cuts worst-case service loss by 34.2% at +4.1% capital cost.
+tags: [mcm, write, english, style, anti_ai_slop, o_award]
+</rule>

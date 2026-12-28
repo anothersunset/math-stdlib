@@ -1,0 +1,43 @@
+---
+description: Lock train/validation/test split (temporal or group-aware) BEFORE scaling, imputation, feature selection, or target encoding.
+globs: *.py,*.tex,*.md
+---
+
+# Track C Leak-Free Split & EDA-to-Model Discipline
+
+Data leakage is the #1 fatal flaw in Track C data-insight papers; impressive CV scores from leaked transforms fool nobody.
+
+<rule>
+name: core.read_prob.0003
+description: Lock train/validation/test split (temporal or group-aware) BEFORE scaling, imputation, feature selection, or target encoding.
+status: active
+domain: core
+stage: read_prob
+priority: P0
+version: 1
+scope: always
+tracks: [C]
+executable_checks: [cv_leakage_and_metrics]
+source: mcm_track_c_best_practice
+filters:
+  - type: event
+    pattern: read_prob
+actions:
+  - type: instruct
+    bullet: |
+      Define the holdout/CV scheme immediately after data audit: use strictly chronological rolling/expanding windows for time-indexed data (max train time < min test time) and GroupKFold for repeated entities (athletes, countries, patients).
+  - type: instruct
+    bullet: |
+      Fit every imputer, scaler, encoder, PCA, and feature selector strictly inside training folds via an explicit pipeline; never compute global statistics across train + test.
+  - type: instruct
+    bullet: |
+      Tie every EDA finding directly to a downstream modeling decision (e.g., heavy right skew -> log/Box-Cox or Tweedie loss; nonlinear interaction -> tree/GAM instead of plain OLS).
+  - type: check
+    message: Verify zero train/test overlap and chronological ordering via cv_leakage_and_metrics before reporting any score.
+examples:
+  - bad: |
+      We normalized the full dataset, applied SMOTE, and used random 5-fold CV on 2000-2024 panel data.
+    good: |
+      We held out 2020-2024 as a strictly future test set, used expanding-window temporal CV on 2000-2016, and fitted scalers/imputers inside each fold (verified by cv_leakage_and_metrics).
+tags: [core, read_prob, track_c, leakage, eda]
+</rule>

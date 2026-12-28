@@ -1,0 +1,42 @@
+---
+description: After read_prob + model planning, halt and submit the structured CP1 Decision Card via evaluate_checkpoint for human approval before writing solver code.
+globs: *.py,*.tex,*.md
+---
+
+# MCM/ICM Problem Framing & CP1 Decision-Card Stop Gate
+
+In a 96-hour MCM/ICM sprint, spending 30 minutes aligning human judgment at CP1 prevents 20 hours of wasted coding on a weak model.
+
+<rule>
+name: mcm.read_prob.0001
+description: After read_prob + model planning, halt and submit the structured CP1 Decision Card via evaluate_checkpoint for human approval before writing solver code.
+status: active
+domain: mcm
+stage: read_prob
+priority: P0
+version: 1
+scope: always
+checkpoint: CP1
+source: mcm_hitl_workflow
+filters:
+  - type: event
+    pattern: read_prob
+actions:
+  - type: instruct
+    bullet: |
+      Identify the exact COMAP track (MCM C / ICM D / ICM E) and list every explicit deliverable required by the prompt (including whether a Non-Technical Memo or Letter is requested).
+  - type: instruct
+    bullet: |
+      Call MCP `get_checkpoint_card(checkpoint='CP1', domain='mcm', track=...)`, fill every field (Problem Restatement, >=2 Candidate Models + selection rationale, Baseline->Enhanced evolution, Justified Assumptions, Variables/Constraints, Planned L3 Checks).
+  - type: instruct
+    bullet: |
+      Run MCP `evaluate_checkpoint(checkpoint='CP1', submission=...)` and PAUSE for human team sign-off once CP1 returns `status='pass'`.
+  - type: check
+    message: Do not start full solver implementation until CP1 passes evaluate_checkpoint and is approved by the team.
+examples:
+  - bad: |
+      Immediately jumped into writing 500 lines of Python after reading paragraph 1.
+    good: |
+      Completed data audit + CP1 Decision Card comparing Ridge vs LightGBM+Conformal, passed `evaluate_checkpoint('CP1')`, and got human confirmation before coding.
+tags: [mcm, read_prob, cp1, checkpoint, framing]
+</rule>

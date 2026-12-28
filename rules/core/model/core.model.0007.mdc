@@ -1,0 +1,43 @@
+---
+description: Handle binary/multiclass problems with proper metrics (PR-AUC/F1/Brier), fold-internal resampling, and calibrated probabilities.
+globs: *.py,*.tex,*.md
+---
+
+# Classification, Class Imbalance & Probability Calibration
+
+Reporting 98% accuracy on a 2% rare-event dataset (fraud, species collapse, equipment failure) is an instant red flag to judges.
+
+<rule>
+name: core.model.0007
+description: Handle binary/multiclass problems with proper metrics (PR-AUC/F1/Brier), fold-internal resampling, and calibrated probabilities.
+status: active
+domain: core
+stage: model
+priority: P1
+version: 1
+scope: on_demand
+tracks: [C]
+executable_checks: [cv_leakage_and_metrics]
+source: mcm_track_c_classification
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      Inspect class prevalence immediately; for imbalanced targets, evaluate with PR-AUC, macro-F1, and Brier score / log-loss instead of raw accuracy alone.
+  - type: instruct
+    bullet: |
+      Apply class weights or oversampling (SMOTE) strictly inside training folds (never before splitting) and tune decision thresholds on validation cost/utility curves.
+  - type: instruct
+    bullet: |
+      Calibrate predicted probabilities (Platt scaling / Isotonic regression) whenever probabilities feed into downstream expected-value or risk formulas.
+  - type: check
+    message: Report class balance, PR-AUC/F1/confusion matrix on untouched test fold, and probability calibration if used downstream.
+examples:
+  - bad: |
+      Accuracy reached 97.2%, proving our rare-event classifier is strong.
+    good: |
+      With 2.8% positive prevalence, balanced LightGBM improved PR-AUC from 0.21 to 0.64 (F1=0.61 at cost-optimal threshold 0.34) with calibrated Brier score 0.021.
+tags: [core, model, classification, logistic, imbalance, roc, calibration, ml]
+</rule>

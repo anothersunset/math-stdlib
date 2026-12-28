@@ -1,0 +1,41 @@
+---
+description: Narrate the intellectual arc from Baseline to Enhanced model with quantified comparisons, followed by a candid Strengths, Weaknesses & Future Work section.
+globs: *.py,*.tex,*.md
+---
+
+# Model Evolution Narrative & Strengths/Weaknesses Section
+
+Clear storytelling turns separate sub-questions into one unified research narrative that judges enjoy reading.
+
+<rule>
+name: mcm.write.0004
+description: Narrate the intellectual arc from Baseline to Enhanced model with quantified comparisons, followed by a candid Strengths, Weaknesses & Future Work section.
+status: active
+domain: mcm
+stage: write
+priority: P1
+version: 1
+scope: always
+source: mcm_o_award_structure
+filters:
+  - type: event
+    pattern: write
+actions:
+  - type: instruct
+    bullet: |
+      Connect each section with 1-sentence logical bridges explaining how the output of Section k feeds or motivates Section k+1.
+  - type: instruct
+    bullet: |
+      Include a compact Baseline vs Enhanced comparison table (accuracy/objective, runtime, interpretability, constraint satisfaction) so improvements are undeniable.
+  - type: instruct
+    bullet: |
+      Close the main body (before References/Memo) with a dedicated **Strengths, Weaknesses, and Extensions** section linking each weakness to a specific assumption and concrete mitigation.
+  - type: check
+    message: Include explicit Baseline-vs-Enhanced comparison table and assumption-linked Strengths/Weaknesses section.
+examples:
+  - bad: |
+      Each task was written like an isolated homework problem with no cross-task link.
+    good: |
+      Section 4 diagnoses why Model I's static weights fail under sudden drought shocks, motivating Section 5's coupled dynamic simulation (Table 4: 10-year forecast error cut from 11.4% to 4.1%).
+tags: [mcm, write, narrative, evolution, evaluation]
+</rule>

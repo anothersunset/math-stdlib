@@ -1,0 +1,43 @@
+---
+description: Perturb >= 2 critical parameters across >= 3 real levels (plus subsample/alternative-method robustness) and verify via sensitivity_completeness.
+globs: *.py,*.tex,*.md
+---
+
+# Mandatory Multi-Parameter Sensitivity & Robustness Analysis
+
+Sensitivity analysis is one of the highest-weighted MCM/ICM rubric items; hand-wavy 'our model is stable' sentences get near-zero credit.
+
+<rule>
+name: core.verify.0003
+description: Perturb >= 2 critical parameters across >= 3 real levels (plus subsample/alternative-method robustness) and verify via sensitivity_completeness.
+status: active
+domain: core
+stage: verify
+priority: P0
+version: 1
+scope: always
+checkpoint: CP2
+executable_checks: [sensitivity_completeness]
+source: mcm_rubric_core
+filters:
+  - type: event
+    pattern: verify
+actions:
+  - type: instruct
+    bullet: |
+      Select at least 2-3 high-leverage parameters (e.g., weight fusion lambda, discount rate, attack budget, regularization alpha, demand shock +/-10%/+/-20%) and sweep each across >= 3-5 levels.
+  - type: instruct
+    bullet: |
+      Record real output trajectories (not placeholders), compute relative output swing or rank correlation (Spearman rho / Kendall tau), and identify tipping-point thresholds where the optimal decision flips.
+  - type: instruct
+    bullet: |
+      Pass the recorded sweep table to MCP `run_executable_check(checker='sensitivity_completeness')` and plot a clean tornado chart or multi-curve sensitivity figure.
+  - type: check
+    message: Execute sensitivity_completeness (>= 2 params x >= 3 levels, real non-constant response) and report tipping points.
+examples:
+  - bad: |
+      We changed parameters slightly and the results remained robust.
+    good: |
+      Sweeping lambda in [0.3, 0.7] and carbon tax in [-20%, +20%] passed sensitivity_completeness: top-3 ranking stayed 100% invariant (Spearman rho >= 0.96), while the optimal policy flipped only if subsidy cost exceeded +35%.
+tags: [core, verify, sensitivity, robustness]
+</rule>

@@ -1,0 +1,41 @@
+---
+description: Translate mathematical optima, sensitivities, and Pareto curves into concrete operational thresholds and stakeholder trade-offs.
+globs: *.py,*.tex,*.md
+---
+
+# Decision Thresholds & Stakeholder Trade-Off Translation
+
+COMAP judges read from the perspective of an executive or scientific advisor; bare numbers without operational meaning score flat.
+
+<rule>
+name: mcm.optimality.0001
+description: Translate mathematical optima, sensitivities, and Pareto curves into concrete operational thresholds and stakeholder trade-offs.
+status: active
+domain: mcm
+stage: optimality
+priority: P1
+version: 1
+scope: always
+source: mcm_o_award_interpretation
+filters:
+  - type: event
+    pattern: optimality
+actions:
+  - type: instruct
+    bullet: |
+      For every major numerical result, explicitly answer: 'So what should the decision maker DO differently, and at what parameter threshold does that recommendation change?'
+  - type: instruct
+    bullet: |
+      Quantify trade-offs explicitly (e.g., 'each 1% reduction in carbon footprint beyond 25% costs an extra $1.4M, creating a sharp elbow at 24%').
+  - type: instruct
+    bullet: |
+      Highlight robustness zones vs fragile regimes so readers trust both the primary recommendation and its contingency plan.
+  - type: check
+    message: Translate key optima and sensitivity curves into explicit operational thresholds and stakeholder trade-offs.
+examples:
+  - bad: |
+      The optimal parameter is x* = 0.37 and sensitivity is 0.14.
+    good: |
+      Allocating 37% of budget to bridge reinforcement maximizes resilience per dollar; below a 28% share, targeted-attack collapse risk doubles, defining our minimum safe threshold.
+tags: [mcm, optimality, thresholds, tradeoffs, interpretation]
+</rule>

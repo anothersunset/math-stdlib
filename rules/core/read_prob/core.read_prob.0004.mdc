@@ -1,0 +1,42 @@
+---
+description: Align cost/benefit/interval indicator polarity and choose model-appropriate scaling while logging exact transform parameters.
+globs: *.py,*.tex,*.md
+---
+
+# Feature Engineering, Indicator Polarity & Scaling
+
+Distance-based, regularized, and multi-criteria evaluation models break when mixed-unit or opposite-polarity features are combined raw.
+
+<rule>
+name: core.read_prob.0004
+description: Align cost/benefit/interval indicator polarity and choose model-appropriate scaling while logging exact transform parameters.
+status: active
+domain: core
+stage: read_prob
+priority: P1
+version: 1
+scope: on_demand
+tracks: [C, E]
+source: core_preprocessing
+filters:
+  - type: event
+    pattern: read_prob
+actions:
+  - type: instruct
+    bullet: |
+      Classify every evaluation indicator as benefit-type (higher is better), cost-type (lower is better), or interval/target-type, and write out the explicit direction-alignment formula.
+  - type: instruct
+    bullet: |
+      Match scaling to model geometry: standardization (z-score) for Ridge/Lasso/PCA/SVM, min-max [0,1] for TOPSIS/entropy (with epsilon shift to avoid log(0)), robust median/IQR scaling under heavy outliers; skip scaling for pure tree splits.
+  - type: instruct
+    bullet: |
+      Persist scaling parameters (mean/std or min/max) so predictions and policy scenarios invert cleanly back to physical units.
+  - type: check
+    message: All multi-unit indicators must state polarity direction, scaling formula, and inversion parameters.
+examples:
+  - bad: |
+      We combined CO2 emissions and GDP directly after min-max scaling.
+    good: |
+      Cost indicator CO2_per_capita was inverted via (x_max - x)/(x_max - x_min) + 1e-4 before entropy weighting so higher values uniformly represent stronger sustainability.
+tags: [core, read_prob, feature_engineering, scaling, normalization]
+</rule>

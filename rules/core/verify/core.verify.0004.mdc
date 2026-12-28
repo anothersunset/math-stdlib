@@ -1,0 +1,41 @@
+---
+description: Cross-check core calculations with an independent algorithm/formulation and test extreme/degenerate boundary inputs in code.
+globs: *.py,*.tex,*.md
+---
+
+# Independent Cross-Check & Limiting-Case Sanity Tests
+
+Reusing the same buggy helper function to 'verify' itself proves nothing; an independent check catches sign/unit/formula bugs immediately.
+
+<rule>
+name: core.verify.0004
+description: Cross-check core calculations with an independent algorithm/formulation and test extreme/degenerate boundary inputs in code.
+status: active
+domain: core
+stage: verify
+priority: P1
+version: 1
+scope: always
+source: core_verification_discipline
+filters:
+  - type: event
+    pattern: verify
+actions:
+  - type: instruct
+    bullet: |
+      Write a separate verification script (`src/verify.py`) that does NOT import the main solver's core formula/heuristic—validate via an independent formulation (e.g., brute-force on tiny N, alternative ranking method GRA vs TOPSIS, analytical limit at zero slope/zero tax).
+  - type: instruct
+    bullet: |
+      Run boundary sanity tests (zero demand, identical inputs, 100% penalty, extreme shock) and assert physically sensible outputs with zero crashes or sign inversions.
+  - type: instruct
+    bullet: |
+      Report the exact cross-check discrepancy (e.g., relative difference < 1e-4 or rank correlation rho = 0.95) backed by logged stdout.
+  - type: check
+    message: Include at least one independent cross-check and boundary sanity test executed in code.
+examples:
+  - bad: |
+      Re-ran our main script twice and got identical output, confirming correctness.
+    good: |
+      Independent brute-force enumeration on an 8-node subgraph matched our MILP objective to 0.00% error, and zero-demand boundary test yielded zero flow as expected.
+tags: [core, verify, cross_check, boundary, independent]
+</rule>

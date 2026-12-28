@@ -1,0 +1,43 @@
+---
+description: Enforce a zero-ambiguity hard cap of <= 25 TOTAL PDF pages (Summary + TOC + Body + References + Memo + AI Use Report all included).
+globs: *.py,*.tex,*.md
+---
+
+# Strict 25-Page Total PDF Budget Management
+
+Keeping the entire submitted PDF strictly within 25 pages eliminates any ambiguity or disqualification risk around COMAP page limits.
+
+<rule>
+name: mcm.typeset.0003
+description: Enforce a zero-ambiguity hard cap of <= 25 TOTAL PDF pages (Summary + TOC + Body + References + Memo + AI Use Report all included).
+status: active
+domain: mcm
+stage: typeset
+priority: P0
+version: 1
+scope: always
+checkpoint: CP3
+executable_checks: [pdf_limits]
+source: mcm_strict_25page_policy
+filters:
+  - type: event
+    pattern: typeset
+actions:
+  - type: instruct
+    bullet: |
+      Budget pages proactively before final layout: Page 1 Summary (1p) + Page 2 TOC & Problem Background/Flowchart (1.5p) + Assumptions/Nomenclature & Data Audit (2p) + Models I-III & Results (12-13p) + Sensitivity & Validation (2.5p) + Strengths/Weaknesses (1p) + Memo (1p if needed) + References (1p) + Report on Use of AI (1-2p) <= 24-25 pages total.
+  - type: instruct
+    bullet: |
+      If compiled PDF exceeds 25 pages, tighten verbose prose, combine twin plots into clean `subfigure` side-by-side panels, and move redundant raw tables out rather than shrinking body font below 10pt or crushing margins below 0.75 in.
+  - type: instruct
+    bullet: |
+      Verify the final compiled PDF via MCP `check_mcm_compliance` / `pdf_limits` asserting `page_count <= 25` and `size_mb <= 20.0`.
+  - type: check
+    message: Compiled submission PDF MUST pass pdf_limits with total page_count <= 25 (including AI Use Report) and size <= 20 MB.
+examples:
+  - bad: |
+      Paper hit 28 pages with 4 pages of raw tables and 2 pages of AI logs.
+    good: |
+      Combined 4 related plots into two 2x1 subfigure panels and summarized raw tables into quantiles; final compiled PDF passed `pdf_limits` at 24/25 pages (3.8 MB).
+tags: [mcm, typeset, page_limit, 25_pages, budget]
+</rule>

@@ -1,0 +1,43 @@
+---
+description: Build reciprocal Saaty 1-9 pairwise matrices grounded in domain rationale, compute eigenvector weights, and prove CR < 0.10 via ahp_consistency.
+globs: *.py,*.tex,*.md
+---
+
+# Analytic Hierarchy Process (AHP) with Verified CR < 0.10
+
+Unjustified judgment matrices or CR >= 0.10 are the fastest way to lose credibility on Track E.
+
+<rule>
+name: core.model.0020
+description: Build reciprocal Saaty 1-9 pairwise matrices grounded in domain rationale, compute eigenvector weights, and prove CR < 0.10 via ahp_consistency.
+status: active
+domain: core
+stage: model
+priority: P1
+version: 1
+scope: on_demand
+tracks: [E]
+executable_checks: [ahp_consistency, weights_sum]
+source: icm_track_e_evaluation
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      Limit each AHP comparison level to <= 7-9 criteria; justify key pairwise dominance entries with concrete literature, policy priorities, or stakeholder weights.
+  - type: instruct
+    bullet: |
+      Compute principal eigenvector weights and consistency ratio CR = CI / RI programmatically via `ahp_consistency` and confirm weights sum to 1 via `weights_sum`.
+  - type: instruct
+    bullet: |
+      If CR >= 0.10, revise inconsistent pairwise entries until CR < 0.10; never publish a weight vector from an inconsistent matrix.
+  - type: check
+    message: Execute ahp_consistency (CR < 0.10) and weights_sum (sum = 1) on every judgment matrix.
+examples:
+  - bad: |
+      We assigned AHP weights [0.4, 0.3, 0.2, 0.15] based on intuition without reporting CR.
+    good: |
+      Pairwise matrix passed ahp_consistency (lambda_max=4.061, CI=0.020, CR=0.023 < 0.10), yielding normalized weights [0.467, 0.277, 0.160, 0.096].
+tags: [core, model, ahp, evaluation, weighting]
+</rule>

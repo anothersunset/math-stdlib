@@ -1,0 +1,43 @@
+---
+description: Model routing, throughput, and hub siting via canonical flow conservation (Max-Flow / Min-Cost Flow / p-Median / Covering) with feasibility verification.
+globs: *.py,*.tex,*.md
+---
+
+# Network Flows, Shortest Path & Facility Location
+
+Classic network optimization formulations offer exact polynomial/MILP solutions and transparent bottleneck diagnostics (min-cut / dual shadow prices).
+
+<rule>
+name: core.model.0014
+description: Model routing, throughput, and hub siting via canonical flow conservation (Max-Flow / Min-Cost Flow / p-Median / Covering) with feasibility verification.
+status: active
+domain: core
+stage: model
+priority: P1
+version: 1
+scope: on_demand
+tracks: [D]
+executable_checks: [optimization_feasibility, network_metrics]
+source: icm_track_d_or
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      Enforce explicit flow conservation at every intermediate node (inflow - outflow = 0), supply/demand balance at sources/sinks, and edge capacity bounds 0 <= f_uv <= c_uv.
+  - type: instruct
+    bullet: |
+      Extract structural insights beyond the raw objective: identify binding min-cut bottleneck edges (Max-Flow) or shadow prices of facility capacity (Min-Cost Flow / p-Median).
+  - type: instruct
+    bullet: |
+      Verify graph structure via `network_metrics` and every flow/capacity/demand constraint via `optimization_feasibility`.
+  - type: check
+    message: Verify flow conservation, capacity bounds, and network validity with optimization_feasibility and network_metrics.
+examples:
+  - bad: |
+      We picked 3 hubs by picking the 3 highest-degree nodes.
+    good: |
+      Solving the p-Median MILP (p=3) cut population-weighted travel time by 22.4% vs the degree-centrality heuristic, with min-cut analysis pinpointing 2 critical bridge corridors.
+tags: [core, model, flow, shortest_path, max_flow, facility_location, graph, optimization]
+</rule>

@@ -1,0 +1,42 @@
+---
+description: Separate correlation from causal policy/treatment effects using DiD, propensity score matching, or IV with balance and placebo checks.
+globs: *.py,*.tex,*.md
+---
+
+# Causal Inference (DiD / PSM / Instrumental Variables)
+
+When prompts ask 'did policy X / coaching change Y cause the shift?', predictive correlation is insufficient—causal identification elevates the paper dramatically.
+
+<rule>
+name: core.model.0010
+description: Separate correlation from causal policy/treatment effects using DiD, propensity score matching, or IV with balance and placebo checks.
+status: active
+domain: core
+stage: model
+priority: P2
+version: 1
+scope: on_demand
+tracks: [C, E]
+source: core_econometrics
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      Explicitly define Treatment, Control, Outcome, and potential Confounders (sketch a concise DAG if helpful).
+  - type: instruct
+    bullet: |
+      For Difference-in-Differences (DiD), verify pre-treatment parallel trends visually and statistically, and run a placebo-date falsification check.
+  - type: instruct
+    bullet: |
+      For Propensity Score Matching (PSM), check common support and post-matching covariate balance (Standardized Mean Difference |SMD| < 0.1).
+  - type: check
+    message: Report identification assumptions (parallel trends or |SMD| < 0.1) and a placebo/sensitivity check for causal estimates.
+examples:
+  - bad: |
+      Regions with the policy had 18% higher scores, so the policy worked.
+    good: |
+      Two-way fixed-effects DiD (passing pre-trend F-test p=0.41) estimated an ATT of +6.8% (95% CI [2.4%, 11.2%]), shrinking to +0.3% (p=0.82) under a 2-year placebo shift.
+tags: [core, model, causal, did, psm, iv, econometrics]
+</rule>

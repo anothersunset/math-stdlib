@@ -1,0 +1,42 @@
+---
+description: Turn black-box accuracy into deep insight via SHAP attribution, partial dependence, and systematic feature-group ablation.
+globs: *.py,*.tex,*.md
+---
+
+# [O-Award Uplift C] Feature Explainability (SHAP) & Ablation Studies
+
+MCM C is titled 'Data Insights'—prediction alone earns S/H; explaining WHY patterns emerge and proving each model component matters earns M/F/O.
+
+<rule>
+name: core.model.0008
+description: Turn black-box accuracy into deep insight via SHAP attribution, partial dependence, and systematic feature-group ablation.
+status: active
+domain: core
+stage: model
+priority: P1
+version: 1
+scope: on_demand
+tracks: [C]
+source: mcm_track_c_o_award_pattern
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      Compute global and local feature attributions (SHAP beeswarm/summary + top-2 dependence plots showing nonlinear thresholds or interactions).
+  - type: instruct
+    bullet: |
+      Run a controlled Ablation Study removing one feature group or enhancement module at a time (e.g., Full vs w/o Lag vs w/o Domain Interaction) and tabulate exact holdout metric deltas.
+  - type: instruct
+    bullet: |
+      Translate the top 3 SHAP drivers directly into domain findings and policy/strategic recommendations in prose.
+  - type: check
+    message: Include quantitative SHAP/importance ranking AND a controlled ablation table tying each feature group to holdout gain.
+examples:
+  - bad: |
+      XGBoost ranked 20 features; feature_7 was most important.
+    good: |
+      SHAP dependence revealed a sharp threshold at coaching_tenure >= 4 years (+1.8 expected medals), and ablation confirmed removing coach-transfer features degraded RMSE by 14.3%.
+tags: [core, model, shap, ablation, explainability, ml, o_award]
+</rule>

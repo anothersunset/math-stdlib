@@ -1,0 +1,43 @@
+---
+description: Use clean English LaTeX (`mcmthesis` or custom template) with Page-1 Summary, Page-2 `\tableofcontents`, `Team # XXXXX` header, `booktabs` tables, and zero broken refs/TODOs.
+globs: *.py,*.tex,*.md
+---
+
+# MCM LaTeX Structure, Page-2 TOC & Cross-Reference Integrity
+
+Unlike CUMCM (which bans TOC), MCM strongly rewards a clean Page-2 Table of Contents, consistent headers (`Team # XXXXX` / `Page X of Y`), and spotless LaTeX typography.
+
+<rule>
+name: mcm.typeset.0001
+description: Use clean English LaTeX (`mcmthesis` or custom template) with Page-1 Summary, Page-2 `\tableofcontents`, `Team # XXXXX` header, `booktabs` tables, and zero broken refs/TODOs.
+status: active
+domain: mcm
+stage: typeset
+priority: P0
+version: 1
+scope: always
+checkpoint: CP3
+executable_checks: [mcm_tex_compliance]
+source: comap_mcm_latex_standard
+filters:
+  - type: event
+    pattern: typeset
+actions:
+  - type: instruct
+    bullet: |
+      Structure the LaTeX document cleanly: Page 1 Summary Sheet (`\begin{abstract}` or `mcmthesis` summary page) -> Page 2 `\tableofcontents` -> Numbered Sections -> References (`\begin{thebibliography}` / BibTeX) -> Optional Memo -> `Report on Use of AI`.
+  - type: instruct
+    bullet: |
+      Configure `fancyhdr` with `Team # XXXXX` on the left header and `Page \thepage\ of \pageref{LastPage}` on the right header; NEVER put names, emails, or university names anywhere before References.
+  - type: instruct
+    bullet: |
+      Format all tables as `booktabs` three-line tables (caption above, units in column headers, aligned decimals via `siunitx` or fixed precision) and verify zero broken `\ref`/`\eqref`, zero `??`, and zero `TODO` via `mcm_tex_compliance`.
+  - type: check
+    message: Pass MCP mcm_tex_compliance with 0 violations (TOC present, anonymous, 0 broken refs, 0 TODOs).
+examples:
+  - bad: |
+      Omitted TOC, hand-typed 'see Eq. (4)' (actually Eq. 6), and left `\author{Alice, MIT}`.
+    good: |
+      Clean `\author{Team \#2601234}`, Page-2 `\tableofcontents`, `\eqref{eq:balance}` labels everywhere, `booktabs` tables, 0 violations in `mcm_tex_compliance`.
+tags: [mcm, typeset, latex, toc, booktabs, anonymity]
+</rule>
