@@ -59,10 +59,31 @@ def hand_get_stage_guidance(args: dict) -> dict:
     domain = args.get("domain", "cumcm")
     priority = args.get("priority")
     tag = args.get("tag")
+    track = args.get("track")
+    methods = args.get("methods")
+    max_chars = args.get("max_chars")
+    if max_chars is None and domain == "mcm":
+        max_chars = 3500
+    include_examples = args.get("include_examples", True)
+    include_drafts = args.get("include_drafts", False)
+    include_core = args.get("include_core")
     stdin_text = args.get("context", "")
     if not stages:
         raise ValueError("provide either 'stage' or a non-empty 'stages' list")
-    out = pipe.chain(stages, domain=domain, priority=priority, tag=tag, stdin_text=stdin_text)
+    out = pipe.chain(
+        stages,
+        domain=domain,
+        priority=priority,
+        tag=tag,
+        track=track,
+        methods=methods,
+        max_chars=max_chars,
+        include_examples=include_examples,
+        stdin_text=stdin_text,
+        include_drafts=include_drafts,
+        include_core=include_core,
+        lang=args.get("lang"),
+    )
     return {"content": _text(out), "isError": False}
 
 
@@ -74,7 +95,11 @@ def hand_query_rules(args: dict) -> dict:
         status=args.get("status"),
         tags=args.get("tags"),
         text=args.get("text"),
+        track=args.get("track"),
+        scope=args.get("scope"),
+        checkpoint=args.get("checkpoint"),
         include_drafts=args.get("include_drafts", False),
+        include_core=args.get("include_core"),
     )
     return _json_result({"count": len(rules), "rules": rules})
 
@@ -89,6 +114,8 @@ def hand_run_quality_gate(args: dict) -> dict:
         domain=args.get("domain", "cumcm"),
         include_drafts=args.get("include_drafts", False),
         min_priority=args.get("min_priority"),
+        track=args.get("track"),
+        include_core=args.get("include_core"),
     )
     return _json_result(res)
 
@@ -106,9 +133,12 @@ def hand_learn_lesson(args: dict) -> dict:
         priority=args.get("priority"),
         update_id=args.get("update"),
         apply=args.get("apply", False),
+        pass_pattern=args.get("pass_pattern"),
+        fail_pattern=args.get("fail_pattern"),
     )
     return _json_result({"wrote": os.path.relpath(index.resolve_path(r["path"]), index.ROOT),
                          "rule_id": r["rule_id"], "version": r["version"],
+                         "status": r["status"], "priority": r["priority"],
                          "applied": r["applied"]})
 
 
@@ -193,7 +223,9 @@ def hand_run_stage_audit(args: dict) -> dict:
 
     gate_res = gate.quality_gate(text, stage=stage, domain=domain,
                                  include_drafts=args.get("include_drafts", False),
-                                 min_priority=args.get("min_priority"))
+                                 min_priority=args.get("min_priority"),
+                                 track=args.get("track"),
+                                 include_core=args.get("include_core"))
 
     items = []
     for r in gate_res["rules"]:
@@ -231,32 +263,48 @@ def hand_run_stage_audit(args: dict) -> dict:
 
 TOOLS: Dict[str, dict] = {
     "get_stage_guidance": {
-        "description": "Render one or more pipeline stages into an instruction block for the agent.",
+        "description": (
+            "Compile one or more pipeline stages into a budgeted, regex-free instruction block. "
+            "Supports domain inheritance (domain='mcm' inherits core+mcm), track routing (C/D/E), "
+            "and on-demand method loading (methods=['ml','timeseries',...])."
+        ),
         "inputSchema": {
             "type": "object",
             "properties": {
                 "stage": {"type": "string", "description": "A single stage, e.g. 'read_prob'."},
                 "stages": {"type": "array", "items": {"type": "string"},
                            "description": "Alternative: an ordered list of stages to chain."},
-                "domain": {"type": "string", "default": "cumcm"},
+                "domain": {"type": "string", "default": "cumcm", "description": "cumcm | mcm | core"},
+                "track": {"type": "string", "description": "Optional track filter (A|B|C|D|E|F)."},
+                "methods": {"type": "array", "items": {"type": "string"},
+                            "description": "On-demand method tags to load, e.g. ['ml', 'timeseries', 'network']."},
                 "priority": {"type": "string", "description": "Only rules at/above this priority (P0..P3)."},
                 "tag": {"type": "string"},
+                "max_chars": {"type": "integer", "description": "Soft per-stage character budget (defaults to 3500 for mcm)."},
+                "include_examples": {"type": "boolean", "default": True},
+                "include_core": {"type": "boolean", "description": "Override default core inheritance."},
+                "include_drafts": {"type": "boolean", "default": False},
+                "lang": {"type": "string", "enum": ["zh", "en"]},
                 "context": {"type": "string", "description": "Incoming context to prepend (upstream output)."},
             },
             "required": [],
         },
     },
     "query_rules": {
-        "description": "Look up rules by stage/priority/tags/status/full-text.",
+        "description": "Look up rules by domain (with core inheritance), stage, track, scope, checkpoint, priority, tags, or text.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "stage": {"type": "string"},
                 "domain": {"type": "string", "default": "cumcm"},
+                "track": {"type": "string"},
+                "scope": {"type": "string", "enum": ["always", "on_demand"]},
+                "checkpoint": {"type": "string", "enum": ["CP1", "CP2", "CP3"]},
                 "priority": {"type": "string"},
                 "status": {"type": "string"},
                 "tags": {"type": "array", "items": {"type": "string"}},
                 "text": {"type": "string", "description": "Full-text search over id/title/summary/description."},
+                "include_core": {"type": "boolean"},
                 "include_drafts": {"type": "boolean", "default": False},
             },
             "required": [],
@@ -271,7 +319,9 @@ TOOLS: Dict[str, dict] = {
                 "text": {"type": "string", "description": "The candidate output/artifact to analyze."},
                 "stage": {"type": "string"},
                 "domain": {"type": "string", "default": "cumcm"},
+                "track": {"type": "string"},
                 "min_priority": {"type": "string"},
+                "include_core": {"type": "boolean"},
                 "include_drafts": {"type": "boolean", "default": False},
             },
             "required": ["text"],
@@ -339,7 +389,9 @@ TOOLS: Dict[str, dict] = {
                            "description": "Executable checker names to also run against 'payload'."},
                 "payload": {"type": "object", "description": "Structured input for the executable checks."},
                 "domain": {"type": "string", "default": "cumcm"},
+                "track": {"type": "string", "description": "Optional competition track (A|B|C|D|E|F)."},
                 "min_priority": {"type": "string"},
+                "include_core": {"type": "boolean"},
                 "include_drafts": {"type": "boolean", "default": False},
                 "learn": {"type": "boolean", "default": False,
                           "description": "Append a one-line audit record to logs/learn/."},
