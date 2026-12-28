@@ -1,34 +1,79 @@
-"""Registry, applicability, and dispatcher for L3 executable checkers."""
+"""Registry, Q5 applicability, and dispatcher for all L3 executable checkers."""
 from __future__ import annotations
 
 from typing import Any, Callable
 
 from checks.basic import CHECKERS_BASIC
+from checks.modeling import CHECKERS_MODELING
+from checks.paper import CHECKERS_PAPER
 
 # name -> callable(payload: dict) -> dict
 CHECKERS: dict[str, Callable[[dict], dict[str, Any]]] = {}
 CHECKERS.update(CHECKERS_BASIC)
+CHECKERS.update(CHECKERS_MODELING)
+CHECKERS.update(CHECKERS_PAPER)
 
-# Q5: applicability is explicit rather than an agent guessing from a checker
-# name. Each checker needs one structured numerical series of this field.
+# Q5: explicit applicability specs so agents never guess from a checker name.
 CHECKER_SPECS: dict[str, dict[str, str]] = {
     "weights_sum": {
         "input_field": "weights",
-        "applicable_when": "A weight vector is available (e.g. AHP, entropy weighting, TOPSIS).",
+        "applicable_when": "A non-negative weight vector is available (AHP, entropy, TOPSIS, combined weighting).",
     },
     "probabilities_sum": {
         "input_field": "probabilities",
-        "applicable_when": "A discrete probability distribution is available.",
+        "applicable_when": "A discrete probability distribution is available (Markov, scenario weights).",
     },
     "scores_range": {
         "input_field": "values",
-        "applicable_when": "A bounded score/efficiency/normalised index is available.",
+        "applicable_when": "A bounded score/efficiency/normalised index series is available.",
     },
     "residual_whiteness": {
         "input_field": "residuals",
-        "applicable_when": "At least three ordered model residuals are available.",
+        "applicable_when": "At least three ordered model residuals are available (Ljung-Box whiteness test).",
+    },
+    "ahp_consistency": {
+        "input_field": "matrix",
+        "applicable_when": "A square n x n (n >= 2) positive pairwise judgment matrix is available (Track E).",
+    },
+    "optimization_feasibility": {
+        "input_field": "constraints",
+        "applicable_when": "Candidate optimization solution and constraint list are available (Track D).",
+    },
+    "cv_leakage_and_metrics": {
+        "input_field": "y_true",
+        "applicable_when": "Holdout/CV ground truth y_true and predictions y_pred (>= 2 points) are available (Track C).",
+    },
+    "network_metrics": {
+        "input_field": "nodes",
+        "applicable_when": "A graph defined by 'nodes' and 'edges' lists is available (Track D).",
+    },
+    "sensitivity_completeness": {
+        "input_field": "experiments",
+        "applicable_when": "Parameter perturbation sweep records ('experiments') are available (Tracks C/D/E).",
+    },
+    "verify_paper_numbers": {
+        "input_field": "metrics",
+        "applicable_when": "Solver 'metrics' (or 'metrics_path') plus paper text / numbers_tex / claims are available (Single Source of Truth).",
+    },
+    "mcm_tex_compliance": {
+        "input_field": "tex_text",
+        "applicable_when": "An MCM/ICM LaTeX or Markdown manuscript ('tex_text' or 'tex_path') is available.",
+    },
+    "pdf_limits": {
+        "input_field": "pdf_path",
+        "applicable_when": "A compiled PDF ('pdf_path') or integer 'page_count' is available (strict <= 25 total pages).",
     },
 }
+
+
+def _is_num_list(vals: Any, min_len: int = 1) -> bool:
+    if not isinstance(vals, (list, tuple)) or len(vals) < min_len:
+        return False
+    try:
+        [float(v) for v in vals]
+        return True
+    except (TypeError, ValueError):
+        return False
 
 
 def applicability(name: str, payload: dict) -> dict[str, Any]:
@@ -37,31 +82,64 @@ def applicability(name: str, payload: dict) -> dict[str, Any]:
     if spec is None:
         raise KeyError(f"unknown executable checker: {name!r} (available: {sorted(CHECKERS)})")
     field = spec["input_field"]
-    values = payload.get(field) if isinstance(payload, dict) else None
-    applicable = isinstance(values, (list, tuple)) and bool(values)
-    if applicable:
-        try:
-            [float(v) for v in values]
-        except (TypeError, ValueError):
-            applicable = False
-    if name == "residual_whiteness" and applicable and len(values) < 3:
-        applicable = False
-    minimum = " with at least 3 numeric values" if name == "residual_whiteness" else " of numeric values"
+    is_dict = isinstance(payload, dict)
+    applicable = False
+    reason_missing = f"requires valid '{field}'"
+
+    if not is_dict:
+        return {"applicable": False, "required_field": field, "reason": "payload must be a JSON object"}
+
+    if name in ("weights_sum", "probabilities_sum", "scores_range"):
+        applicable = _is_num_list(payload.get(field), min_len=1)
+        reason_missing = f"requires non-empty '{field}' of numeric values"
+    elif name == "residual_whiteness":
+        applicable = _is_num_list(payload.get(field), min_len=3)
+        reason_missing = "requires non-empty 'residuals' with at least 3 numeric values"
+    elif name == "ahp_consistency":
+        mat = payload.get("matrix")
+        applicable = (
+            isinstance(mat, (list, tuple))
+            and len(mat) >= 2
+            and all(isinstance(r, (list, tuple)) and len(r) == len(mat) for r in mat)
+        )
+        reason_missing = "requires square n x n 'matrix' (n >= 2)"
+    elif name == "optimization_feasibility":
+        cons = payload.get("constraints")
+        applicable = isinstance(cons, (list, tuple)) and len(cons) >= 1
+        reason_missing = "requires non-empty 'constraints' list"
+    elif name == "cv_leakage_and_metrics":
+        yt, yp = payload.get("y_true"), payload.get("y_pred")
+        applicable = _is_num_list(yt, min_len=2) and _is_num_list(yp, min_len=2) and len(yt) == len(yp)
+        reason_missing = "requires equal-length numeric lists 'y_true' and 'y_pred' (len >= 2)"
+    elif name == "network_metrics":
+        nodes, edges = payload.get("nodes"), payload.get("edges")
+        applicable = isinstance(nodes, (list, tuple)) and len(nodes) >= 1 and isinstance(edges, (list, tuple))
+        reason_missing = "requires non-empty 'nodes' list and 'edges' list"
+    elif name == "sensitivity_completeness":
+        exps = payload.get("experiments")
+        applicable = isinstance(exps, (list, tuple)) and len(exps) >= 1
+        reason_missing = "requires non-empty 'experiments' list of parameter sweeps"
+    elif name == "verify_paper_numbers":
+        has_metrics = (isinstance(payload.get("metrics"), dict) and bool(payload.get("metrics"))) or bool(payload.get("metrics_path"))
+        has_target = any(payload.get(k) for k in ("paper_text", "paper_path", "numbers_tex", "numbers_tex_path", "claims"))
+        applicable = has_metrics and has_target
+        reason_missing = "requires 'metrics'/'metrics_path' and at least one of 'paper_text', 'numbers_tex', or 'claims'"
+    elif name == "mcm_tex_compliance":
+        applicable = bool(payload.get("tex_text")) or bool(payload.get("tex_path"))
+        reason_missing = "requires non-empty 'tex_text' or 'tex_path'"
+    elif name == "pdf_limits":
+        applicable = bool(payload.get("pdf_path")) or ("page_count" in payload and isinstance(payload.get("page_count"), int))
+        reason_missing = "requires 'pdf_path' or integer 'page_count'"
+
     return {
         "applicable": applicable,
         "required_field": field,
-        "reason": spec["applicable_when"] if applicable else f"requires non-empty '{field}'" + minimum,
+        "reason": spec["applicable_when"] if applicable else reason_missing,
     }
 
 
 def run(name: str, payload: dict, *, rule_id: str = "") -> dict[str, Any]:
-    """Execute the named checker, returning an evidence-bearing result dict.
-
-    The result always records its Q5 applicability decision. Inputs to which a
-    checker does not apply become a schema-compatible ``error`` result rather
-    than a misleading pass/fail. If ``rule_id`` is provided it is stamped onto
-    the result. Unknown checker names raise KeyError.
-    """
+    """Execute the named checker, returning an evidence-bearing result dict."""
     fn = CHECKERS.get(name)
     if fn is None:
         raise KeyError(f"unknown executable checker: {name!r} (available: {sorted(CHECKERS)})")
@@ -74,7 +152,15 @@ def run(name: str, payload: dict, *, rule_id: str = "") -> dict[str, Any]:
             "executed_by": f"python:checks.registry:{name}",
         }
     else:
-        result = fn(payload)
+        try:
+            result = fn(payload)
+        except Exception as exc:
+            result = {
+                "kind": "executable", "status": "error", "severity": "error",
+                "message": f"checker execution error: {exc}",
+                "evidence": {},
+                "executed_by": f"python:checks.registry:{name}",
+            }
         result["evidence"] = {**result.get("evidence", {}), "applicability": app}
     if rule_id:
         result = {"rule_id": rule_id, **result}

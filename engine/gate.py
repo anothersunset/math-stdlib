@@ -183,7 +183,12 @@ def audit() -> Dict:
                         except re.error as exc:
                             errors.append(f"{rel_path}: invalid {key} regex: {exc}")
 
-    # Cross-rule reference audit: overrides / disables must point to real rule IDs
+    # Cross-rule reference audit: overrides / disables must point to real rule IDs,
+    # and executable_checks must reference registered L3 checkers.
+    try:
+        from checks import CHECKERS as _REGISTERED_CHECKERS
+    except Exception:
+        _REGISTERED_CHECKERS = {}
     for rel_path, rule in parsed_rules:
         for ref in rule.overrides:
             if ref not in seen:
@@ -191,6 +196,10 @@ def audit() -> Dict:
         for ref in rule.disables:
             if ref not in seen:
                 errors.append(f"{rel_path}: disables unknown rule id '{ref}'")
+        if _REGISTERED_CHECKERS:
+            for chk_name in rule.all_executable_checks():
+                if chk_name not in _REGISTERED_CHECKERS:
+                    errors.append(f"{rel_path}: unknown executable checker '{chk_name}'")
 
     # index freshness: does _index.json cover exactly the on-disk .mdc files?
     on_disk = {p: True for p in index._discover_files(index.RULES_DIR)}
