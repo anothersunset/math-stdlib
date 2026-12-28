@@ -38,16 +38,19 @@ jobs:
       - name: Audit stdlib (id unique / fields valid / index fresh)
         run: python tools/check_stdlib.py
 
-      - name: Pipeline render smoke test
-        run: python -m engine.pipe read_prob model solve --domain cumcm > "$RUNNER_TEMP/pipe.txt" && test -s "$RUNNER_TEMP/pipe.txt"
+      - name: Pipeline render smoke test (CUMCM + MCM)
+        run: |
+          python -m engine.pipe read_prob model solve --domain cumcm > "$RUNNER_TEMP/pipe_cumcm.txt" && test -s "$RUNNER_TEMP/pipe_cumcm.txt"
+          python -m engine.pipe read_prob model verify --domain mcm --track C --methods xgboost,shap > "$RUNNER_TEMP/pipe_mcm.txt" && test -s "$RUNNER_TEMP/pipe_mcm.txt"
 
       - name: Quality-gate smoke test
         run: python tools/quality_gate.py --text "已知：测线几何；求：航线；约束：重叠率、地形限制。用解析式独立复核，偏差<1e-10。" --stage verify --json
 
-      - name: MCP server -- check + list tools
+      - name: MCP server -- check + list tools + MCM E2E demo
         run: |
           python tools/mcp_server.py --check
           python tools/mcp_server.py --list-tools
+          python tools/run_mcm_demo.py
 
       - name: Detect SONAR_TOKEN
         # `secrets` is not allowed in `if:` conditionals, so probe its presence

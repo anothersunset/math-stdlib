@@ -290,6 +290,19 @@ class TestCheckpointsHardBlocking(unittest.TestCase):
         self.assertEqual(res["status"], "blocked")
         self.assertEqual(res["l3_results"]["pdf_limits"]["evidence"]["max_pages"], 25)
 
+    def test_starter_template_passes_compliance_and_sync_metrics(self) -> None:
+        import importlib.util
+        tex_path = os.path.join(ROOT, "templates", "mcm", "main.tex")
+        res = run("mcm_tex_compliance", {"tex_path": tex_path, "require_memo": True})
+        self.assertEqual(res["status"], "pass", res)
+
+        spec = importlib.util.spec_from_file_location(
+            "sync_metrics", os.path.join(ROOT, "templates", "mcm", "sync_metrics.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        tex_macros = mod.render_numbers_tex({"model": {"rmse": 1.82}})
+        self.assertIn(r"\newcommand{\MetricModelRmse}{1.82}", tex_macros)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -14,31 +14,34 @@
 任何改动后，用下面的命令确认没有回归（都在仓库根目录执行）：
 
 ```bash
-python -m unittest discover -s tests -v                 # 单元测试（反馈闭环）
-python tools/check_stdlib.py                            # stdlib 自审计（id 唯一/字段合法/索引新鲜）
-python -m engine.index                                  # 重建索引，验证全部规则可解析
-python -m engine.pipe --stages-only                     # 阶段列表
-python -m engine.pipe read_prob model solve --domain cumcm   # 管道渲染
-python tools/mcp_server.py --check                      # MCP 服务自检
-python -c "from engine import schema,index,pipe,learn,gate; print('ok')"
+python -X utf8 tools/check_utf8.py                                          # UTF-8 编码守卫
+python -m unittest discover -s tests -v                                     # 单元测试（零依赖可跑）
+python -m engine.index                                                      # 重建索引，验证全部规则可解析
+python tools/check_stdlib.py                                                # stdlib 自审计（id/字段/正则/override/L3绑定/索引）
+python -m engine.pipe read_prob model solve --domain cumcm                  # CUMCM 管道渲染
+python -m engine.pipe read_prob model verify --domain mcm --track C --methods xgboost,shap  # MCM 路由渲染
+python tools/mcp_server.py --check                                          # MCP 服务自检
+python tools/run_mcm_demo.py                                                # MCM 端到端 MCP 演练（CP1-3 + 8/8 L3 拦截）
+python -c "from engine import schema,index,pipe,learn,gate,checkpoints; print('ok')"
 ```
 
-- **质量闭环**：改 `check` 门时，用 `tools/quality_gate.py --file <产物> --stage <stage>`
-  自动验证产出是否仍满足；改规则库结构时，`tools/check_stdlib.py` 必须通过。
-- `engine/` 是纯标准库实现，**禁止引入第三方依赖**。若确需依赖，先在 README 里写明。
+- **质量闭环**：改 `check` 门或 L3 校验器时跑全套 `unittest` + `tools/run_mcm_demo.py`；改规则库结构时 `tools/check_stdlib.py` 必须通过。
+- `engine/` 与 `tools/mcp_server.py` 是纯标准库实现，**禁止引入第三方依赖**；`checks/` 遵循“纯标准库兜底 + 可选科学/PDF库增强”原则。
 
 ## 2. 规则文件约定（`rules/**/*.mdc`）
 
 - 保持 Cursor `.mdc` 骨架：`frontmatter(description, globs)` + `# 标题` + 上下文 + `<rule>` 主块。
-- `<rule>` 内字段：`name/stage/domain/priority/status/version/source/filters/actions/tags`。
-  - `name` 必须形如 `<domain>.<stage>.<num>`（如 `cumcm.read_prob.0001`），全局唯一。
-  - `stage` 只能用 `engine/index.py:STAGES` 里的 9 个值。
-  - `priority` 只能 `P0 | P1 | P2 | P3`。`P0`=关键，`P1`=高，`P2`=普通，`P3`=锦上添花。
-  - `status` 只能 `active | draft | deprecated`。
+- `<rule>` 内必填字段：`name/stage/domain/priority/status/version/source/filters/actions/tags`。
+  - `domain` 支持 `core | mcm | cumcm`（`mcm` 自动继承 `core + mcm`）。
+  - `name` 必须形如 `<domain>.<stage>.<num>`（如 `core.verify.0001` / `mcm.write.0001` / `cumcm.read_prob.0001`），全局唯一。
+  - `stage` 只能用 `engine/index.py:STAGES` 里的 9 个值；`priority` 只能 `P0 | P1 | P2 | P3`；`status` 只能 `active | draft | deprecated`。
+- Schema v2 可选字段：
+  - `scope: always | on_demand`（默认 `always`；细分算法放 `on_demand` 防上下文膨胀）。
+  - `tracks: [C, D, E]`、`overrides: [core.xxx]`、`disables: [core.xxx]`、`checkpoint: CP1 | CP2 | CP3`、`evidence_required: [...]`、`executable_checks: [...]`（须对应 `checks/registry.py:CHECKERS` 已注册名）。
 - **不要**手改 `rules/_index.json`——它由 `python -m engine.index` 生成，改规则后重建即可。
 - 新增/修改规则后：
-  1. 跑 `python -m engine.index`（会校验能否解析）。
-  2. 用 `python -m engine.pipe <该 stage> --domain <domain>` 看渲染是否正常。
+  1. 跑 `python -m engine.index` + `python tools/check_stdlib.py`（自动校验正则、override 目标、L3 checker 绑定与索引新鲜度）。
+  2. 用 `python -m engine.pipe <stage> --domain <domain>` 检查渲染无原始正则泄露。
 
 ## 3. 自学习协议（何时沉淀/更新规则）
 

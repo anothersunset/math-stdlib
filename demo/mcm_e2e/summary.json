@@ -1,0 +1,122 @@
+{
+  "date": "2026-12-28",
+  "stages_covered": 9,
+  "stages_total": 9,
+  "stage_reports": {
+    "read_prob": {
+      "chars": 6489,
+      "regex_free": true,
+      "non_empty": true
+    },
+    "model": {
+      "chars": 7368,
+      "regex_free": true,
+      "non_empty": true
+    },
+    "solve": {
+      "chars": 3351,
+      "regex_free": true,
+      "non_empty": true
+    },
+    "verify": {
+      "chars": 6106,
+      "regex_free": true,
+      "non_empty": true
+    },
+    "optimality": {
+      "chars": 3006,
+      "regex_free": true,
+      "non_empty": true
+    },
+    "write": {
+      "chars": 5625,
+      "regex_free": true,
+      "non_empty": true
+    },
+    "typeset": {
+      "chars": 5255,
+      "regex_free": true,
+      "non_empty": true
+    },
+    "submit": {
+      "chars": 3461,
+      "regex_free": true,
+      "non_empty": true
+    },
+    "meta": {
+      "chars": 1701,
+      "regex_free": true,
+      "non_empty": true
+    }
+  },
+  "checkpoints": {
+    "CP1": {
+      "bad": "blocked",
+      "good": "pass"
+    },
+    "CP2": {
+      "bad": "blocked",
+      "good": "pass"
+    },
+    "CP3": {
+      "bad": "blocked",
+      "good": "pass"
+    }
+  },
+  "interception": {
+    "total": 8,
+    "caught": 8,
+    "false_positives": 0,
+    "cases": [
+      {
+        "checker": "cv_leakage_and_metrics",
+        "scenario": "Track C temporal leakage",
+        "bad_status": "fail",
+        "good_status": "pass"
+      },
+      {
+        "checker": "optimization_feasibility",
+        "scenario": "Track D capacity violation",
+        "bad_status": "fail",
+        "good_status": "pass"
+      },
+      {
+        "checker": "network_metrics",
+        "scenario": "Track D non-monotone attack curve",
+        "bad_status": "fail",
+        "good_status": "pass"
+      },
+      {
+        "checker": "ahp_consistency",
+        "scenario": "Track E inconsistent AHP matrix (CR >= 0.1)",
+        "bad_status": "fail",
+        "good_status": "pass"
+      },
+      {
+        "checker": "sensitivity_completeness",
+        "scenario": "C/D/E fake constant sensitivity",
+        "bad_status": "fail",
+        "good_status": "pass"
+      },
+      {
+        "checker": "verify_paper_numbers",
+        "scenario": "Fabricated RMSE mismatch vs metrics.json",
+        "bad_status": "fail",
+        "good_status": "pass"
+      },
+      {
+        "checker": "mcm_tex_compliance",
+        "scenario": "Raster PNG + anonymity leak in LaTeX",
+        "bad_status": "fail",
+        "good_status": "pass"
+      },
+      {
+        "checker": "pdf_limits",
+        "scenario": "26-page PDF exceeds strict 25-page cap",
+        "bad_status": "fail",
+        "good_status": "pass"
+      }
+    ]
+  },
+  "ok": true
+}

@@ -247,7 +247,12 @@ def mcm_tex_compliance(payload: dict) -> dict[str, Any]:
 
     author_blocks = re.findall(r"\\author\{([^}]*)\}", clean)
     for ab in author_blocks:
-        stripped_ab = re.sub(r"(Team\s*(?:Control\s*Number\s*)?(?:\\?#)?\s*\d+|Control\s*Number\s*(?:\\?#)?\s*\d+|\s+)", "", ab, flags=re.I)
+        stripped_ab = re.sub(
+            r"(Team\s*(?:Control\s*Number\s*)?(?:\\?#)?\s*(?:\d+|\\[A-Za-z@]+)|Control\s*Number\s*(?:\\?#)?\s*(?:\d+|\\[A-Za-z@]+)|\s+)",
+            "",
+            ab,
+            flags=re.I,
+        )
         if stripped_ab:
             violations.append({"code": "ANONYMITY_AUTHOR", "detail": f"non-anonymous \\author block: {ab[:60]}"})
 
@@ -277,7 +282,8 @@ def mcm_tex_compliance(payload: dict) -> dict[str, Any]:
     if placeholders:
         violations.append({"code": "UNRESOLVED_PLACEHOLDER", "detail": f"placeholders found: {placeholders[:5]}"})
 
-    labels = set(re.findall(r"\\label\{([^}]+)\}", clean))
+    builtin_labels = {"LastPage", "VeryLastPage"}
+    labels = set(re.findall(r"\\label\{([^}]+)\}", clean)) | builtin_labels
     refs = re.findall(r"\\(?:eq|page|auto|c)?ref\{([^}]+)\}", clean)
     broken_refs = sorted({r for r in refs if r not in labels})
     if broken_refs:
