@@ -205,12 +205,24 @@ class TestFigureQualityChecker(unittest.TestCase):
         res_self = run("figure_quality", {"script_paths": [py_files[0], py_files[1]]})
         self.assertEqual(res_self["status"], "pass", f"templates failed figure_quality: {res_self}")
 
-        # Verify TikZ & DOT flowchart templates exist and align with Okabe-Ito palette
+        # Verify TikZ & DOT flowchart templates exist, fix calc/Column-4 anchoring, and align with Okabe-Ito palette
         with open(os.path.join(mcm_dir, "fig1_framework.tex"), encoding="utf-8") as fh:
             tikz_txt = fh.read()
         self.assertIn("standalone", tikz_txt)
         self.assertIn("tikzpicture", tikz_txt)
+        self.assertIn("calc}", tikz_txt)
+        self.assertIn("ver.east", tikz_txt)
+        self.assertIn("hyphenpenalty=10000", tikz_txt)
         self.assertIn("004488", tikz_txt)
+
+        # Verify Visual QA regression fixes in charts.py
+        with open(py_files[1], encoding="utf-8") as fh:
+            charts_txt = fh.read()
+        self.assertIn("callout_offset", charts_txt)
+        self.assertIn("label_offsets", charts_txt)
+        self.assertIn("min_gap = 0.08 * y_span", charts_txt)
+        self.assertIn('loc="lower right"', charts_txt)
+        self.assertIn('if abs(v) < 0.005 else f"{v:+.2f}"', charts_txt)
 
         with open(os.path.join(mcm_dir, "fig1_framework.dot"), encoding="utf-8") as fh:
             dot_txt = fh.read()
