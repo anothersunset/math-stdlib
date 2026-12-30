@@ -68,7 +68,8 @@ class TestMcpHandler(unittest.TestCase):
     def test_new_mcm_mcp_tools_registered_and_working(self) -> None:
         names = [t["name"] for t in self.mcp._tools_list()]
         for tool_name in ("verify_paper_numbers", "check_mcm_compliance",
-                          "get_checkpoint_card", "evaluate_checkpoint"):
+                          "get_checkpoint_card", "evaluate_checkpoint",
+                          "get_judge_rubric", "score_mcm_report"):
             self.assertIn(tool_name, names)
 
         card = _inner(self.mcp.hand_get_checkpoint_card({"checkpoint": "CP1", "track": "C"}))
@@ -85,6 +86,19 @@ class TestMcpHandler(unittest.TestCase):
         comp = _inner(self.mcp.hand_check_mcm_compliance({"page_count": 26}))
         self.assertEqual(comp["status"], "fail")
         self.assertEqual(comp["results"]["pdf_limits"]["status"], "fail")
+
+        rubric = _inner(self.mcp.hand_get_judge_rubric({"track": "E", "mode": "single", "require_memo": True}))
+        self.assertEqual(rubric["hard_veto_cap"], 54.0)
+        self.assertIn("Non-Technical Policy Memo", rubric["blind_judge_prompt"])
+
+        dims = {d["id"]: {"score": 3.5, "evidence": f"Evidence for {d['id']}"} for d in rubric["dimensions"]}
+        scored = _inner(self.mcp.hand_score_mcm_report({
+            "report": {"track": "E", "dimensions": dims},
+            "cp3_result": {"status": "blocked", "blocking_issues": ["26 pages > 25"]},
+        }))
+        self.assertTrue(scored["veto_triggered"])
+        self.assertEqual(scored["effective_score_0_100"], 54.0)
+        self.assertEqual(scored["effective_award_tier"]["id"], "S")
 
     def test_run_stage_audit_returns_audit_snippet(self) -> None:
         r = _inner(self.mcp.hand_run_stage_audit(

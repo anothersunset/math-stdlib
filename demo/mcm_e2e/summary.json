@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-28",
+  "date": "2026-12-30",
   "stages_covered": 9,
   "stages_total": 9,
   "stage_reports": {
@@ -117,6 +117,13 @@
         "good_status": "pass"
       }
     ]
+  },
+  "judge": {
+    "clean_effective_score": 87.5,
+    "clean_tier": "F",
+    "vetoed_raw_score": 87.5,
+    "vetoed_effective_score": 54.0,
+    "vetoed_tier": "S"
   },
   "ok": true
 }

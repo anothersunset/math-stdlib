@@ -10,6 +10,7 @@
   - **L2 证据协议**：`evidence_manifest` 核验（无代码运行日志不放行）。
   - **L3 可执行校验器（12 个，纯标准库兜底 + 可选 scipy/pypdf/pdfinfo 增强）**：`verify_paper_numbers`（`metrics.json`/`numbers.tex` ↔ 论文数字同源）、`mcm_tex_compliance`、`pdf_limits`、`cv_leakage_and_metrics`、`ahp_consistency`、`optimization_feasibility`、`network_metrics`、`sensitivity_completeness`、`residual_whiteness`（真 Ljung-Box Q + 卡方 p 值）、`weights_sum`、`probabilities_sum`、`scores_range`。
 - **Human-in-the-Loop 3 检查点硬阻断**：`CP1`（选题/候选模型对比/假设理由）→ `CP2`（`metrics.json` + 代码日志 + L3 实跑 + 灵敏度）→ `CP3`（数字同源 + LaTeX 匿名/矢量图/AI 报告 + ≤25 页）。
+- **美赛 7 维盲审评委引擎 & 双轨硬封顶**：[`benchmarks/mcm_rubric.json`](benchmarks/mcm_rubric.json) + `engine/judge.py` 提供 COMAP 7 维 100 分制评分标准、5 条开放题真伪判据、单篇/双盲 A/B 评委 Prompt 一键生成、**任意硬门禁失败封顶 54 分（S 档）**、Top-3 提分杠杆修改清单与 `learn_lesson` 闭环联动。
 - **开箱即用美赛起步包**：[`templates/mcm/`](templates/mcm/README.md) 提供可直接过 CP3 的英文 `main.tex`、`numbers.tex`、`sync_metrics.py` 与出版级英文矢量绘图样式 `plot_style.py`。
 - **零回归兼容 CUMCM**：保留并修复 `rules/cumcm/`（67 条）与全部国赛单测。
 
@@ -25,7 +26,8 @@
 │   ├── pipe.py                # Unix 管道式组合（支持 --domain mcm --track C --methods ... --max-chars）
 │   ├── learn.py               # 自学习循环（安全 draft 优先、保护 P0 不降级、校验正则）
 │   ├── gate.py                # L1 静态门 + stdlib 全量自审计（含正则/override/L3 绑定校验）
-│   └── checkpoints.py         # CP1 / CP2 / CP3 硬阻断检查点引擎
+│   ├── checkpoints.py         # CP1 / CP2 / CP3 硬阻断检查点引擎
+│   └── judge.py               # 美赛 7 维盲审 Prompt 编译器 + 双轨硬封顶评分引擎
 ├── checks/                    # L3 可执行校验层（12 个检查器，纯标准库兜底 + 可选科学/PDF增强）
 │   ├── basic.py               # weights_sum / probabilities_sum / scores_range / residual_whiteness (Ljung-Box Q)
 │   ├── modeling.py            # ahp_consistency / optimization_feasibility / cv_leakage_and_metrics / network_metrics / sensitivity_completeness
@@ -37,16 +39,20 @@
 │   ├── core/<stage>/          # 跨赛事通用内核 + C/D/E 细分算法百科（39 条）
 │   ├── mcm/<stage>/           # 美赛 MCM/ICM 全英文实战与 O 奖升维规则（18 条）
 │   └── cumcm/<stage>/         # 中国国赛 CUMCM 正式规则（67 条）
+├── benchmarks/
+│   ├── mcm_rubric.json        # 美赛 7 维 100 分制 Rubric + 5 条真伪判据 + C/D/E 升维清单
+│   └── rubric.json            # 国赛 5 维 Rubric
 ├── templates/mcm/             # 美赛开箱起步包（main.tex / numbers.tex / sync_metrics.py / plot_style.py）
 ├── tools/
-│   ├── mcp_server.py          # MCP stdio server（12 个工具，纯标准库 JSON-RPC 2.0）
-│   ├── run_mcm_demo.py        # MCM/ICM 端到端 MCP 演练（9 阶段 + CP1/2/3 + 8/8 L3 拦截）
+│   ├── mcp_server.py          # MCP stdio server（14 个工具，纯标准库 JSON-RPC 2.0）
+│   ├── score_mcm.py           # 美赛盲审 Prompt 生成与双轨评分 CLI
+│   ├── run_mcm_demo.py        # MCM/ICM 端到端 MCP 演练（9 阶段 + CP1/2/3 + 8/8 L3 + 盲审打分）
 │   ├── run_e2e_demo.py        # CUMCM 2023B 端到端 MCP 演练
 │   ├── quality_gate.py        # L1 质量门 CLI
 │   ├── check_stdlib.py        # 规则库自审计 CLI
 │   ├── check_utf8.py          # 全仓 UTF-8 编码守卫
 │   └── ingest_docs.py         # 语料切分草稿导入
-├── tests/                     # 单元测试套件（零依赖可跑，87+ 用例）
+├── tests/                     # 单元测试套件（零依赖可跑，95 用例）
 ├── specs/contracts/           # evidence.schema.json & result.schema.json
 ├── logs/                      # changes/（全改动可追溯日志）& learn/（自学习日志）
 └── .github/workflows/ci.yml   # CI：UTF-8 + 单测 + 审计 + CUMCM/MCM 冒烟 + MCP E2E
@@ -62,11 +68,16 @@ python -m engine.pipe model --domain mcm --track C --methods xgboost,shap,confor
 python -m engine.pipe model --domain mcm --track D --methods milp,network,resilience
 python -m engine.pipe model write --domain mcm --track E --methods ahp,topsis,policy,memo
 
-# 3. 跑通美赛端到端 MCP 演练（9 阶段 + CP1/CP2/CP3 硬阻断 + 8/8 L3 拦截矩阵）
+# 3. 跑通美赛端到端 MCP 演练（9 阶段 + CP1/CP2/CP3 硬阻断 + 8/8 L3 拦截 + 盲审硬封顶）
 python tools/run_mcm_demo.py
 
 # 4. 同步 solver metrics.json -> LaTeX numbers.tex 宏
 python templates/mcm/sync_metrics.py --metrics artifacts/metrics.json --out paper/numbers.tex
+
+# 5. 生成独立盲审评委 Prompt（单篇 / 双盲 A/B 对比）并打分
+python tools/score_mcm.py --prompt --track C --mode single
+python tools/score_mcm.py --prompt --track E --mode ab_blind --require-memo
+python tools/score_mcm.py --score judge_output.json --out benchmarks/results/mock_scorecard.json
 ```
 
 ## 二、规则格式（`.mdc`，Cursor 风格）
@@ -240,7 +251,7 @@ python tools/ingest_docs.py --dry-run             # 只预览，不落盘
 JSON-RPC 2.0 与宿主动话，**无需安装任何第三方包、无需开发端口**。Claude Code、
 Codex 以及任何支持 MCP 的 agent 都能把 stdlib 当作工具集直接调用。
 
-暴露的工具（共 12 个）：
+暴露的工具（共 14 个）：
 
 | 工具 | 作用 |
 |------|------|
@@ -254,6 +265,8 @@ Codex 以及任何支持 MCP 的 agent 都能把 stdlib 当作工具集直接调
 | `check_mcm_compliance` | 一键跑美赛 LaTeX 硬合规（匿名/断链/矢量图/AI报告）+ 严格 ≤25 页 PDF 校验 |
 | `get_checkpoint_card` | 获取 CP1 / CP2 / CP3 人机检查点决策卡与赛道审稿问题 |
 | `evaluate_checkpoint` | 硬阻断评估 CP1 / CP2 / CP3（直接实跑绑定 L3 校验器，缺日志/失败即 `blocked`） |
+| `get_judge_rubric` | 获取美赛 7 维评分表、5 条真伪判据与可直接粘贴的空白上下文盲审 Prompt（`single` / `ab_blind`） |
+| `score_mcm_report` | 双轨打分（原始分 + 硬门禁 54 分封顶有效分）、奖项档位、Top-3 提分修改清单与 `learn_lesson` 建议 |
 | `learn_lesson` | 记录成功/失败教训为草稿规则（保护 P0 不降级、校验正则合法性） |
 | `stdlib_stats` | 按 domain/stage/status 统计规则并运行规则库自审计 |
 

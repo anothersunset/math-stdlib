@@ -37,11 +37,11 @@ from typing import Callable, Dict, List
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from engine import pipe, index, learn, gate, schema, checkpoints  # noqa: E402
+from engine import pipe, index, learn, gate, schema, checkpoints, judge  # noqa: E402
 from checks import run as run_check, CHECKERS, CHECKER_SPECS, applicability  # noqa: E402
 
 PROTOCOL_VERSION = "2025-06-18"
-SERVER_INFO = {"name": "math-stdlib", "version": "2.0.0"}
+SERVER_INFO = {"name": "math-stdlib", "version": "2.1.0"}
 
 
 # --- tool handlers ----------------------------------------------------------
@@ -222,6 +222,50 @@ def hand_evaluate_checkpoint(args: dict) -> dict:
     if not isinstance(submission, dict):
         raise ValueError("'submission' must be a JSON object")
     res = checkpoints.evaluate_checkpoint(cp, submission, track=args.get("track"))
+    return _json_result(res)
+
+
+def hand_get_judge_rubric(args: dict) -> dict:
+    """Return 7-dim MCM/ICM rubric, 5 accuracy criteria, and ready-to-paste blind judge prompt."""
+    bundle = judge.build_judge_prompt(
+        track=args.get("track", "C"),
+        mode=args.get("mode", "single"),
+        problem_summary=args.get("problem_summary", ""),
+        require_memo=bool(args.get("require_memo", False)),
+    )
+    return _json_result(bundle)
+
+
+def hand_score_mcm_report(args: dict) -> dict:
+    """Score a single or ab_blind MCM judge JSON report with dual-track raw/effective scores,
+    hard-veto cap (54.0), leverage-sorted Top-3 Fix Plan, and learn_lesson suggestions.
+    """
+    if "paper_a" in args and "paper_b" in args:
+        res = judge.score_ab_comparison(
+            args["paper_a"],
+            args["paper_b"],
+            label_a=args.get("label_a", "paper_a"),
+            label_b=args.get("label_b", "paper_b"),
+            cp3_a=args.get("cp3_a"),
+            cp3_b=args.get("cp3_b"),
+            l3_a=args.get("l3_a"),
+            l3_b=args.get("l3_b"),
+            require_evidence=bool(args.get("require_evidence", True)),
+            save_path=args.get("save_path"),
+        )
+        return _json_result(res)
+
+    report = args.get("report")
+    if not isinstance(report, dict):
+        raise ValueError("provide either 'report' (single mode) or both 'paper_a' and 'paper_b' (ab_blind mode)")
+    res = judge.score_report(
+        report,
+        cp3_result=args.get("cp3_result"),
+        l3_results=args.get("l3_results"),
+        cp3_submission=args.get("cp3_submission"),
+        require_evidence=bool(args.get("require_evidence", True)),
+        save_path=args.get("save_path"),
+    )
     return _json_result(res)
 
 
@@ -535,6 +579,50 @@ TOOLS: Dict[str, dict] = {
             "required": ["stage", "text"],
         },
     },
+    "get_judge_rubric": {
+        "description": (
+            "Return the COMAP-aligned 7-dimension MCM/ICM judging rubric, 5 falsifiable accuracy criteria, "
+            "Track C/D/E O-award uplift checklist, and a ready-to-paste blind judge prompt "
+            "(supports mode='single' or 'ab_blind')."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "track": {"type": "string", "default": "C", "description": "Track C | D | E (or A/B/F)."},
+                "mode": {"type": "string", "enum": ["single", "ab_blind"], "default": "single"},
+                "problem_summary": {"type": "string", "description": "Optional brief problem context to embed in judge prompt."},
+                "require_memo": {"type": "boolean", "default": False},
+            },
+            "required": [],
+        },
+    },
+    "score_mcm_report": {
+        "description": (
+            "Validate and score an MCM/ICM judge JSON report (single or ab_blind). Computes dual-track "
+            "raw_score_0_100 and hard-veto-capped effective_score_0_100 (capped at 54.0 / S-tier on any "
+            "L3/CP3/compliance failure), COMAP award tier, leverage-sorted Top-3 Fix Plan, and learn_lesson suggestions."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "report": {"type": "object", "description": "Single-paper judge JSON matching get_judge_rubric schema."},
+                "cp3_result": {"type": "object", "description": "Pre-computed evaluate_checkpoint('CP3') result."},
+                "cp3_submission": {"type": "object", "description": "Optional raw CP3 submission to execute live."},
+                "l3_results": {"type": "object", "description": "Optional dict of {checker_name: l3_result}."},
+                "paper_a": {"type": "object", "description": "For ab_blind mode: judge JSON for Paper A."},
+                "paper_b": {"type": "object", "description": "For ab_blind mode: judge JSON for Paper B."},
+                "label_a": {"type": "string", "default": "paper_a"},
+                "label_b": {"type": "string", "default": "paper_b"},
+                "cp3_a": {"type": "object"},
+                "cp3_b": {"type": "object"},
+                "l3_a": {"type": "object"},
+                "l3_b": {"type": "object"},
+                "require_evidence": {"type": "boolean", "default": True},
+                "save_path": {"type": "string", "description": "Optional path to persist scorecard JSON."},
+            },
+            "required": [],
+        },
+    },
 }
 
 _HANDLERS: Dict[str, Callable] = {
@@ -549,6 +637,8 @@ _HANDLERS: Dict[str, Callable] = {
     "check_mcm_compliance": hand_check_mcm_compliance,
     "get_checkpoint_card": hand_get_checkpoint_card,
     "evaluate_checkpoint": hand_evaluate_checkpoint,
+    "get_judge_rubric": hand_get_judge_rubric,
+    "score_mcm_report": hand_score_mcm_report,
     "run_stage_audit": hand_run_stage_audit,
 }
 

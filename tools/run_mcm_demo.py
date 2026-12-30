@@ -233,6 +233,21 @@ def run_demo(out_dir: str = "") -> dict:
                 "bad_status": r_bad["status"], "good_status": r_good["status"],
             })
 
+        # 4. Blind-Judge Rubric & Dual-Track Hard-Veto Scoring over MCP
+        rubric_bundle = client.tool_json("get_judge_rubric", {"track": "C", "mode": "single"})
+        sample_dims = {
+            d["id"]: {"score": 3.5, "evidence": f"Verified manuscript evidence for {d['id']}."}
+            for d in rubric_bundle["dimensions"]
+        }
+        judge_clean = client.tool_json("score_mcm_report", {
+            "report": {"track": "C", "dimensions": sample_dims},
+            "cp3_result": cp3_good,
+        })
+        judge_vetoed = client.tool_json("score_mcm_report", {
+            "report": {"track": "C", "dimensions": sample_dims},
+            "cp3_result": cp3_bad,
+        })
+
         summary = {
             "date": datetime.date.today().isoformat(),
             "stages_covered": sum(1 for v in stage_reports.values() if v["non_empty"] and v["regex_free"]),
@@ -249,12 +264,23 @@ def run_demo(out_dir: str = "") -> dict:
                 "false_positives": false_positives,
                 "cases": interceptions,
             },
+            "judge": {
+                "clean_effective_score": judge_clean["effective_score_0_100"],
+                "clean_tier": judge_clean["effective_award_tier"]["id"],
+                "vetoed_raw_score": judge_vetoed["raw_score_0_100"],
+                "vetoed_effective_score": judge_vetoed["effective_score_0_100"],
+                "vetoed_tier": judge_vetoed["effective_award_tier"]["id"],
+            },
         }
         summary["ok"] = (
             summary["stages_covered"] == len(STAGES)
             and all(v == {"bad": "blocked", "good": "pass"} for v in summary["checkpoints"].values())
             and caught == len(matrix_cases)
             and false_positives == 0
+            and judge_clean["effective_score_0_100"] >= 85.0
+            and not judge_clean["veto_triggered"]
+            and judge_vetoed["veto_triggered"]
+            and judge_vetoed["effective_score_0_100"] == 54.0
         )
 
         if out_dir:
@@ -276,7 +302,10 @@ def main(argv=None) -> int:
     print(f"[mcm-demo] stages={res['stages_covered']}/{res['stages_total']} "
           f"| checkpoints={res['checkpoints']} "
           f"| L3_caught={res['interception']['caught']}/{res['interception']['total']} "
-          f"(FP={res['interception']['false_positives']}) | ok={res['ok']}")
+          f"(FP={res['interception']['false_positives']}) "
+          f"| judge=clean:{res['judge']['clean_effective_score']}({res['judge']['clean_tier']}),"
+          f"veto:{res['judge']['vetoed_effective_score']}({res['judge']['vetoed_tier']}) "
+          f"| ok={res['ok']}")
     return 0 if res["ok"] else 1
 
 
