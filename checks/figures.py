@@ -21,6 +21,9 @@ from __future__ import annotations
 import ast
 import os
 import re
+import shutil
+import subprocess
+import zlib
 from typing import Any, List, Optional, Tuple
 
 BANNED_CMAPS = {"jet", "rainbow", "hsv", "gist_rainbow", "nipy_spectral", "brg"}
@@ -65,16 +68,22 @@ def _is_panel_sublabel(title: str) -> bool:
     return bool(re.match(r"^\(?[a-hA-H]\)\s*\S", t)) and len(t) <= 65
 
 
-MCM_STYLE_HELPERS = (
-    "apply_mcm_style",
-    "make_figure",
+MCM_CHART_BUILDERS = (
     "plot_forecast_with_intervals",
     "plot_ablation_and_shap",
     "plot_pareto_frontier",
     "plot_network_resilience",
     "plot_policy_scenarios",
     "plot_tornado_sensitivity",
+    "plot_regime_stacked_strategy",
+    "plot_decision_heatmap",
+    "plot_dual_axis_with_inset",
+    "plot_schedule_and_response",
+    "plot_three_panel_dashboard",
+    "plot_radar_and_design_surface",
 )
+
+MCM_STYLE_HELPERS = ("apply_mcm_style", "make_figure") + MCM_CHART_BUILDERS
 
 
 def _audit_script(script_text: str) -> Tuple[List[dict], dict]:
@@ -194,7 +203,7 @@ def _audit_script(script_text: str) -> Tuple[List[dict], dict]:
             "detail": "script neither sets rcParams['pdf.fonttype']=42 nor calls apply_mcm_style() (TrueType vector text required)",
         })
 
-    skip_axes = any(tag in script_text.lower() for tag in ("# schematic-ok", "# network-ok", "plot_forecast_with_intervals", "plot_ablation_and_shap", "plot_pareto_frontier", "plot_network_resilience", "plot_policy_scenarios", "plot_tornado_sensitivity"))
+    skip_axes = any(tag in script_text.lower() for tag in ("# schematic-ok", "# network-ok") + MCM_CHART_BUILDERS)
     if has_plot_calls and not skip_axes and not (has_xlabel and has_ylabel):
         violations.append({
             "code": "MISSING_AXIS_LABELS",
@@ -208,6 +217,35 @@ def _audit_script(script_text: str) -> Tuple[List[dict], dict]:
         "has_ylabel": has_ylabel,
         "figsizes": figsizes,
     }
+
+
+def _expand_pdf_streams(raw: bytes) -> bytes:
+    """Decompress FlateDecode object streams (e.g., pdflatex PDF 1.5 ObjStm) using pure stdlib zlib."""
+    chunks = [raw]
+    for m in re.finditer(rb"stream\r?\n(.*?)\r?\nendstream", raw, flags=re.S):
+        blob = m.group(1)
+        if len(blob) > 2_000_000:
+            continue
+        try:
+            chunks.append(zlib.decompress(blob))
+        except Exception:
+            continue
+    return b"\n".join(chunks)
+
+
+def _pdfinfo_size_in(pdf_path: str) -> Tuple[Optional[float], Optional[float]]:
+    if not shutil.which("pdfinfo"):
+        return None, None
+    try:
+        proc = subprocess.run(["pdfinfo", pdf_path], capture_output=True, text=True, check=False, timeout=5)
+    except Exception:
+        return None, None
+    if proc.returncode != 0:
+        return None, None
+    m = re.search(r"Page size:\s*([0-9.]+)\s*x\s*([0-9.]+)\s*pts", proc.stdout)
+    if not m:
+        return None, None
+    return round(float(m.group(1)) / 72.0, 3), round(float(m.group(2)) / 72.0, 3)
 
 
 def _inspect_pdf_asset(pdf_path: str, *, allow_raster: bool = False) -> Tuple[List[dict], dict]:
@@ -224,14 +262,28 @@ def _inspect_pdf_asset(pdf_path: str, *, allow_raster: bool = False) -> Tuple[Li
     if not raw.startswith(b"%PDF"):
         return [{"code": "INVALID_PDF", "file": pdf_path, "detail": "missing %PDF header"}], {"exists": True, "valid_pdf": False}
 
-    # Parse physical dimensions from /MediaBox [x0 y0 x1 y1] (in PDF points; 72 pt = 1 inch)
+    # Inspect raw bytes first; decompress PDF 1.5 object streams if MediaBox or Font markers are compressed
+    searchable = raw
+    m = re.search(rb"/MediaBox\s*\[\s*([-0-9.]+)\s+([-0-9.]+)\s+([-0-9.]+)\s+([-0-9.]+)\s*\]", searchable)
+    has_font = bool(re.search(rb"/Type\s*/Font\b", searchable))
+    if (m is None or not has_font) and b"FlateDecode" in raw:
+        searchable = _expand_pdf_streams(raw)
+        if m is None:
+            m = re.search(rb"/MediaBox\s*\[\s*([-0-9.]+)\s+([-0-9.]+)\s+([-0-9.]+)\s+([-0-9.]+)\s*\]", searchable)
+        if not has_font:
+            has_font = bool(re.search(rb"/Type\s*/Font\b|/BaseFont\b", searchable))
+
+    # Parse physical dimensions in inches (72 pt = 1 inch), with optional pdfinfo fallback
     width_in: Optional[float] = None
     height_in: Optional[float] = None
-    m = re.search(rb"/MediaBox\s*\[\s*([-0-9.]+)\s+([-0-9.]+)\s+([-0-9.]+)\s+([-0-9.]+)\s*\]", raw)
     if m:
         x0, y0, x1, y1 = (float(m.group(i)) for i in range(1, 5))
         width_in = round(abs(x1 - x0) / 72.0, 3)
         height_in = round(abs(y1 - y0) / 72.0, 3)
+    else:
+        width_in, height_in = _pdfinfo_size_in(pdf_path)
+
+    if width_in is not None:
         if width_in > MAX_WIDTH_IN:
             violations.append({
                 "code": "OVERSIZED_PDF_WIDTH",
@@ -253,9 +305,8 @@ def _inspect_pdf_asset(pdf_path: str, *, allow_raster: bool = False) -> Tuple[Li
                     "detail": f"PDF aspect ratio {aspect:.2f} ({width_in:.2f}x{height_in:.2f}in) outside [{MIN_ASPECT}, {MAX_ASPECT}]",
                 })
 
-    # Pseudo-vector check: PDF contains /Subtype /Image but zero /Type /Font and zero vector stroke/path markers
-    has_raster = bool(re.search(rb"/Subtype\s*/Image\b", raw))
-    has_font = bool(re.search(rb"/Type\s*/Font\b", raw))
+    # Pseudo-vector check: PDF contains /Subtype /Image but zero vector fonts
+    has_raster = bool(re.search(rb"/Subtype\s*/Image\b", searchable))
     if has_raster and not has_font and not allow_raster:
         violations.append({
             "code": "PSEUDO_VECTOR_PDF",

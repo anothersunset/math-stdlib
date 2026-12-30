@@ -4,11 +4,11 @@ Copy this folder into your contest workspace on Day 1. It is pre-wired to pass e
 
 ## Included Files
 
-- [`AGENT_BOOTSTRAP.md`](AGENT_BOOTSTRAP.md): Copy-paste competition-day launch prompt forcing MCP stage guidance, CP1/CP2/CP3 hard stops, Visual QA, and Blind Judge review.
-- [`main.tex`](main.tex) + [`numbers.tex`](numbers.tex) + [`sync_metrics.py`](sync_metrics.py): Strict `<= 25`-page LaTeX scaffold wired to Single-Source-of-Truth metric macros (`artifacts/metrics.json` -> `paper/numbers.tex`).
-- [`plot_style.py`](plot_style.py): 1:1 physical print-width matplotlib kit (`6.4 in` full, `6.5 in` 2-panel, `3.1 in` half-width), `pdf.fonttype=42`, Okabe-Ito + `cividis`/`RdBu_r`, `label_panel()`, `annotate_callout()`, and automatic 200-dpi Visual QA PNG previews.
-- [`charts.py`](charts.py): 6 O/F-award Track C/D/E figure builders (`plot_forecast_with_intervals`, `plot_ablation_and_shap`, `plot_pareto_frontier`, `plot_network_resilience`, `plot_policy_scenarios`, `plot_tornado_sensitivity`).
-- [`fig1_framework.tex`](fig1_framework.tex) + [`fig1_framework.dot`](fig1_framework.dot): Native LaTeX TikZ standalone Model Overview Flowchart + Graphviz DOT fallback matching the exact Okabe-Ito paper palette.
+- [`AGENT_BOOTSTRAP.md`](AGENT_BOOTSTRAP.md): Copy-paste competition-day launch prompt forcing MCP stage guidance, CP1/CP2/CP3 hard stops, editorial theme locking, Visual QA, and Blind Judge review.
+- [`main.tex`](main.tex) + [`numbers.tex`](numbers.tex) + [`sync_metrics.py`](sync_metrics.py): Strict `<= 25`-page LaTeX scaffold with 3-phase executive Policy Memo cards and Single-Source-of-Truth metric macros (`artifacts/metrics.json` -> `paper/numbers.tex`).
+- [`plot_style.py`](plot_style.py): v3 Editorial 1:1 print-width theme system (`nordic_slate` / `editorial_steel` / `botanical_sage`), STIX serif harmony, thin slate spines, `add_kpi_card()`, `add_regime_bands()`, custom theme colormaps, and automatic 200-dpi Visual QA PNG previews.
+- [`charts.py`](charts.py): 12 O/F-award figure builders — 6 core Track C/D/E builders + 6 context-coupled compound builders (`plot_regime_stacked_strategy`, `plot_decision_heatmap`, `plot_dual_axis_with_inset`, `plot_schedule_and_response`, `plot_three_panel_dashboard`, `plot_radar_and_design_surface`).
+- [`fig1_blueprint.tex`](fig1_blueprint.tex) + [`fig_algorithm_flow.tex`](fig_algorithm_flow.tex) + [`fig1_framework.tex`](fig1_framework.tex) / [`fig1_framework.dot`](fig1_framework.dot): Thumbnail-embedded 3-Step editorial "Our Work" TikZ blueprint, vertical diamond-branch algorithm flowchart with embedded math, and classic 4-column/DOT fallbacks.
 - [`render_fig_previews.py`](render_fig_previews.py): Renders `figures/*.pdf` -> `artifacts/fig_previews/*.png`, executes L3 `figure_quality`, and emits the 6-point Visual QA checklist.
 
 ## Recommended Workspace Layout

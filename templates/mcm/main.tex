@@ -155,13 +155,51 @@ Every numerical claim in this paper is reconciled programmatically against `arti
 \clearpage
 \section*{Memorandum to Decision Makers}
 \addcontentsline{toc}{section}{Memorandum to Decision Makers}
-\begin{tcolorbox}[colback=gray!6,colframe=blue!45!black,title=\textbf{EXECUTIVE POLICY MEMORANDUM}]
+\definecolor{memoPrimary}{HTML}{4A6D8C}
+\definecolor{memoAccent}{HTML}{D9935A}
+\definecolor{memoSage}{HTML}{6E9E8B}
+\definecolor{memoWash}{HTML}{EFF4F8}
+\definecolor{memoCream}{HTML}{F8F3EB}
+\definecolor{memoMint}{HTML}{EEF5F1}
+
+\begin{tcolorbox}[colback=memoWash,colframe=memoPrimary,arc=3pt,boxrule=0.75pt,
+  title=\textbf{EXECUTIVE POLICY MEMORANDUM \hfill Team \#\TeamControlNumber}]
 \textbf{TO:} Executive Committee / Policy Stakeholders \\
 \textbf{FROM:} Modeling Advisory Team (\#\TeamControlNumber) \\
-\textbf{SUBJECT:} Quantified Action Plan for [Decision Domain]
+\textbf{SUBJECT:} Quantified Phased Action Plan for [Decision Domain]
 \vspace{4pt}\hrule\vspace{6pt}
-\textbf{Bottom-Line Recommendation.} Adopt our phased intervention plan targeting key levers above the \MetricThreshold{} threshold, delivering a \MetricRelGain{} performance gain with \MetricCoverage{} reliability while preserving operational budgets.
+\textbf{Bottom-Line Recommendation.} Adopt our phased intervention plan targeting key levers above the \MetricThreshold{} threshold, delivering a \MetricRelGain{} performance gain with \MetricCoverage{} reliability while staying strictly within operational budgets.
 \end{tcolorbox}
+
+\vspace{4pt}
+\noindent
+\begin{minipage}[t]{0.315\linewidth}
+\begin{tcolorbox}[colback=memoWash,colframe=memoPrimary!70,arc=2.5pt,boxrule=0.6pt,left=5pt,right=5pt,top=4pt,bottom=4pt]
+\textbf{\color{memoPrimary}Phase I: Immediate}\\[-2pt]
+{\footnotesize\emph{(Months 0--6)}}\\[3pt]
+{\footnotesize
+$\bullet$ Deploy low-cost metering \& operational quick wins.\\
+$\bullet$ Establish real-time KPI monitoring above \MetricThreshold{}.}
+\end{tcolorbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\begin{tcolorbox}[colback=memoCream,colframe=memoAccent!80,arc=2.5pt,boxrule=0.6pt,left=5pt,right=5pt,top=4pt,bottom=4pt]
+\textbf{\color{memoAccent!85!black}Phase II: Pilot}\\[-2pt]
+{\footnotesize\emph{(Months 6--18)}}\\[3pt]
+{\footnotesize
+$\bullet$ Build top-leverage redundant corridors/links.\\
+$\bullet$ Audit realized gain vs. \MetricRelGain{} target.}
+\end{tcolorbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\begin{tcolorbox}[colback=memoMint,colframe=memoSage!80,arc=2.5pt,boxrule=0.6pt,left=5pt,right=5pt,top=4pt,bottom=4pt]
+\textbf{\color{memoSage!85!black}Phase III: Scale}\\[-2pt]
+{\footnotesize\emph{(Years 2--5)}}\\[3pt]
+{\footnotesize
+$\bullet$ Institutionalize phased knee portfolio.\\
+$\bullet$ Preserve stability ($\rho = \MetricSensitivityRho{}$) under shocks.}
+\end{tcolorbox}
+\end{minipage}
 
 % ==================== REFERENCES ============================================
 \begin{thebibliography}{9}

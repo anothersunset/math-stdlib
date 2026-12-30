@@ -215,7 +215,14 @@ class TestFigureQualityChecker(unittest.TestCase):
         self.assertIn("hyphenpenalty=10000", tikz_txt)
         self.assertIn("004488", tikz_txt)
 
-        # Verify Visual QA regression fixes in charts.py
+        # Verify Visual QA & v3 compound builder regression fixes in charts.py & plot_style.py
+        with open(py_files[0], encoding="utf-8") as fh:
+            style_txt = fh.read()
+        for tname in ("nordic_slate", "editorial_steel", "botanical_sage"):
+            self.assertIn(tname, style_txt)
+        self.assertIn("add_kpi_card", style_txt)
+        self.assertIn("add_regime_bands", style_txt)
+
         with open(py_files[1], encoding="utf-8") as fh:
             charts_txt = fh.read()
         self.assertIn("callout_offset", charts_txt)
@@ -223,11 +230,45 @@ class TestFigureQualityChecker(unittest.TestCase):
         self.assertIn("min_gap = 0.08 * y_span", charts_txt)
         self.assertIn('loc="lower right"', charts_txt)
         self.assertIn('if abs(v) < 0.005 else f"{v:+.2f}"', charts_txt)
+        for fn_name in (
+            "plot_regime_stacked_strategy",
+            "plot_decision_heatmap",
+            "plot_dual_axis_with_inset",
+            "plot_schedule_and_response",
+            "plot_three_panel_dashboard",
+            "plot_radar_and_design_surface",
+        ):
+            self.assertIn(f"def {fn_name}(", charts_txt)
+
+        # Verify v3 thumbnail-embedded blueprint & diamond-branch algorithm flow templates
+        with open(os.path.join(mcm_dir, "fig1_blueprint.tex"), encoding="utf-8") as fh:
+            bp_txt = fh.read()
+        self.assertIn("IfFileExists", bp_txt)
+        self.assertIn("4A6D8C", bp_txt)
+        self.assertIn("hyphenpenalty=10000", bp_txt)
+
+        with open(os.path.join(mcm_dir, "fig_algorithm_flow.tex"), encoding="utf-8") as fh:
+            alg_txt = fh.read()
+        self.assertIn("diamond", alg_txt)
+        self.assertIn("4A6D8C", alg_txt)
 
         with open(os.path.join(mcm_dir, "fig1_framework.dot"), encoding="utf-8") as fh:
             dot_txt = fh.read()
         self.assertIn("digraph", dot_txt)
         self.assertIn("#004488", dot_txt)
+
+        # Verify compressed FlateDecode PDF streams (like pdflatex ObjStm) still resolve MediaBox & Font
+        import zlib
+        compressed_inner = zlib.compress(b"/MediaBox [0 0 460.80 259.20] /Type /Font /BaseFont /Times-Roman")
+        comp_pdf_bytes = b"%PDF-1.5\n1 0 obj << /Filter /FlateDecode >> stream\n" + compressed_inner + b"\nendstream endobj\n%%EOF\n"
+        with tempfile.TemporaryDirectory() as td_c:
+            cpath = os.path.join(td_c, "compressed_tikz.pdf")
+            with open(cpath, "wb") as fh:
+                fh.write(comp_pdf_bytes)
+            r_comp = run("figure_quality", {"pdf_paths": [cpath]})
+            self.assertEqual(r_comp["status"], "pass", r_comp)
+            self.assertAlmostEqual(r_comp["evidence"]["pdfs"][0]["width_in"], 6.4, places=2)
+            self.assertTrue(r_comp["evidence"]["pdfs"][0]["has_vector_font"])
 
         # Verify render_fig_previews.py end-to-end on a temp workspace
         spec = importlib.util.spec_from_file_location("render_fig_previews", py_files[2])

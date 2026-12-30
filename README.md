@@ -8,10 +8,10 @@
 - **打破“校验剧场”（三层门禁 + 数字同源 + 图表 Visual QA）**：
   - **L1 硬合规**：匿名扫描、断链 `\ref`、TODO/`??`、PNG 位图误插、严禁大段源码、**从严 ≤25 页总 PDF 上限（含 AI Use Report）**。
   - **L2 证据协议**：`evidence_manifest` 核验（无代码运行日志不放行）。
-  - **L3 可执行校验器（13 个，纯标准库兜底 + 可选 scipy/pypdf/pdfinfo 增强）**：`verify_paper_numbers`（`metrics.json`/`numbers.tex` ↔ 论文数字同源）、`mcm_tex_compliance`、`figure_quality`（绘图脚本 AST + PDF `/MediaBox` 1:1 物理宽度与伪矢量审计 + LaTeX 图表断链核验）、`pdf_limits`、`cv_leakage_and_metrics`、`ahp_consistency`、`optimization_feasibility`、`network_metrics`、`sensitivity_completeness`、`residual_whiteness`（真 Ljung-Box Q + 卡方 p 值）、`weights_sum`、`probabilities_sum`、`scores_range`。
+  - **L3 可执行校验器（13 个，纯标准库兜底 + 可选 scipy/pypdf/pdfinfo 增强）**：`verify_paper_numbers`（`metrics.json`/`numbers.tex` ↔ 论文数字同源）、`mcm_tex_compliance`、`figure_quality`（绘图脚本 AST + PDF `/MediaBox` 1:1 物理宽度（支持 `FlateDecode` 压缩对象流解析）与伪矢量审计 + LaTeX 图表断链核验）、`pdf_limits`、`cv_leakage_and_metrics`、`ahp_consistency`、`optimization_feasibility`、`network_metrics`、`sensitivity_completeness`、`residual_whiteness`（真 Ljung-Box Q + 卡方 p 值）、`weights_sum`、`probabilities_sum`、`scores_range`。
 - **Human-in-the-Loop 3 检查点硬阻断**：`CP1`（选题/候选模型对比/假设理由）→ `CP2`（`metrics.json` + 代码日志 + L3 实跑 + 灵敏度）→ `CP3`（数字同源 + LaTeX 匿名/矢量图/AI 报告 + `figure_quality` 与 6 点 Visual QA + ≤25 页）。
 - **美赛 7 维盲审评委引擎 & 双轨硬封顶**：[`benchmarks/mcm_rubric.json`](benchmarks/mcm_rubric.json) + `engine/judge.py` 提供 COMAP 7 维 100 分制评分标准、5 条开放题真伪判据、单篇/双盲 A/B 评委 Prompt 一键生成、**任意硬门禁失败封顶 54 分（S 档）**、Top-3 提分杠杆修改清单与 `learn_lesson` 闭环联动。
-- **开箱即用美赛 O/F 级起步包**：[`templates/mcm/`](templates/mcm/README.md) 提供可直接过 CP3 的英文 `main.tex`、`numbers.tex`、`sync_metrics.py`、1:1 物理印刷宽度绘图套件 `plot_style.py`、6 类 Track C/D/E 高分图模板 `charts.py`、原生 TikZ/Graphviz 架构流程图 `fig1_framework.tex`/`.dot`、Visual QA 预览脚本 `render_fig_previews.py` 与赛日一键启动手册 `AGENT_BOOTSTRAP.md`。
+- **开箱即用美赛 O/F 级起步包（v3 出版视觉体系）**：[`templates/mcm/`](templates/mcm/README.md) 提供可直接过 CP3 的英文 `main.tex`（含 3 阶段视觉卡片式 Policy Memo）、`numbers.tex`、`sync_metrics.py`、**3 套低饱和出版级主题引擎** `plot_style.py`（`nordic_slate` / `editorial_steel` / `botanical_sage`，全篇锁一主题 + STIX 衬线排版 + 1:1 物理印刷宽度）、**12 类绘图模板** `charts.py`（6 类 Track C/D/E 核心图 + 6 类情境耦合复合图：阶段色带堆叠策略、MILP 决策选框热力图、双轴软底+局部放大 Inset、24h 甘特+双轴响应、1×3 同步实体仪表板、雷达+2D 设计曲面）、原生 TikZ 嵌缩略图总览蓝图 `fig1_blueprint.tex` 与菱形分支算法流程图 `fig_algorithm_flow.tex`、Visual QA 预览脚本 `render_fig_previews.py` 与赛日一键启动手册 `AGENT_BOOTSTRAP.md`。
 - **零回归兼容 CUMCM**：保留并修复 `rules/cumcm/`（67 条）与全部国赛单测。
 
 ---
@@ -43,7 +43,7 @@
 ├── benchmarks/
 │   ├── mcm_rubric.json        # 美赛 7 维 100 分制 Rubric + 5 条真伪判据 + C/D/E 升维清单
 │   └── rubric.json            # 国赛 5 维 Rubric
-├── templates/mcm/             # 美赛起步包（main.tex / numbers.tex / sync_metrics.py / plot_style.py / charts.py / fig1_framework.tex|.dot / render_fig_previews.py / AGENT_BOOTSTRAP.md）
+├── templates/mcm/             # 美赛起步包（main.tex / numbers.tex / sync_metrics.py / plot_style.py(3主题) / charts.py(12类图) / fig1_blueprint.tex / fig_algorithm_flow.tex / fig1_framework.tex|.dot / render_fig_previews.py / AGENT_BOOTSTRAP.md）
 ├── tools/
 │   ├── mcp_server.py          # MCP stdio server（14 个工具，纯标准库 JSON-RPC 2.0）
 │   ├── score_mcm.py           # 美赛盲审 Prompt 生成与双轨评分 CLI
