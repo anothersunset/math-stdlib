@@ -14,7 +14,7 @@ status: active
 domain: mcm
 stage: model
 priority: P0
-version: 1
+version: 2
 scope: always
 checkpoint: CP1
 source: mcm_o_award_visual_architecture
@@ -24,19 +24,19 @@ filters:
 actions:
   - type: instruct
     bullet: |
-      Design a crisp vector schematic (`figures/fig1_framework.pdf`) mapping: Raw Data & Preprocessing -> Task 1 (Baseline Model) -> Task 2 (Enhanced/Coupled Model) -> Task 3 (Scenario/Resilience Simulation) -> Validation & Sensitivity -> Policy Memo.
+      Generate a crisp native vector schematic (`figures/fig1_framework.pdf`) using LaTeX TikZ (`templates/mcm/fig1_framework.tex` via `pdflatex`) or Graphviz DOT (`templates/mcm/fig1_framework.dot` via `dot -Tpdf`) — avoid clunky matplotlib rectangle boxes — mapping: Data Audit & Prep -> Model I (Baseline) -> Model II (Enhanced/Coupled) -> L3 Verification & Sensitivity -> Quantified Policy Memo.
   - type: instruct
     bullet: |
-      Annotate concrete model names, key inputs/outputs, and connecting variables on arrows—avoid generic empty boxes like 'Data -> Model -> Result'.
+      Annotate concrete model names, key inputs/outputs, and connecting mathematical symbols on arrows (e.g., $\mathcal{D}_{\mathrm{tr}}$, residuals $e_t$, `metrics.json`, threshold $\tau^*$) — avoid generic empty boxes like 'Data -> Model -> Result'.
   - type: instruct
     bullet: |
-      Keep typography clean, aligned, color-coded by stage (consistent with the paper's palette), and readable at >= 8.5 pt when scaled to full page width.
+      Keep typography aligned with `main.tex`, color-coded by stage using the paper's Okabe-Ito palette, readable at >= 8.5 pt at print width, and visually inspected via `render_fig_previews.py`.
   - type: check
-    message: Include a concrete, vector Model Overview Flowchart showing inputs, sub-models, linkages, and outputs.
+    message: Include a concrete, vector Model Overview Flowchart (TikZ or DOT) showing inputs, sub-models, linkages, and outputs.
 examples:
   - bad: |
-      Box 1: 'Input Data' -> Box 2: 'Math Model' -> Box 3: 'Conclusion'.
+      Hand-coded matplotlib rectangle boxes reading 'Input Data -> Math Model -> Conclusion' with clipped arrow text.
     good: |
-      3-column color-coded vector schematic linking Panel Data -> Temporal-CV LightGBM + SHAP -> Conformal 90% PI -> Policy Allocation MILP -> Tornado Sensitivity + 1-Page Executive Memo.
-tags: [mcm, model, flowchart, architecture, visual, o_award]
+      4-column TikZ standalone vector schematic (`fig1_framework.tex` -> `fig1_framework.pdf`) in Okabe-Ito colors linking Panel Data -> Temporal-CV LightGBM + SHAP -> Conformal 90% PI -> Policy Allocation MILP -> Tornado Sensitivity + 1-Page Executive Memo.
+tags: [mcm, model, flowchart, architecture, visual, o_award, tikz]
 </rule>

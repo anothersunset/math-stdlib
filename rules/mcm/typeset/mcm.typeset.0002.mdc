@@ -9,15 +9,15 @@ Blurry PNG screenshots or default matplotlib rainbow plots look amateurish; cris
 
 <rule>
 name: mcm.typeset.0002
-description: Export crisp English-labeled vector PDFs (`pdf.fonttype=42`), colorblind-safe palettes, direct annotations, zero duplicate in-plot titles, and zero raster PNGs.
+description: Export 1:1 print-width English vector PDFs (`pdf.fonttype=42`), colorblind-safe palettes, direct annotations, zero duplicate in-plot titles, zero raster PNGs, and pass L3 `figure_quality` + Visual QA.
 status: active
 domain: mcm
 stage: typeset
 priority: P0
-version: 1
+version: 2
 scope: always
 checkpoint: CP3
-executable_checks: [mcm_tex_compliance]
+executable_checks: [mcm_tex_compliance, figure_quality]
 source: mcm_o_award_visualization
 filters:
   - type: event
@@ -25,19 +25,22 @@ filters:
 actions:
   - type: instruct
     bullet: |
-      Configure matplotlib globally: `rcParams['pdf.fonttype']=42`, clean English font (`DejaVu Sans` / `Arial` / `Times New Roman`), font sizes >= 9-10pt at final print width, `spines['top/right'].set_visible(False)`, subtle light grid.
+      Lock physical `figsize` to 1:1 LaTeX print width (`6.4 in` single full-width, `6.5 in` 1x2 multi-panel, `3.1 in` half-width subfigure via `templates/mcm/plot_style.py` and `templates/mcm/charts.py`) with `rcParams['pdf.fonttype']=42`, exact 8.5–10 pt typography, `spines['top/right'].set_visible(False)`, and subtle grid so LaTeX never shrinks fonts.
   - type: instruct
     bullet: |
-      Use one cohesive, colorblind-safe palette across the entire paper (e.g., Okabe-Ito / Viridis / muted academic navy-teal-coral-amber) and save strictly as `.pdf` or `.eps` (never `.png`/`.jpg` unless explicitly tagged `% raster-ok` for satellite imagery).
+      Use one cohesive, colorblind- and grayscale-safe palette across the entire paper (Okabe-Ito discrete + `cividis`/`RdBu_r` colormaps; NEVER `jet`/`rainbow`/`hsv`) and save strictly as `.pdf`/`.eps` in `figures/` (never `.png`/`.jpg` unless explicitly tagged `# raster-ok` / `% raster-ok`).
   - type: instruct
     bullet: |
-      Do NOT put redundant `plt.title()` inside charts (LaTeX `\caption{}` is the sole figure title); instead add high-value direct data annotations (elbow arrow, threshold dashed line, shaded 90% CI band).
+      Do NOT put redundant `plt.title()`/`suptitle()` inside charts (LaTeX `\caption{}` is the sole figure title; only short `(a) ...` multi-panel labels are permitted); instead embed direct annotations (knee-point callout arrow, threshold line, shaded 80%/95% CI band).
+  - type: instruct
+    bullet: |
+      Before CP3, run `python3 render_fig_previews.py` (which executes L3 `figure_quality` and writes 200-dpi previews to `artifacts/fig_previews/`) and visually inspect EVERY rendered figure against the 6-point Visual QA checklist (overlap, font legibility, physical units, grayscale contrast, annotations, metric sync).
   - type: check
-    message: All \includegraphics paths must be vector (.pdf/.eps or extensionless), verified by mcm_tex_compliance.
+    message: Plotting scripts and figure PDFs must pass L3 figure_quality, mcm_tex_compliance, and 6-point Visual QA before CP3.
 examples:
   - bad: |
-      Inserted 72-dpi `plot.png` with Chinese axis labels and overlapping legend.
+      Exported `figsize=(12, 8)` `plot.png` with `cmap='jet'`, redundant `plt.title('Figure 4: Results')`, and overlapping legend.
     good: |
-      Saved `fig4_pareto.pdf` with `pdf.fonttype=42`, English axis labels with units, Okabe-Ito colors, shaded 90% CI band, direct knee-point callout arrow, and clean LaTeX `\caption`.
-tags: [mcm, typeset, figures, vector, matplotlib, visualization]
+      Built via `make_figure('two_panel')` (6.5x3.0in), `pdf.fonttype=42`, Okabe-Ito + `cividis`, `(a)`/`(b)` sublabels, shaded 90% CI band, knee-point callout arrow, exported `figures/fig4_pareto.pdf`, audited by `figure_quality` + Visual QA preview inspection.
+tags: [mcm, typeset, figures, vector, matplotlib, visualization, visual_qa]
 </rule>

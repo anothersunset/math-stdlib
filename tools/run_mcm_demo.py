@@ -164,12 +164,32 @@ def run_demo(out_dir: str = "") -> dict:
             },
         })
 
+        bad_plot_script = (
+            "import matplotlib.pyplot as plt\n"
+            "fig, ax = plt.subplots(figsize=(12, 8))\n"
+            "ax.imshow([[1, 2], [3, 4]], cmap='jet')\n"
+            "ax.set_title('Figure 2: Results')\n"
+            "fig.savefig('figures/out.png')\n"
+        )
+        good_plot_script = (
+            "from plot_style import apply_mcm_style, save_vector_pdf\n"
+            "import matplotlib.pyplot as plt\n"
+            "apply_mcm_style()\n"
+            "fig, ax = plt.subplots(figsize=(6.4, 3.6))\n"
+            "ax.plot([2020, 2024], [2.41, 1.82])\n"
+            "ax.set_xlabel('Olympic Cycle (year)')\n"
+            "ax.set_ylabel('Holdout RMSE (medals)')\n"
+            "save_vector_pdf(fig, 'figures/fig2_forecast.pdf')\n"
+        )
+
         cp3_bad = client.tool_json("evaluate_checkpoint", {
             "checkpoint": "CP3",
             "submission": {
                 "number_provenance": {"metrics": starter_metrics, "paper_text": "RMSE = 0.01.", "claims": [{"key": "enhanced_rmse", "paper_value": 0.01}]},
                 "tex_compliance": {"tex_text": starter_tex.replace("Team \\#\\TeamControlNumber", "Alice, MIT University")},
+                "figure_quality": {"script_text": bad_plot_script},
                 "pdf_limits": {"page_count": 26, "size_mb": 4.2},
+                "visual_qa_checked": False,
                 "summary_sheet_checked": True,
                 "ai_report_checked": True,
             },
@@ -184,13 +204,15 @@ def run_demo(out_dir: str = "") -> dict:
                     "paper_text": starter_tex,
                 },
                 "tex_compliance": {"tex_text": starter_tex, "require_toc": True, "require_ai_report": True, "require_memo": True},
+                "figure_quality": {"script_text": good_plot_script},
                 "pdf_limits": {"page_count": 24, "size_mb": 3.8},
+                "visual_qa_checked": True,
                 "summary_sheet_checked": True,
                 "ai_report_checked": True,
             },
         })
 
-        # 3. C/D/E + Paper L3 Interception Matrix (8 checkers: bad MUST fail, good MUST pass)
+        # 3. C/D/E + Paper + Figure L3 Interception Matrix (9 checkers: bad MUST fail, good MUST pass)
         matrix_cases = [
             ("cv_leakage_and_metrics", "Track C temporal leakage",
              {"y_true": [1, 2], "y_pred": [1, 2], "train_ids": [2020, 2024], "test_ids": [2022], "temporal": True},
@@ -213,6 +235,9 @@ def run_demo(out_dir: str = "") -> dict:
             ("mcm_tex_compliance", "Raster PNG + anonymity leak in LaTeX",
              {"tex_text": starter_tex.replace("fig1_framework.pdf", "chart.png")},
              {"tex_text": starter_tex, "require_memo": True}),
+            ("figure_quality", "Oversized figsize + jet cmap + bitmap savefig + inner title",
+             {"script_text": bad_plot_script},
+             {"script_text": good_plot_script}),
             ("pdf_limits", "26-page PDF exceeds strict 25-page cap",
              {"page_count": 26, "size_mb": 4.0},
              {"page_count": 25, "size_mb": 4.0}),

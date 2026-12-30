@@ -9,7 +9,7 @@
       "non_empty": true
     },
     "model": {
-      "chars": 7368,
+      "chars": 7788,
       "regex_free": true,
       "non_empty": true
     },
@@ -34,12 +34,12 @@
       "non_empty": true
     },
     "typeset": {
-      "chars": 5255,
+      "chars": 5987,
       "regex_free": true,
       "non_empty": true
     },
     "submit": {
-      "chars": 3461,
+      "chars": 3789,
       "regex_free": true,
       "non_empty": true
     },
@@ -64,8 +64,8 @@
     }
   },
   "interception": {
-    "total": 8,
-    "caught": 8,
+    "total": 9,
+    "caught": 9,
     "false_positives": 0,
     "cases": [
       {
@@ -107,6 +107,12 @@
       {
         "checker": "mcm_tex_compliance",
         "scenario": "Raster PNG + anonymity leak in LaTeX",
+        "bad_status": "fail",
+        "good_status": "pass"
+      },
+      {
+        "checker": "figure_quality",
+        "scenario": "Oversized figsize + jet cmap + bitmap savefig + inner title",
         "bad_status": "fail",
         "good_status": "pass"
       },

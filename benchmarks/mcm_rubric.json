@@ -100,7 +100,7 @@
       "weight": 0.10,
       "stage": "write",
       "linked_rules": ["mcm.write.0002", "mcm.write.0003", "mcm.write.0005", "mcm.typeset.0002"],
-      "description": "Zero AI-slop clichés; concise conclusion-first English; publication-grade colorblind-safe vector figures with self-contained captions and Observation->Mechanism->Decision prose; crisp non-technical Policy Memo when required.",
+      "description": "Zero AI-slop clichés; concise conclusion-first English; 1:1 print-width colorblind-safe vector figures verified by L3 figure_quality + 6-point Visual QA with self-contained captions and Observation->Mechanism->Decision prose; crisp non-technical Policy Memo when required.",
       "anchors": {
         "0": "Heavy LLM buzzword filler, unreadable raster screenshots, or unreferenced figures.",
         "1": "Verbose prose, decorative 'as shown in Fig X' references, or equation-heavy unreadable memo.",

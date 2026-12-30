@@ -190,16 +190,27 @@ def hand_verify_paper_numbers(args: dict) -> dict:
 
 
 def hand_check_mcm_compliance(args: dict) -> dict:
-    """Run objective MCM LaTeX compliance + optional strict <=25-page PDF check together."""
+    """Run objective MCM LaTeX compliance + figure_quality + optional strict <=25-page PDF check together."""
     results: Dict[str, dict] = {}
     if args.get("tex_text") or args.get("tex_path"):
         results["tex_compliance"] = run_check("mcm_tex_compliance", args, rule_id="mcm.typeset.0001")
+    if (
+        args.get("script_text")
+        or args.get("script_path")
+        or args.get("script_paths")
+        or args.get("pdf_paths")
+        or args.get("figures_dir")
+    ):
+        results["figure_quality"] = run_check("figure_quality", args, rule_id="mcm.typeset.0002")
     if args.get("pdf_path") or ("page_count" in args):
         pdf_args = dict(args)
         pdf_args["max_pages"] = min(int(pdf_args.get("max_pages", 25)), 25)
         results["pdf_limits"] = run_check("pdf_limits", pdf_args, rule_id="mcm.submit.0001")
     if not results:
-        raise ValueError("provide 'tex_text'/'tex_path' and/or 'pdf_path'/'page_count'")
+        raise ValueError(
+            "provide 'tex_text'/'tex_path', 'script_text'/'script_path'/'script_paths'/'pdf_paths'/'figures_dir', "
+            "and/or 'pdf_path'/'page_count'"
+        )
     ok = all(r["status"] == "pass" for r in results.values())
     return _json_result({"status": "pass" if ok else "fail", "results": results})
 
@@ -483,7 +494,7 @@ TOOLS: Dict[str, dict] = {
             "type": "object",
             "properties": {
                 "checker": {"type": "string",
-                            "description": "Registered checker name, e.g. 'ahp_consistency', 'cv_leakage_and_metrics', 'verify_paper_numbers'."},
+                            "description": "Registered checker name, e.g. 'ahp_consistency', 'cv_leakage_and_metrics', 'verify_paper_numbers', 'figure_quality'."},
                 "input": {"type": "object", "description": "Payload for the checker."},
                 "rule_id": {"type": "string", "description": "Optional rule_id to stamp on the evidence."},
             },
@@ -512,12 +523,20 @@ TOOLS: Dict[str, dict] = {
     },
     "check_mcm_compliance": {
         "description": ("Run objective MCM/ICM hard compliance checks: LaTeX anonymity, broken refs, "
-                        "TODOs, vector graphics, Summary/TOC/AI Report anchors, and strict <=25 total PDF pages."),
+                        "TODOs, vector graphics, Summary/TOC/AI Report anchors, plotting script & PDF "
+                        "figure_quality audit, and strict <=25 total PDF pages."),
         "inputSchema": {
             "type": "object",
             "properties": {
                 "tex_text": {"type": "string"},
                 "tex_path": {"type": "string"},
+                "script_text": {"type": "string"},
+                "script_path": {"type": "string"},
+                "script_paths": {"type": "array", "items": {"type": "string"}},
+                "pdf_paths": {"type": "array", "items": {"type": "string"}},
+                "figures_dir": {"type": "string"},
+                "check_orphans": {"type": "boolean", "default": False},
+                "allow_raster_pdfs": {"type": "array", "items": {"type": "string"}},
                 "pdf_path": {"type": "string"},
                 "page_count": {"type": "integer"},
                 "max_pages": {"type": "integer", "default": 25},

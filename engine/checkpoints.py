@@ -100,20 +100,24 @@ CHECKPOINT_CARDS: Dict[str, Dict[str, Any]] = {
     },
     "CP3": {
         "checkpoint": "CP3",
-        "name": "Final Paper Provenance & Strict 25-Page Submission Gate",
+        "name": "Final Paper Provenance, Visual QA & Strict 25-Page Submission Gate",
         "trigger_after_stages": ["write", "typeset", "submit"],
-        "purpose": "Guarantee zero fabricated numbers, zero anonymity leaks, vector graphics, AI Use Report presence, and strict <= 25 total PDF pages.",
+        "purpose": "Guarantee zero fabricated numbers, zero anonymity leaks, 1:1 vector graphics passing L3 figure_quality + Visual QA, AI Use Report presence, and strict <= 25 total PDF pages.",
         "hard_exit_criteria": [
             "verify_paper_numbers L3 check passed (metrics.json / numbers.tex reconciled with paper)",
             "mcm_tex_compliance L3 check passed (anonymous, no TODO/??/broken refs, vector figures, Summary/TOC/References/AI Report present, no raw code dump)",
+            "figure_quality L3 check passed (1:1 print width, pdf.fonttype=42, no jet/rainbow, no bitmap savefig, true vector PDFs, all referenced figures exist)",
             "pdf_limits L3 check passed (strict <= 25 total PDF pages including AI Use Report, <= 20 MB)",
+            "visual_qa_checked confirmed after inspecting every rendered PNG in artifacts/fig_previews/ against the 6-point Visual QA checklist",
             "Summary Sheet verified to fit cleanly on Page 1 with hook, methods, quantitative results, and sensitivity",
             "COMAP Report on Use of AI reviewed and verified accurate",
         ],
         "submission_template": {
             "number_provenance": {"metrics": {}, "paper_text": "...", "claims": []},
             "tex_compliance": {"tex_text": "...", "require_toc": True, "require_ai_report": True, "require_memo": False},
+            "figure_quality": {"script_paths": ["src/make_figures.py"], "figures_dir": "figures", "tex_path": "paper/main.tex"},
             "pdf_limits": {"pdf_path": "paper/main.pdf", "max_pages": 25, "max_mb": 20.0},
+            "visual_qa_checked": True,
             "summary_sheet_checked": True,
             "ai_report_checked": True,
         },
@@ -131,11 +135,14 @@ def get_checkpoint_card(checkpoint: str, *, domain: str = "mcm", track: Optional
     tr = (track or "").strip().upper()
     if tr:
         card["track"] = tr
-        card["recommended_l3_checks"] = TRACK_RECOMMENDED_L3.get(tr, ["sensitivity_completeness"])
+        if cp == "CP3":
+            card["recommended_l3_checks"] = ["verify_paper_numbers", "mcm_tex_compliance", "figure_quality", "pdf_limits"]
+        else:
+            card["recommended_l3_checks"] = TRACK_RECOMMENDED_L3.get(tr, ["sensitivity_completeness"])
         if cp == "CP1" and tr in TRACK_CP1_PROMPTS:
             card["human_review_prompts"] = TRACK_CP1_PROMPTS[tr]
     else:
-        card["recommended_l3_checks"] = ["sensitivity_completeness", "verify_paper_numbers", "mcm_tex_compliance", "pdf_limits"]
+        card["recommended_l3_checks"] = ["sensitivity_completeness", "verify_paper_numbers", "mcm_tex_compliance", "figure_quality", "pdf_limits"]
     return card
 
 
@@ -276,7 +283,19 @@ def evaluate_checkpoint(checkpoint: str, submission: dict, *, track: Optional[st
         else:
             blocking.append("missing 'tex_compliance' payload for mcm_tex_compliance")
 
-        # 3. Strict <= 25 total pages PDF check (enforced max_pages <= 25)
+        # 3. Publication figure quality (script AST + vector PDF MediaBox + LaTeX link check)
+        fq_payload = submission.get("figure_quality")
+        if isinstance(fq_payload, dict):
+            fres = run_check("figure_quality", fq_payload)
+            l3_results["figure_quality"] = fres
+            if fres["status"] == "pass":
+                passed.append("figure_quality passed")
+            else:
+                blocking.append(f"figure_quality failed: {fres['message']}")
+        else:
+            blocking.append("missing 'figure_quality' payload for L3 plotting script & vector PDF audit")
+
+        # 4. Strict <= 25 total pages PDF check (enforced max_pages <= 25)
         pdf_payload = submission.get("pdf_limits")
         if isinstance(pdf_payload, dict):
             enforced_pdf = dict(pdf_payload)
@@ -289,6 +308,14 @@ def evaluate_checkpoint(checkpoint: str, submission: dict, *, track: Optional[st
                 blocking.append(f"pdf_limits failed: {pres['message']}")
         else:
             blocking.append("missing 'pdf_limits' payload (strict <= 25 total PDF pages required)")
+
+        if submission.get("visual_qa_checked") is True:
+            passed.append("visual_qa_checked confirmed")
+        else:
+            blocking.append(
+                "visual_qa_checked must be true after inspecting rendered PNGs in artifacts/fig_previews/ "
+                "against the 6-point Visual QA checklist (render_fig_previews.py)"
+            )
 
         if submission.get("summary_sheet_checked") is True:
             passed.append("summary_sheet_checked confirmed")

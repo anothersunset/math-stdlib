@@ -6,12 +6,14 @@ from typing import Any, Callable
 from checks.basic import CHECKERS_BASIC
 from checks.modeling import CHECKERS_MODELING
 from checks.paper import CHECKERS_PAPER
+from checks.figures import CHECKERS_FIGURES
 
 # name -> callable(payload: dict) -> dict
 CHECKERS: dict[str, Callable[[dict], dict[str, Any]]] = {}
 CHECKERS.update(CHECKERS_BASIC)
 CHECKERS.update(CHECKERS_MODELING)
 CHECKERS.update(CHECKERS_PAPER)
+CHECKERS.update(CHECKERS_FIGURES)
 
 # Q5: explicit applicability specs so agents never guess from a checker name.
 CHECKER_SPECS: dict[str, dict[str, str]] = {
@@ -62,6 +64,10 @@ CHECKER_SPECS: dict[str, dict[str, str]] = {
     "pdf_limits": {
         "input_field": "pdf_path",
         "applicable_when": "A compiled PDF ('pdf_path') or integer 'page_count' is available (strict <= 25 total pages).",
+    },
+    "figure_quality": {
+        "input_field": "script_text",
+        "applicable_when": "A plotting script ('script_text'/'script_path') and/or vector figure PDFs ('pdf_paths'/'figures_dir') are available.",
     },
 }
 
@@ -130,6 +136,15 @@ def applicability(name: str, payload: dict) -> dict[str, Any]:
     elif name == "pdf_limits":
         applicable = bool(payload.get("pdf_path")) or ("page_count" in payload and isinstance(payload.get("page_count"), int))
         reason_missing = "requires 'pdf_path' or integer 'page_count'"
+    elif name == "figure_quality":
+        applicable = (
+            bool(payload.get("script_text"))
+            or bool(payload.get("script_path"))
+            or bool(payload.get("script_paths"))
+            or bool(payload.get("pdf_paths"))
+            or bool(payload.get("figures_dir"))
+        )
+        reason_missing = "requires 'script_text'/'script_path'/'script_paths' and/or 'pdf_paths'/'figures_dir'"
 
     return {
         "applicable": applicable,

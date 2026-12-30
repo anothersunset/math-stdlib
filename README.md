@@ -1,17 +1,17 @@
 # ✨ Math Modeling Agent — Rule Stdlib (v2 · MCM/ICM + CUMCM)
 
-一套「可组合、可自学习、可回放、**反校验剧场**」的数学建模提示词与校验标准库。支持 **三层继承架构**（`core` 通用内核 + `mcm` 美赛 MCM/ICM C/D/E 实战层 + `cumcm` 国赛兼容层），把建模全过程拆成 9 个流水线阶段（stage）+ **3 个硬阻断人机检查点（CP1/CP2/CP3）**，通过 **MCP Server（12 工具）+ 12 个 L3 可执行校验器** 杜绝大模型手编数字与口头“已验证”。
+一套「可组合、可自学习、可回放、**反校验剧场**」的数学建模提示词与校验标准库。支持 **三层继承架构**（`core` 通用内核 + `mcm` 美赛 MCM/ICM C/D/E 实战层 + `cumcm` 国赛兼容层），把建模全过程拆成 9 个流水线阶段（stage）+ **3 个硬阻断人机检查点（CP1/CP2/CP3）**，通过 **MCP Server（14 工具）+ 13 个 L3 可执行校验器** 杜绝大模型手编数字与口头“已验证”。
 
 核心能力：
 
 - **三层继承与动态路由（防 24k 提示词膨胀）**：`domain="mcm"` 自动合并 `core + mcm` 并执行 `overrides`/`disables`；规则分 `scope: always`（常驻红线）与 `scope: on_demand`（按 `track=C|D|E` 与 `methods=[...]` 按需加载 24 个细分算法模块）；渲染器**彻底隐藏原始正则**并输出 `Bad -> Good` 正反例与字符预算折叠。
-- **打破“校验剧场”（三层门禁 + 数字同源）**：
+- **打破“校验剧场”（三层门禁 + 数字同源 + 图表 Visual QA）**：
   - **L1 硬合规**：匿名扫描、断链 `\ref`、TODO/`??`、PNG 位图误插、严禁大段源码、**从严 ≤25 页总 PDF 上限（含 AI Use Report）**。
   - **L2 证据协议**：`evidence_manifest` 核验（无代码运行日志不放行）。
-  - **L3 可执行校验器（12 个，纯标准库兜底 + 可选 scipy/pypdf/pdfinfo 增强）**：`verify_paper_numbers`（`metrics.json`/`numbers.tex` ↔ 论文数字同源）、`mcm_tex_compliance`、`pdf_limits`、`cv_leakage_and_metrics`、`ahp_consistency`、`optimization_feasibility`、`network_metrics`、`sensitivity_completeness`、`residual_whiteness`（真 Ljung-Box Q + 卡方 p 值）、`weights_sum`、`probabilities_sum`、`scores_range`。
-- **Human-in-the-Loop 3 检查点硬阻断**：`CP1`（选题/候选模型对比/假设理由）→ `CP2`（`metrics.json` + 代码日志 + L3 实跑 + 灵敏度）→ `CP3`（数字同源 + LaTeX 匿名/矢量图/AI 报告 + ≤25 页）。
+  - **L3 可执行校验器（13 个，纯标准库兜底 + 可选 scipy/pypdf/pdfinfo 增强）**：`verify_paper_numbers`（`metrics.json`/`numbers.tex` ↔ 论文数字同源）、`mcm_tex_compliance`、`figure_quality`（绘图脚本 AST + PDF `/MediaBox` 1:1 物理宽度与伪矢量审计 + LaTeX 图表断链核验）、`pdf_limits`、`cv_leakage_and_metrics`、`ahp_consistency`、`optimization_feasibility`、`network_metrics`、`sensitivity_completeness`、`residual_whiteness`（真 Ljung-Box Q + 卡方 p 值）、`weights_sum`、`probabilities_sum`、`scores_range`。
+- **Human-in-the-Loop 3 检查点硬阻断**：`CP1`（选题/候选模型对比/假设理由）→ `CP2`（`metrics.json` + 代码日志 + L3 实跑 + 灵敏度）→ `CP3`（数字同源 + LaTeX 匿名/矢量图/AI 报告 + `figure_quality` 与 6 点 Visual QA + ≤25 页）。
 - **美赛 7 维盲审评委引擎 & 双轨硬封顶**：[`benchmarks/mcm_rubric.json`](benchmarks/mcm_rubric.json) + `engine/judge.py` 提供 COMAP 7 维 100 分制评分标准、5 条开放题真伪判据、单篇/双盲 A/B 评委 Prompt 一键生成、**任意硬门禁失败封顶 54 分（S 档）**、Top-3 提分杠杆修改清单与 `learn_lesson` 闭环联动。
-- **开箱即用美赛起步包**：[`templates/mcm/`](templates/mcm/README.md) 提供可直接过 CP3 的英文 `main.tex`、`numbers.tex`、`sync_metrics.py` 与出版级英文矢量绘图样式 `plot_style.py`。
+- **开箱即用美赛 O/F 级起步包**：[`templates/mcm/`](templates/mcm/README.md) 提供可直接过 CP3 的英文 `main.tex`、`numbers.tex`、`sync_metrics.py`、1:1 物理印刷宽度绘图套件 `plot_style.py`、6 类 Track C/D/E 高分图模板 `charts.py`、原生 TikZ/Graphviz 架构流程图 `fig1_framework.tex`/`.dot`、Visual QA 预览脚本 `render_fig_previews.py` 与赛日一键启动手册 `AGENT_BOOTSTRAP.md`。
 - **零回归兼容 CUMCM**：保留并修复 `rules/cumcm/`（67 条）与全部国赛单测。
 
 ---
@@ -26,12 +26,13 @@
 │   ├── pipe.py                # Unix 管道式组合（支持 --domain mcm --track C --methods ... --max-chars）
 │   ├── learn.py               # 自学习循环（安全 draft 优先、保护 P0 不降级、校验正则）
 │   ├── gate.py                # L1 静态门 + stdlib 全量自审计（含正则/override/L3 绑定校验）
-│   ├── checkpoints.py         # CP1 / CP2 / CP3 硬阻断检查点引擎
+│   ├── checkpoints.py         # CP1 / CP2 / CP3 硬阻断检查点引擎（含 figure_quality + Visual QA）
 │   └── judge.py               # 美赛 7 维盲审 Prompt 编译器 + 双轨硬封顶评分引擎
-├── checks/                    # L3 可执行校验层（12 个检查器，纯标准库兜底 + 可选科学/PDF增强）
+├── checks/                    # L3 可执行校验层（13 个检查器，纯标准库兜底 + 可选科学/PDF增强）
 │   ├── basic.py               # weights_sum / probabilities_sum / scores_range / residual_whiteness (Ljung-Box Q)
 │   ├── modeling.py            # ahp_consistency / optimization_feasibility / cv_leakage_and_metrics / network_metrics / sensitivity_completeness
 │   ├── paper.py               # verify_paper_numbers / mcm_tex_compliance / pdf_limits (strict <=25p)
+│   ├── figures.py             # figure_quality（脚本 AST + PDF MediaBox 物理尺寸/伪矢量 + LaTeX 图表引用核验）
 │   └── registry.py            # 注册表 + Q5 适用性判定 + 统一调度
 ├── rules/                     # 124 条正式规则
 │   ├── _index.json            # 由 python -m engine.index 生成
@@ -42,17 +43,17 @@
 ├── benchmarks/
 │   ├── mcm_rubric.json        # 美赛 7 维 100 分制 Rubric + 5 条真伪判据 + C/D/E 升维清单
 │   └── rubric.json            # 国赛 5 维 Rubric
-├── templates/mcm/             # 美赛开箱起步包（main.tex / numbers.tex / sync_metrics.py / plot_style.py）
+├── templates/mcm/             # 美赛起步包（main.tex / numbers.tex / sync_metrics.py / plot_style.py / charts.py / fig1_framework.tex|.dot / render_fig_previews.py / AGENT_BOOTSTRAP.md）
 ├── tools/
 │   ├── mcp_server.py          # MCP stdio server（14 个工具，纯标准库 JSON-RPC 2.0）
 │   ├── score_mcm.py           # 美赛盲审 Prompt 生成与双轨评分 CLI
-│   ├── run_mcm_demo.py        # MCM/ICM 端到端 MCP 演练（9 阶段 + CP1/2/3 + 8/8 L3 + 盲审打分）
+│   ├── run_mcm_demo.py        # MCM/ICM 端到端 MCP 演练（9 阶段 + CP1/2/3 + 9/9 L3 + 盲审打分）
 │   ├── run_e2e_demo.py        # CUMCM 2023B 端到端 MCP 演练
 │   ├── quality_gate.py        # L1 质量门 CLI
 │   ├── check_stdlib.py        # 规则库自审计 CLI
 │   ├── check_utf8.py          # 全仓 UTF-8 编码守卫
 │   └── ingest_docs.py         # 语料切分草稿导入
-├── tests/                     # 单元测试套件（零依赖可跑，95 用例）
+├── tests/                     # 单元测试套件（零依赖可跑）
 ├── specs/contracts/           # evidence.schema.json & result.schema.json
 ├── logs/                      # changes/（全改动可追溯日志）& learn/（自学习日志）
 └── .github/workflows/ci.yml   # CI：UTF-8 + 单测 + 审计 + CUMCM/MCM 冒烟 + MCP E2E
@@ -68,13 +69,16 @@ python -m engine.pipe model --domain mcm --track C --methods xgboost,shap,confor
 python -m engine.pipe model --domain mcm --track D --methods milp,network,resilience
 python -m engine.pipe model write --domain mcm --track E --methods ahp,topsis,policy,memo
 
-# 3. 跑通美赛端到端 MCP 演练（9 阶段 + CP1/CP2/CP3 硬阻断 + 8/8 L3 拦截 + 盲审硬封顶）
+# 3. 跑通美赛端到端 MCP 演练（9 阶段 + CP1/CP2/CP3 硬阻断 + 9/9 L3 拦截 + 盲审硬封顶）
 python tools/run_mcm_demo.py
 
 # 4. 同步 solver metrics.json -> LaTeX numbers.tex 宏
 python templates/mcm/sync_metrics.py --metrics artifacts/metrics.json --out paper/numbers.tex
 
-# 5. 生成独立盲审评委 Prompt（单篇 / 双盲 A/B 对比）并打分
+# 5. 图表 L3 硬审计 + 生成 200-dpi Visual QA 预览图
+python templates/mcm/render_fig_previews.py --figures figures --out artifacts/fig_previews --scripts src/make_figures.py --tex paper/main.tex
+
+# 6. 生成独立盲审评委 Prompt（单篇 / 双盲 A/B 对比）并打分
 python tools/score_mcm.py --prompt --track C --mode single
 python tools/score_mcm.py --prompt --track E --mode ab_blind --require-memo
 python tools/score_mcm.py --score judge_output.json --out benchmarks/results/mock_scorecard.json

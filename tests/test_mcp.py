@@ -47,12 +47,13 @@ class TestMcpHandler(unittest.TestCase):
             "weights_sum", "probabilities_sum", "scores_range", "residual_whiteness",
             "ahp_consistency", "optimization_feasibility", "cv_leakage_and_metrics",
             "network_metrics", "sensitivity_completeness",
-            "verify_paper_numbers", "mcm_tex_compliance", "pdf_limits",
+            "verify_paper_numbers", "mcm_tex_compliance", "pdf_limits", "figure_quality",
         }
         self.assertEqual(set(r["decisions"]), expected)
         self.assertTrue(r["decisions"]["weights_sum"]["applicable"])
         self.assertFalse(r["decisions"]["probabilities_sum"]["applicable"])
         self.assertFalse(r["decisions"]["ahp_consistency"]["applicable"])
+        self.assertFalse(r["decisions"]["figure_quality"]["applicable"])
 
     def test_run_executable_check_pass(self) -> None:
         r = _inner(self.mcp.hand_run_executable_check(
@@ -86,6 +87,12 @@ class TestMcpHandler(unittest.TestCase):
         comp = _inner(self.mcp.hand_check_mcm_compliance({"page_count": 26}))
         self.assertEqual(comp["status"], "fail")
         self.assertEqual(comp["results"]["pdf_limits"]["status"], "fail")
+
+        fig_bad = _inner(self.mcp.hand_check_mcm_compliance({
+            "script_text": "import matplotlib.pyplot as plt\nplt.imshow([[1]], cmap='jet')\nplt.savefig('out.png')\n",
+        }))
+        self.assertEqual(fig_bad["status"], "fail")
+        self.assertEqual(fig_bad["results"]["figure_quality"]["status"], "fail")
 
         rubric = _inner(self.mcp.hand_get_judge_rubric({"track": "E", "mode": "single", "require_memo": True}))
         self.assertEqual(rubric["hard_veto_cap"], 54.0)

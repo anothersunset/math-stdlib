@@ -272,6 +272,16 @@ class TestCheckpointsHardBlocking(unittest.TestCase):
         self.assertEqual(checkpoints.evaluate_checkpoint("CP2", no_log)["status"], "blocked")
 
     def test_cp3_enforces_provenance_compliance_and_strict_25_pages(self) -> None:
+        clean_fig_script = (
+            "from plot_style import apply_mcm_style, save_vector_pdf\n"
+            "import matplotlib.pyplot as plt\n"
+            "apply_mcm_style()\n"
+            "fig, ax = plt.subplots(figsize=(6.4, 3.6))\n"
+            "ax.plot([1, 2], [3, 4])\n"
+            "ax.set_xlabel('Time (yr)')\n"
+            "ax.set_ylabel('Score')\n"
+            "save_vector_pdf(fig, 'figures/fig2.pdf')\n"
+        )
         good = {
             "number_provenance": {
                 "metrics": {"rmse": 1.82},
@@ -280,15 +290,28 @@ class TestCheckpointsHardBlocking(unittest.TestCase):
                 "paper_text": GOOD_MCM_TEX,
             },
             "tex_compliance": {"tex_text": GOOD_MCM_TEX},
+            "figure_quality": {"script_text": clean_fig_script},
             "pdf_limits": {"page_count": 25, "size_mb": 5.1},
+            "visual_qa_checked": True,
             "summary_sheet_checked": True,
             "ai_report_checked": True,
         }
         self.assertEqual(checkpoints.evaluate_checkpoint("CP3", good)["status"], "pass")
+
         over_25 = dict(good, pdf_limits={"page_count": 26, "max_pages": 30})
         res = checkpoints.evaluate_checkpoint("CP3", over_25)
         self.assertEqual(res["status"], "blocked")
         self.assertEqual(res["l3_results"]["pdf_limits"]["evidence"]["max_pages"], 25)
+
+        no_vqa = dict(good, visual_qa_checked=False)
+        res_vqa = checkpoints.evaluate_checkpoint("CP3", no_vqa)
+        self.assertEqual(res_vqa["status"], "blocked")
+        self.assertTrue(any("visual_qa_checked" in b for b in res_vqa["blocking_issues"]))
+
+        bad_fig = dict(good, figure_quality={"script_text": "import matplotlib.pyplot as plt\nplt.savefig('bad.png')\n"})
+        res_fig = checkpoints.evaluate_checkpoint("CP3", bad_fig)
+        self.assertEqual(res_fig["status"], "blocked")
+        self.assertEqual(res_fig["l3_results"]["figure_quality"]["status"], "fail")
 
     def test_starter_template_passes_compliance_and_sync_metrics(self) -> None:
         import importlib.util

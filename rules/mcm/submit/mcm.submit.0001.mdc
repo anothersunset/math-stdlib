@@ -9,16 +9,16 @@ COMAP accepts ONLY one PDF (no code ZIP). Any school/name leak or page-limit vio
 
 <rule>
 name: mcm.submit.0001
-description: Submit one anonymous PDF (strictly <= 25 total pages, <= 20 MB) only after passing CP3 (number provenance + LaTeX compliance + PDF page cap).
+description: Submit one anonymous PDF (strictly <= 25 total pages, <= 20 MB) only after passing CP3 (number provenance + LaTeX compliance + figure_quality & Visual QA + PDF page cap).
 status: active
 domain: mcm
 stage: submit
 priority: P0
-version: 1
+version: 2
 scope: always
 checkpoint: CP3
-evidence_required: [paper.pdf, checks_report.json]
-executable_checks: [verify_paper_numbers, mcm_tex_compliance, pdf_limits]
+evidence_required: [paper.pdf, checks_report.json, figure_qa_report.json]
+executable_checks: [verify_paper_numbers, mcm_tex_compliance, figure_quality, pdf_limits]
 source: comap_official_submission_rules
 filters:
   - type: event
@@ -29,16 +29,16 @@ actions:
       Confirm on competition day the current year's official COMAP submission instructions (filename format `<TeamControlNumber>.pdf`, exact email/portal upload steps, and Adobe PDF readability).
   - type: instruct
     bullet: |
-      Run MCP `evaluate_checkpoint(checkpoint='CP3', submission=...)` verifying: (1) `verify_paper_numbers` pass, (2) `mcm_tex_compliance` pass (zero identity leaks, broken refs, TODOs, raster PNGs), (3) `pdf_limits` pass (<= 25 total pages, <= 20 MB).
+      Run MCP `evaluate_checkpoint(checkpoint='CP3', submission=...)` verifying: (1) `verify_paper_numbers` pass, (2) `mcm_tex_compliance` pass (zero identity leaks, broken refs, TODOs, raster PNGs), (3) `figure_quality` pass + `visual_qa_checked=true` (every figure inspected via `render_fig_previews.py` 6-point Visual QA), (4) `pdf_limits` pass (<= 25 total pages including AI Use Report, <= 20 MB).
   - type: instruct
     bullet: |
       Perform a final visual PDF page-by-page skim (Page 1 Summary exact fit, Page 2 TOC page numbers aligned, zero clipped tables/equations, clean headers) before uploading.
   - type: check
-    message: CP3 evaluate_checkpoint must return status='pass' across verify_paper_numbers, mcm_tex_compliance, and pdf_limits.
+    message: CP3 evaluate_checkpoint must return status='pass' across verify_paper_numbers, mcm_tex_compliance, figure_quality, pdf_limits, and visual_qa_checked.
 examples:
   - bad: |
-      Uploaded draft PDF without checking page count (27 pages) or stripping advisor email from preamble.
+      Uploaded draft PDF without checking page count (27 pages), skipping figure Visual QA (overlapping labels), or leaving advisor email in preamble.
     good: |
-      Ran `evaluate_checkpoint('CP3')`: 22/22 metrics reconciled, 0 LaTeX/anonymity violations, 24/25 total PDF pages (4.1 MB), visually verified every page, named `2601234.pdf`.
-tags: [mcm, submit, cp3, checkpoint, anonymity, pdf]
+      Ran `evaluate_checkpoint('CP3')`: 22/22 metrics reconciled, 0 LaTeX/anonymity violations, 6/6 vector figures passed `figure_quality` + Visual QA, 24/25 total PDF pages (4.1 MB), named `2601234.pdf`.
+tags: [mcm, submit, cp3, checkpoint, anonymity, pdf, visual_qa]
 </rule>
