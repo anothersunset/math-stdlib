@@ -1,0 +1,43 @@
+---
+description: Stress-test network designs under random failures vs targeted centrality attacks and cascading load redistribution, reporting collapse curves.
+globs: *.py,*.tex,*.md
+---
+
+# [O-Award Uplift D] Network Resilience & Cascading Failure Stress-Testing
+
+Comparing random vs targeted attacks and quantifying the resilience gain of proposed reinforcements is a hallmark of ICM D Outstanding papers.
+
+<rule>
+name: core.model.0016
+description: Stress-test network designs under random failures vs targeted centrality attacks and cascading load redistribution, reporting collapse curves.
+status: active
+domain: core
+stage: model
+priority: P1
+version: 1
+scope: on_demand
+tracks: [D]
+executable_checks: [network_metrics]
+source: icm_track_d_o_award_pattern
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      Simulate both random node/edge failures (averaged over >= 20 Monte Carlo trials) and targeted attacks (highest degree / betweenness / load removed sequentially).
+  - type: instruct
+    bullet: |
+      For capacity-limited systems (power, transit, supply chains), include a Motter-Lai style cascading overload model where redistributed load trips nodes exceeding capacity C_i = (1+alpha)*L_i0.
+  - type: instruct
+    bullet: |
+      Plot the Giant Connected Component ratio (or global efficiency) vs fraction removed f, validate curve monotonicity via `network_metrics`, and quantify resilience AUC improvement after adding recommended backup links.
+  - type: check
+    message: Validate attack-curve monotonicity and graph stats via network_metrics, comparing baseline vs reinforced network resilience AUC.
+examples:
+  - bad: |
+      Our network is resilient because its average degree is 4.2.
+    good: |
+      Under targeted betweenness attack, the baseline collapsed at f=0.14 (AUC=0.31); adding 4 redundant links (budget +3.8%) shifted collapse to f=0.29 and lifted resilience AUC by +48%.
+tags: [core, model, resilience, cascading, attack, robustness, network, o_award]
+</rule>

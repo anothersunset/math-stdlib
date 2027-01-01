@@ -1,0 +1,43 @@
+---
+description: Use additive/multiplicative decomposition (ETS / Prophet) for strong trend/seasonality/changepoints with rolling-origin validation.
+globs: *.py,*.tex,*.md
+---
+
+# Prophet & Exponential Smoothing (ETS / Holt-Winters)
+
+ETS and Prophet shine on multi-seasonal or changepoint-heavy series (tourism, energy, ecology) where interpretability of components matters.
+
+<rule>
+name: core.model.0006
+description: Use additive/multiplicative decomposition (ETS / Prophet) for strong trend/seasonality/changepoints with rolling-origin validation.
+status: active
+domain: core
+stage: model
+priority: P1
+version: 1
+scope: on_demand
+tracks: [C, E]
+executable_checks: [residual_whiteness, cv_leakage_and_metrics]
+source: core_timeseries
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      Inspect whether seasonal amplitude grows with level (multiplicative vs additive) and apply damping (damped trend) for long-horizon forecasts to prevent explosive extrapolation.
+  - type: instruct
+    bullet: |
+      Explicitly tune changepoint prior scale / smoothing parameters (alpha, beta, gamma) using rolling-origin cross-validation rather than blind defaults.
+  - type: instruct
+    bullet: |
+      Decompose and plot Trend + Seasonality + Residual components and cross-check residuals with `residual_whiteness`.
+  - type: check
+    message: Validate ETS/Prophet via rolling-origin CV and confirm residual whiteness + bounded long-horizon trend.
+examples:
+  - bad: |
+      Default Prophet predicted exponential tourist growth to 300M by 2035.
+    good: |
+      Logistic-growth Prophet with carrying capacity cap C=12M and damped Holt-Winters agreed within 4.2% on 2025-2030 horizons (rolling MAPE=3.8%).
+tags: [core, model, prophet, ets, holt_winters, timeseries, forecasting]
+</rule>

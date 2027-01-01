@@ -1,0 +1,43 @@
+---
+description: Tune hyperparameters strictly inside CV folds (never on the final test set) and report search space, optimal config, and CV variance.
+globs: *.py,*.tex,*.md
+---
+
+# Hyperparameter Tuning & Regularization Protocol
+
+Tuning on the test set inflates accuracy artificially and collapses generalization.
+
+<rule>
+name: core.solve.0004
+description: Tune hyperparameters strictly inside CV folds (never on the final test set) and report search space, optimal config, and CV variance.
+status: active
+domain: core
+stage: solve
+priority: P1
+version: 1
+scope: on_demand
+tracks: [C]
+executable_checks: [cv_leakage_and_metrics]
+source: mcm_track_c_ml
+filters:
+  - type: event
+    pattern: solve
+actions:
+  - type: instruct
+    bullet: |
+      Define a bounded, interpretable hyperparameter search grid/Bayesian space (e.g., Optuna / GridSearchCV) evaluated strictly on inner CV folds.
+  - type: instruct
+    bullet: |
+      Report final selected hyperparameters, CV mean +/- std across folds, and untouched holdout test score separately.
+  - type: instruct
+    bullet: |
+      Stop tuning once marginal validation gains fall below 1 standard error of CV fold variance (1-SE rule prefers simpler models).
+  - type: check
+    message: Confirm untouched test holdout via cv_leakage_and_metrics and report final tuned hyperparameters + CV std.
+examples:
+  - bad: |
+      We tuned max_depth until test RMSE dropped to 1.45.
+    good: |
+      Bayesian tuning over 5 expanding temporal folds selected max_depth=4, lr=0.04 (CV RMSE 1.88 +/- 0.14); untouched 2024 test RMSE was 1.82.
+tags: [core, solve, tuning, hyperparameter, cv, optuna, ml]
+</rule>

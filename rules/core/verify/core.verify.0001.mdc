@@ -1,0 +1,43 @@
+---
+description: NEVER claim a model is verified, converged, or accurate in prose without executing real code and recording structured L3 JSON evidence.
+globs: *.py,*.tex,*.md
+---
+
+# Anti-Verification-Theater Iron Law
+
+In A/B testing, LLMs fabricated 'max error < 1e-6' while their formula was off by 3x. Prose verification without executed logs is strictly forbidden.
+
+<rule>
+name: core.verify.0001
+description: NEVER claim a model is verified, converged, or accurate in prose without executing real code and recording structured L3 JSON evidence.
+status: active
+domain: core
+stage: verify
+priority: P0
+version: 1
+scope: always
+checkpoint: CP2
+evidence_required: [code_run_log, checks_report.json]
+source: math_stdlib_ab_benchmark_postmortem
+filters:
+  - type: event
+    pattern: verify
+actions:
+  - type: instruct
+    bullet: |
+      Every quantitative verification claim (p-value, CR, RMSE, constraint violation, sensitivity swing, convergence error) MUST come directly from an executed Python script and L3 MCP checker run.
+  - type: instruct
+    bullet: |
+      Save L3 check outputs into `artifacts/checks_report.json` and retain real command execution stdout (`code_run_log`) before moving past CP2.
+  - type: instruct
+    bullet: |
+      If an executable check fails, fix the underlying math/code and re-run—never weaken the check or soften the prose to hide a failing test.
+  - type: check
+    message: No verification claim is valid without real execution stdout and passing L3 JSON in artifacts/checks_report.json.
+examples:
+  - bad: |
+      Limiting-case check confirms our formula matches the textbook expression with relative error < 1e-6.
+    good: |
+      Running `python src/verify.py` and MCP `run_executable_check` produced `artifacts/checks_report.json`: all 5 L3 checks passed (max constraint violation 0.0, Ljung-Box p=0.41, CR=0.028).
+tags: [core, verify, anti_hallucination, provenance, l3]
+</rule>

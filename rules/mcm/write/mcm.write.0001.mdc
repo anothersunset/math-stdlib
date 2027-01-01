@@ -1,0 +1,42 @@
+---
+description: Craft a magnetic, self-contained Page-1 Summary Sheet (Catchy Title + Hook + Model Architecture + Quantified Results per Task + Sensitivity + Strengths/Memo + Keywords) filling 85-95% of Page 1 with zero spillover.
+globs: *.py,*.tex,*.md
+---
+
+# MCM Page-1 Summary Sheet (Highest-Leverage Page)
+
+The Summary Sheet is read first and weighted disproportionately in COMAP triage. Treat it as a standalone executive brief, never a vague teaser.
+
+<rule>
+name: mcm.write.0001
+description: Craft a magnetic, self-contained Page-1 Summary Sheet (Catchy Title + Hook + Model Architecture + Quantified Results per Task + Sensitivity + Strengths/Memo + Keywords) filling 85-95% of Page 1 with zero spillover.
+status: active
+domain: mcm
+stage: write
+priority: P0
+version: 1
+scope: always
+checkpoint: CP3
+source: mcm_o_award_summary_guide
+filters:
+  - type: event
+    pattern: write
+actions:
+  - type: instruct
+    bullet: |
+      Open with a memorable, specific Title (e.g., 'Balancing Green Growth and Grid Resilience: A Coupled Network-Policy Framework for ...'), NOT 'Solution to 2027 ICM Problem E'.
+  - type: instruct
+    bullet: |
+      Follow a crisp 4-part rhythm: (1) Problem Hook & Context (2-3 sentences), (2) Structured Model-by-Model / Task-by-Task Summary naming exact methods AND quantified headline numbers (bolding key metrics and conclusions), (3) Verification & Sensitivity Highlights (exact numbers), (4) Strengths / Policy Memo Preview + 4-6 precise Keywords.
+  - type: instruct
+    bullet: |
+      Fit strictly on Page 1 (85-95% visual fullness, ZERO overflow to Page 2); every single number on Page 1 must reconcile with `metrics.json`.
+  - type: check
+    message: Summary Sheet must have a specific title, quantified task-by-task results, sensitivity numbers, keywords, and fit strictly on Page 1.
+examples:
+  - bad: |
+      In this paper, we solve Problem C using machine learning and get good results. We also do sensitivity analysis.
+    good: |
+      Specific title + 1-page structured brief: Model I (Temporal LightGBM + SHAP, test RMSE=1.82, -24.5% vs Ridge) -> Model II (Split Conformal 90% PI, 91.2% coverage) -> Sensitivity (rho >= 0.96 under +/-20% shocks) + 5 bolded takeaways + Keywords.
+tags: [mcm, write, summary, abstract, o_award]
+</rule>

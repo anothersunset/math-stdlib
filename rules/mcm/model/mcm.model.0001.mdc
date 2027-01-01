@@ -1,0 +1,42 @@
+---
+description: Design a clean, high-information Model Overview Flowchart placed right after Introduction/Assumptions showing the entire solution architecture at a glance.
+globs: *.py,*.tex,*.md
+---
+
+# Model Overview Architecture Flowchart (Judge 5-Minute Hook)
+
+COMAP triage judges scan Page 1 (Summary) + Model Overview Flowchart + key figures in the first 5 minutes to sort papers into S/H vs M/F/O tiers.
+
+<rule>
+name: mcm.model.0001
+description: Design an unforgettable, high-information Model Overview Blueprint (embedding miniature result thumbnails) plus domain mechanism/algorithm diagrams aligned with the paper's editorial theme.
+status: active
+domain: mcm
+stage: model
+priority: P0
+version: 3
+scope: always
+checkpoint: CP1
+source: mcm_o_award_visual_architecture_v3
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      Build Figure 1 (`figures/fig1_framework.pdf`) using the 3-Step thumbnail-embedded editorial TikZ blueprint (`templates/mcm/fig1_blueprint.tex`, fallback `fig1_framework.tex` or `fig1_framework.dot`): once CP2/CP3 figures are generated, embed miniature previews of your ACTUAL result plots inside Step 2 modules so triage judges grasp the entire modeling pipeline and visual highlights in 5 seconds.
+  - type: instruct
+    bullet: |
+      For complex adaptive/stochastic/coupled sub-models, add a crisp vertical algorithmic decision flowchart (`templates/mcm/fig_algorithm_flow.tex`) with diamond branching gates and embedded mathematical equations (or a physical/geographic mechanism schematic with real corridor/basin geometry), NOT generic empty boxes.
+  - type: instruct
+    bullet: |
+      Lock colors and typography to the paper's chosen editorial theme (`nordic_slate`, `editorial_steel`, or `botanical_sage`), keep width <= 6.5 in at 1:1 print scale, disable mid-word hyphenation, and verify visually via `render_fig_previews.py`.
+  - type: check
+    message: Include a concrete vector Model Overview Blueprint (preferring thumbnail-embedded TikZ) showing inputs, sub-models, linkages, and outputs.
+examples:
+  - bad: |
+      Flat 4-box generic flowchart reading 'Input Data -> Math Model -> Verification -> Conclusion' with no domain specifics or visual anchors.
+    good: |
+      3-Step `nordic_slate` TikZ editorial blueprint (`fig1_blueprint.tex`) linking Data/Graph Prep -> 4 Step-2 model modules with live miniature thumbnails of the corridor forecast, harbor map, MILP heatmap, and phased strategy -> Sensitivity & Policy Memo, paired with a diamond-branch compensation flowchart (`fig_algorithm_flow.tex`).
+tags: [mcm, model, flowchart, blueprint, architecture, visual, o_award, tikz]
+</rule>

@@ -1,0 +1,44 @@
+---
+description: Reconcile every key numerical claim across Summary Sheet, prose, tables, and figures against `artifacts/metrics.json` via verify_paper_numbers.
+globs: *.py,*.tex,*.md
+---
+
+# Single-Source-of-Truth Numeric Provenance Gate
+
+A mismatch between Summary ('RMSE=1.82') and Table 3 ('RMSE=1.94') instantly undermines judge trust.
+
+<rule>
+name: core.verify.0002
+description: Reconcile every key numerical claim across Summary Sheet, prose, tables, and figures against `artifacts/metrics.json` via verify_paper_numbers.
+status: active
+domain: core
+stage: verify
+priority: P0
+version: 1
+scope: always
+checkpoint: CP3
+evidence_required: [metrics.json]
+executable_checks: [verify_paper_numbers]
+source: core_verification_contract
+filters:
+  - type: event
+    pattern: verify
+actions:
+  - type: instruct
+    bullet: |
+      Run MCP tool `verify_paper_numbers` on the manuscript using `metrics.json` (plus `numbers.tex` macros if generated, or explicit `claims` / `required_keys`).
+  - type: instruct
+    bullet: |
+      Ensure rounding precision is consistent across Summary, main text, and tables (e.g., 2 decimals for percentages, 3-4 significant digits for metrics).
+  - type: instruct
+    bullet: |
+      Re-run `verify_paper_numbers` after ANY last-minute solver re-run or prose revision before CP3 sign-off.
+  - type: check
+    message: MCP verify_paper_numbers must return status='pass' with 0 value mismatches before submission.
+examples:
+  - bad: |
+      Updated the solver at 3 AM and forgot to update the Summary Sheet numbers.
+    good: |
+      Solver regenerated `metrics.json` and `numbers.tex`; `verify_paper_numbers` reconciled 18/18 headline metrics with 0 mismatches.
+tags: [core, verify, provenance, numbers, single_source]
+</rule>

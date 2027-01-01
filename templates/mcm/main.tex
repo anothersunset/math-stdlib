@@ -1,0 +1,227 @@
+% MCM/ICM Starter Template (Strict <= 25 Total PDF Pages, Single Source of Truth)
+% Verified against math-stdlib L3 `mcm_tex_compliance` and `verify_paper_numbers`.
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tcolorbox}
+
+% --- Team Control Number (NEVER put names, emails, or school names!) --------
+\newcommand{\TeamControlNumber}{2600000}
+\newcommand{\ProblemChosen}{C}
+
+% --- Auto-generated Single-Source-of-Truth metric macros --------------------
+\input{numbers.tex}
+
+% --- Headers & Footers ------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Team \#\TeamControlNumber}
+\rhead{Page \thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\title{\textbf{A Quantified, Resilient Decision Framework for [Replace with Specific Title]}}
+\author{Team \#\TeamControlNumber}
+\date{}
+
+\begin{document}
+
+% ==================== PAGE 1: SUMMARY SHEET (85-95% full, zero spillover) ===
+\thispagestyle{empty}
+\begin{center}
+  {\small Problem Chosen: \textbf{\ProblemChosen} \hfill Team Control Number: \textbf{\TeamControlNumber}}\\[6pt]
+  {\Large \textbf{A Quantified, Resilient Decision Framework for [Specific Title]}}\\[4pt]
+  {\large \textbf{Summary}}
+\end{center}
+
+\begin{abstract}
+\noindent
+\textbf{Context \& Objective.} Replace with a sharp 2-sentence hook stating why the problem matters and what concrete decisions must be made.
+
+\textbf{Model I (Baseline \& Data Audit).} Using leak-free temporal validation, our interpretable baseline achieves holdout RMSE = \MetricBaselineRMSE{} and exposes key structural limitations.
+
+\textbf{Model II (Enhanced Architecture).} Coupling our enhanced model with uncertainty quantification reduces holdout RMSE to \MetricEnhancedRMSE{} (\MetricRelGain{} improvement), with 90\% conformal intervals achieving \MetricCoverage{} empirical coverage.
+
+\textbf{Sensitivity \& Robustness.} Sweeping primary policy and model parameters across $\pm 20\%$ confirms ranking stability (Spearman $\rho = \MetricSensitivityRho{}$), identifying the actionable decision threshold at \MetricThreshold{}.
+
+\textbf{Keywords:} Mathematical Modeling; Uncertainty Quantification; Sensitivity Analysis; Decision Support; [Track Keyword].
+\end{abstract}
+
+\clearpage
+% ==================== PAGE 2: TABLE OF CONTENTS & OVERVIEW ==================
+\setcounter{page}{1}
+\tableofcontents
+\clearpage
+
+% ==================== SECTION 1: INTRODUCTION & FRAMEWORK ===================
+\section{Introduction}\label{sec:intro}
+
+\subsection{Problem Background and Restatement}
+State the core problem faithfully in 1-2 crisp paragraphs, mapping every sub-question to inputs, decision variables, objectives, constraints, and deliverables.
+
+\subsection{Our Work and Model Overview}
+Figure~\ref{fig:framework} illustrates the end-to-end modeling pipeline linking data auditing, Model I (baseline), Model II (enhanced), sensitivity stress-testing, and stakeholder decision translation.
+
+\begin{figure}[htbp]
+  \centering
+  % Replace with your exported vector PDF (NEVER insert raw .png screenshots)
+  \includegraphics[width=0.92\linewidth]{figures/fig1_framework.pdf}
+  \caption{End-to-end modeling architecture linking data audit, Baseline Model I, Enhanced Model II, L3 verification, and policy recommendations.}
+  \label{fig:framework}
+\end{figure}
+
+% ==================== SECTION 2: ASSUMPTIONS & NOMENCLATURE =================
+\section{Assumptions and Nomenclature}\label{sec:assumptions}
+
+\subsection{Assumptions and Justifications}
+\begin{itemize}
+  \item \textbf{Assumption 1 (Data Stationarity Within Regime):} Baseline operational relationships hold over the calibration window. \emph{Justification:} Historical variance decomposes predominantly into trend and seasonality; Section~\ref{sec:sensitivity} relaxes this under $\pm 20\%$ shock sweeps.
+  \item \textbf{Assumption 2 (Hard Constraint Compliance):} All capacity and budget limits are strictly enforced. \emph{Justification:} Violating operational bounds produces infeasible schedules; every candidate solution is checked programmatically via L3 feasibility verification.
+\end{itemize}
+
+\subsection{Nomenclature}
+Table~\ref{tab:nomenclature} summarizes the core symbols and physical units used throughout this paper.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Core notation and physical units.}
+  \label{tab:nomenclature}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Symbol & Definition & Unit \\
+    \midrule
+    $y_{i,t}$ & Target outcome for entity $i$ at period $t$ & counts / score \\
+    $\lambda$ & Subjective-objective weighting fusion parameter & dimensionless \\
+    $C_i$ & Composite closeness / sustainability score $\in [0, 1]$ & dimensionless \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ==================== SECTION 3: MODELING & EVOLUTION =======================
+\section{Model Formulation and Evolution}\label{sec:models}
+
+\subsection{Model I: Interpretable Baseline}
+Motivate candidate model comparison ($\ge 2$ families) and formulate the baseline equation:
+\begin{equation}
+  \hat{y}_{i,t} = f_{\text{base}}(\mathbf{x}_{i,t}; \boldsymbol{\theta}).
+  \label{eq:baseline}
+\end{equation}
+On the untouched holdout set, Model I achieves RMSE = \MetricBaselineRMSE{}, exposing nonlinear residual structure.
+
+\subsection{Model II: Enhanced Coupled Architecture}
+To address the residual structure in Equation~\eqref{eq:baseline}, Model II incorporates domain interactions and conformal prediction intervals, reducing holdout RMSE to \MetricEnhancedRMSE{} (a \MetricRelGain{} reduction). Algorithm~\ref{alg:pipeline} summarizes the reproducible execution steps without pasting raw source code.
+
+\begin{algorithm}[htbp]
+  \caption{Reproducible Enhanced Model and Conformal Calibration}
+  \label{alg:pipeline}
+  \begin{algorithmic}[1]
+    \Require Clean panel dataset $\mathcal{D}$, chronological split $(\mathcal{D}_{\text{tr}}, \mathcal{D}_{\text{cal}}, \mathcal{D}_{\text{te}})$, significance $\alpha$
+    \Ensure Point forecasts $\hat{y}$, calibrated intervals $[L, U]$, `metrics.json`
+    \State Fit preprocessing pipeline and enhanced model strictly on $\mathcal{D}_{\text{tr}}$
+    \State Compute nonconformity scores $s_k = |y_k - \hat{y}_k|$ on $\mathcal{D}_{\text{cal}}$
+    \State Set quantile $q_{1-\alpha} \gets \text{Quantile}_{1-\alpha}(\{s_k\})$
+    \State Evaluate holdout metrics on $\mathcal{D}_{\text{te}}$ and export `metrics.json` + `numbers.tex`
+  \end{algorithmic}
+\end{algorithm}
+
+% ==================== SECTION 4: VERIFICATION & SENSITIVITY =================
+\section{Verification, Sensitivity, and Robustness}\label{sec:sensitivity}
+Every numerical claim in this paper is reconciled programmatically against `artifacts/metrics.json`. Across multi-parameter sweeps ($\pm 20\%$), our core ranking maintains Spearman $\rho = \MetricSensitivityRho{}$ and flags a decision threshold at \MetricThreshold{}.
+
+% ==================== SECTION 5: STRENGTHS & WEAKNESSES =====================
+\section{Strengths, Weaknesses, and Extensions}\label{sec:strengths}
+\begin{itemize}
+  \item \textbf{Strengths:} Leak-free temporal validation, calibrated uncertainty bands (\MetricCoverage{} empirical coverage), and programmatic single-source-of-truth number verification.
+  \item \textbf{Weaknesses \& Extensions:} Current transition parameters assume smooth regime shifts; future extensions should couple regime-switching shock models when abrupt structural breaks occur.
+\end{itemize}
+
+% ==================== SECTION 6: NON-TECHNICAL POLICY MEMO ==================
+\clearpage
+\section*{Memorandum to Decision Makers}
+\addcontentsline{toc}{section}{Memorandum to Decision Makers}
+\definecolor{memoPrimary}{HTML}{4A6D8C}
+\definecolor{memoAccent}{HTML}{D9935A}
+\definecolor{memoSage}{HTML}{6E9E8B}
+\definecolor{memoWash}{HTML}{EFF4F8}
+\definecolor{memoCream}{HTML}{F8F3EB}
+\definecolor{memoMint}{HTML}{EEF5F1}
+
+\begin{tcolorbox}[colback=memoWash,colframe=memoPrimary,arc=3pt,boxrule=0.75pt,
+  title=\textbf{EXECUTIVE POLICY MEMORANDUM \hfill Team \#\TeamControlNumber}]
+\textbf{TO:} Executive Committee / Policy Stakeholders \\
+\textbf{FROM:} Modeling Advisory Team (\#\TeamControlNumber) \\
+\textbf{SUBJECT:} Quantified Phased Action Plan for [Decision Domain]
+\vspace{4pt}\hrule\vspace{6pt}
+\textbf{Bottom-Line Recommendation.} Adopt our phased intervention plan targeting key levers above the \MetricThreshold{} threshold, delivering a \MetricRelGain{} performance gain with \MetricCoverage{} reliability while staying strictly within operational budgets.
+\end{tcolorbox}
+
+\vspace{4pt}
+\noindent
+\begin{minipage}[t]{0.315\linewidth}
+\begin{tcolorbox}[colback=memoWash,colframe=memoPrimary!70,arc=2.5pt,boxrule=0.6pt,left=5pt,right=5pt,top=4pt,bottom=4pt]
+\textbf{\color{memoPrimary}Phase I: Immediate}\\[-2pt]
+{\footnotesize\emph{(Months 0--6)}}\\[3pt]
+{\footnotesize
+$\bullet$ Deploy low-cost metering \& operational quick wins.\\
+$\bullet$ Establish real-time KPI monitoring above \MetricThreshold{}.}
+\end{tcolorbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\begin{tcolorbox}[colback=memoCream,colframe=memoAccent!80,arc=2.5pt,boxrule=0.6pt,left=5pt,right=5pt,top=4pt,bottom=4pt]
+\textbf{\color{memoAccent!85!black}Phase II: Pilot}\\[-2pt]
+{\footnotesize\emph{(Months 6--18)}}\\[3pt]
+{\footnotesize
+$\bullet$ Build top-leverage redundant corridors/links.\\
+$\bullet$ Audit realized gain vs. \MetricRelGain{} target.}
+\end{tcolorbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\begin{tcolorbox}[colback=memoMint,colframe=memoSage!80,arc=2.5pt,boxrule=0.6pt,left=5pt,right=5pt,top=4pt,bottom=4pt]
+\textbf{\color{memoSage!85!black}Phase III: Scale}\\[-2pt]
+{\footnotesize\emph{(Years 2--5)}}\\[3pt]
+{\footnotesize
+$\bullet$ Institutionalize phased knee portfolio.\\
+$\bullet$ Preserve stability ($\rho = \MetricSensitivityRho{}$) under shocks.}
+\end{tcolorbox}
+\end{minipage}
+
+% ==================== REFERENCES ============================================
+\begin{thebibliography}{9}
+\bibitem{ref1} Author, A. (2024). \emph{Verified Reference Title}. Journal of Applied Modeling, 12(3), 45--62.
+\end{thebibliography}
+
+% ==================== REPORT ON USE OF AI (WITHIN STRICT <= 25 TOTAL PAGES) =
+\clearpage
+\section*{Report on Use of AI}
+\addcontentsline{toc}{section}{Report on Use of AI}
+Our team used AI coding and editing assistants transparently under full human supervision and mathematical verification. All models, equations, code execution, and final numbers were independently audited by the team.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Summary of AI tool usage and human verification.}
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Tool / Version & Stage & Purpose & Human Verification \& Edits \\
+    \midrule
+    Coding Agent & Solve / Typeset & Script scaffolding, LaTeX formatting & Ran all scripts, audited math \& L3 checks \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\end{document}

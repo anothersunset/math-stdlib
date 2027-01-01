@@ -14,11 +14,13 @@ status: active
 domain: cumcm
 stage: typeset
 priority: P0
-version: 1
+version: 2
 source: 2023B实战/用户反馈
 filters:
   - type: event
     pattern: typeset
+  - type: text
+    pattern: includegraphics|savefig|插图|矢量|\.png|\.jpg|\.pdf|\.eps
 actions:
   - type: instruct
     bullet: |
@@ -30,9 +32,9 @@ actions:
     bullet: |
       中文标签 font.sans-serif=[Microsoft YaHei, SimHei] + axes.unicode_minus=False；统一配色与去顶/右边框样式（spines.top/right=False）保持全篇一致。
   - type: check
-    pass_pattern: \\includegraphics(\[[^]]*\])?\{[^}]*(\.pdf|\.eps)\}
-    fail_pattern: \\includegraphics(\[[^]]*\])?\{[^}]*\.png\}
-    message: 正文插入了 PNG 位图；改为矢量 PDF（matplotlib savefig pdf + fonttype 42）。
+    pass_pattern: \\includegraphics(\[[^]]*\])?\{[^}.]*(\.pdf|\.eps|\.svg)?\}|savefig\([^)]*(\.pdf|\.eps|\.svg)|矢量.{0,6}(PDF|EPS|SVG|图)
+    fail_pattern: \\includegraphics(\[[^]]*\])?\{[^}]*\.(png|jpg|jpeg)\}|savefig\([^)]*\.(png|jpg|jpeg)
+    message: 正文插入了位图（PNG/JPG）；改为矢量 PDF（matplotlib savefig pdf + fonttype 42）。
 examples:
   - input: |
       plt.savefig('fig5.png', dpi=300) 且图内带 set_title('地形图')。

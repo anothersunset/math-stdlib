@@ -1,0 +1,141 @@
+% Native LaTeX TikZ Editorial Blueprint ("Our Work") with Embedded Result Thumbnails
+% Modeled on Outstanding/Finalist MCM/ICM visual blueprints (e.g., 3-Step hierarchical studio
+% layout with miniature previews of the paper's actual figures embedded inside Step 2 modules).
+%
+% Compile standalone vector PDF (from workspace root):
+%   pdflatex -output-directory=figures templates/mcm/fig1_blueprint.tex
+% Palette: Nordic Slate & Warm Sand (identical to plot_style.py theme="nordic_slate").
+\documentclass[tikz,border=5pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric}
+
+% --- Nordic Slate & Warm Sand Palette (matches plot_style.py) ---------------
+\definecolor{edPrimary}{HTML}{4A6D8C}
+\definecolor{edSecondary}{HTML}{8EB2C9}
+\definecolor{edAccent}{HTML}{D9935A}
+\definecolor{edPositive}{HTML}{6E9E8B}
+\definecolor{edWarning}{HTML}{C46D5E}
+\definecolor{edInk}{HTML}{2D3748}
+\definecolor{edSlate}{HTML}{5B6570}
+\definecolor{edWash}{HTML}{EFF4F8}
+\definecolor{edCream}{HTML}{F8F3EB}
+\definecolor{edMint}{HTML}{EEF5F1}
+
+% Thumbnail paths (override or populate artifacts/fig_previews/*.png before final compile)
+\newcommand{\ThumbA}{artifacts/fig_previews/fig2_corridor_forecast.png}
+\newcommand{\ThumbB}{artifacts/fig_previews/fig3_harbor_map.png}
+\newcommand{\ThumbC}{artifacts/fig_previews/fig4_dispatch_heatmap.png}
+\newcommand{\ThumbD}{artifacts/fig_previews/fig6_phased_strategy.png}
+
+\newcommand{\ThumbBox}[3]{%
+  \IfFileExists{#1}{%
+    \fcolorbox{edSecondary!70}{white}{\includegraphics[width=#2,height=#3,keepaspectratio]{#1}}%
+  }{%
+    \begin{tikzpicture}
+      \draw[rounded corners=2pt, draw=edSecondary, fill=white, line width=0.5pt] (0,0) rectangle (#2,#3);
+      \draw[edPrimary!70, line width=0.7pt] (0.12,0.18) -- (0.45,0.52) -- (0.85,0.34) -- (1.28,0.68);
+      \fill[edAccent!50] (0.45,0.52) circle (1.3pt) (1.28,0.68) circle (1.3pt);
+    \end{tikzpicture}%
+  }%
+}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\footnotesize\color{edInk},
+  banner/.style={
+    rectangle, rounded corners=2.5pt, fill=#1, text=white, font=\scriptsize\bfseries,
+    align=center, inner xsep=6pt, inner ysep=3pt
+  },
+  pill/.style={
+    rectangle, rounded corners=2.5pt, draw=#1!60, fill=#1!10, line width=0.65pt,
+    align=center, font=\scriptsize, inner xsep=4pt, inner ysep=2.5pt,
+    execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}
+  },
+  modcard/.style={
+    rectangle, rounded corners=3.5pt, draw=#1!55, fill=#1!5, dashed, line width=0.65pt,
+    align=center, text width=3.18cm, inner sep=4.5pt,
+    execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}
+  },
+  stepframe/.style={
+    rectangle, rounded corners=4pt, draw=edSlate!65, fill=edWash!45, dashed, line width=0.75pt,
+    inner sep=5.5pt
+  },
+  flow/.style={-{Stealth[length=2.1mm,width=1.5mm]}, line width=0.8pt, draw=edSlate},
+  chevron/.style={-{Stealth[length=2.8mm,width=2.4mm]}, line width=1.6pt, draw=edPrimary!80}
+]
+
+% ==================== TOP ROW: STEP 1 (LEFT) & STEP 3 (RIGHT) ===============
+\node[pill=edPrimary, text width=2.25cm] (s1_a) at (2.2, 0) {Historical Series\\\& Exogenous Signals};
+\node[pill=edPrimary, below=2.5mm of s1_a, text width=2.25cm] (s1_b) {Spatial Network $G$\\\& Hard Constraints};
+\node[banner=edPrimary, minimum width=1.65cm, left=4mm of $(s1_a.west)!0.5!(s1_b.west)$] (s1_head) {Data \&\\Audit};
+\node[pill=edSlate, right=3.5mm of $(s1_a.east)!0.5!(s1_b.east)$, text width=2.05cm] (s1_c) {Leak-Free Split\\$\mathcal{D}_{\mathrm{tr}},\mathcal{D}_{\mathrm{cal}},\mathcal{D}_{\mathrm{te}}$};
+
+\draw[flow] (s1_head.east) |- (s1_a.west);
+\draw[flow] (s1_head.east) |- (s1_b.west);
+\draw[flow] (s1_a.east) -- (s1_c.west);
+\draw[flow] (s1_b.east) -- (s1_c.west);
+
+\node[pill=edSecondary, anchor=north west, text width=2.0cm] (s3_a) at ([xshift=10.5mm]s1_c.east |- s1_a.north) {\textbf{Sensitivity}\\$\pm 20\%$ Tornado\\Spearman $\rho$};
+\node[pill=edPositive, right=4.5mm of s3_a.north east, anchor=north west, text width=2.0cm] (s3_b) {\textbf{L3 \& Visual QA}\\CP3 Gate ($\le 25$p)\\\texttt{numbers.tex}};
+\node[banner=edAccent, below=2.5mm of $(s3_a.south)!0.5!(s3_b.south)$, minimum width=4.3cm] (s3_c) {Executive Policy Memo \& Phased Action Plan};
+\draw[flow] (s3_a.east) -- (s3_b.west);
+\draw[flow] (s3_b.south) -- (s3_c.north east);
+\draw[flow] (s3_a.south) -- (s3_c.north west);
+
+\coordinate (s1_bot) at (s1_a.west |- s3_c.south);
+\coordinate (s3_bot) at (s3_a.west |- s1_b.south);
+\begin{pgfonlayer}{background}
+  \node[stepframe, fit=(s1_head)(s1_a)(s1_b)(s1_c)(s1_bot)] (step1box) {};
+  \node[stepframe, fill=edCream!55, fit=(s3_a)(s3_b)(s3_c)(s3_bot)] (step3box) {};
+\end{pgfonlayer}
+\node[anchor=south west, font=\small\itshape\bfseries, text=edPrimary] at ([yshift=1pt]step1box.north west) {Step 1: Problem Framing \& Data};
+\node[anchor=south west, font=\small\itshape\bfseries, text=edAccent!85!black] at ([yshift=1pt]step3box.north west) {Step 3: Robustness \& Policy};
+
+% ==================== BOTTOM ROW: STEP 2 MASTER STUDIO FRAME ================
+\node[banner=edPrimary, minimum width=15.15cm] (s2_banner) at ([yshift=-11.5mm]$(step1box.south)!0.5!(step3box.south)$) {Step 2: Coupled Model Establishment, Optimization \& Multi-Scale Verification};
+
+\node[modcard=edPrimary, below=3.5mm of s2_banner.south west, anchor=north west] (m1) {%
+  {\textbf{I. Forecasting \& UQ}}\\[1.5pt]
+  {\scriptsize Ridge Baseline $\to$ GBR}\\
+  {\scriptsize Split-Conformal 95\% PI}\\[3pt]
+  \ThumbBox{\ThumbA}{2.85cm}{1.65cm}
+};
+
+\node[modcard=edPositive, right=3.5mm of m1] (m2) {%
+  {\textbf{II. Network Resilience}}\\[1.5pt]
+  {\scriptsize Centrality Chokepoints}\\
+  {\scriptsize Percolation AUC Gain}\\[3pt]
+  \ThumbBox{\ThumbB}{2.85cm}{1.65cm}
+};
+
+\node[modcard=edAccent, right=3.5mm of m2] (m3) {%
+  {\textbf{III. MILP / Pareto Opt.}}\\[1.5pt]
+  {\scriptsize Constrained Dispatch}\\
+  {\scriptsize Bi-Obj Knee Portfolio}\\[3pt]
+  \ThumbBox{\ThumbC}{2.85cm}{1.65cm}
+};
+
+\node[modcard=edWarning, right=3.5mm of m3] (m4) {%
+  {\textbf{IV. Dynamic Policy}}\\[1.5pt]
+  {\scriptsize 20-Yr Scenario Coupling}\\
+  {\scriptsize Phased Transition Bands}\\[3pt]
+  \ThumbBox{\ThumbD}{2.85cm}{1.65cm}
+};
+
+\draw[flow] (m1.east) -- (m2.west);
+\draw[flow] (m2.east) -- (m3.west);
+\draw[flow] (m3.east) -- (m4.west);
+
+\begin{pgfonlayer}{background}
+  \node[stepframe, fill=white, fit=(s2_banner)(m1)(m2)(m3)(m4)] (step2box) {};
+\end{pgfonlayer}
+
+% Vertical connectors Step 1 -> Step 2 -> Step 3
+\draw[chevron] ([xshift=0mm]step1box.south) -- ([xshift=0mm]step1box.south |- step2box.north);
+\draw[chevron, draw=edAccent] ([xshift=0mm]step3box.south |- step2box.north) -- ([xshift=0mm]step3box.south);
+
+\end{tikzpicture}
+\end{document}

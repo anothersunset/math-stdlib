@@ -1,0 +1,42 @@
+---
+description: Write a crisp 1-page stakeholder Memo/Letter with zero heavy equations, headline recommendations, quantified cost/impact/timeline, and visual summary callouts.
+globs: *.py,*.tex,*.md
+---
+
+# [O-Award Uplift E/D/C] Non-Technical Policy Memo / Executive Letter
+
+Many ICM E/D (and some MCM C) prompts explicitly require a 1-2 page Memorandum or Letter to a non-technical board, mayor, or agency—this often makes or breaks F/O awards.
+
+<rule>
+name: mcm.write.0005
+description: Write a crisp 1-page stakeholder Memo/Letter with zero heavy equations, headline recommendations, quantified cost/impact/timeline, and visual summary callouts.
+status: active
+domain: mcm
+stage: write
+priority: P1
+version: 1
+scope: on_demand
+tracks: [E, D, C]
+source: mcm_o_award_memo_guide
+filters:
+  - type: event
+    pattern: write
+actions:
+  - type: instruct
+    bullet: |
+      Use authentic Memorandum formatting (`TO:`, `FROM: Team #XXXXX`, `DATE:`, `SUBJECT:`) styled distinctly (e.g., clean tcolorbox or shaded header bar) within 1 full page.
+  - type: instruct
+    bullet: |
+      Strip out all raw Greek formulas and algorithmic jargon; translate findings into plain executive English: **Executive Recommendation**, **3 Actionable Priorities (What / Expected Quantified Impact / Cost & Timeline)**, **Key Risks & Triggers**.
+  - type: instruct
+    bullet: |
+      Ensure every number in the Memo matches the main paper and `metrics.json` exactly, and verify the Memo fits inside the strict <= 25 total page limit.
+  - type: check
+    message: Policy Memo must use TO/FROM/DATE/SUBJECT format, zero heavy math jargon, concrete quantified actions, and fit within the 25-page cap.
+examples:
+  - bad: |
+      Dear Mayor: We solved a MILP with Big-M and computed Shannon entropy H_j = -k sum p_ij ln p_ij...
+    good: |
+      TO: City Sustainability Office | FROM: Team #2601234 | Recommendation: Phase in a $12/ton tiered water levy + 4 targeted pipe reinforcements over 36 months, cutting drought shortage risk 41% while protecting low-income households via automatic rebates.
+tags: [mcm, write, memo, letter, policy, o_award]
+</rule>

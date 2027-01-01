@@ -1,0 +1,41 @@
+---
+description: Grade every optimality or performance claim strictly by its mathematical proof level (provably optimal vs bounded gap vs empirical improvement).
+globs: *.py,*.tex,*.md
+---
+
+# Evidence-Graded Claims & Lower-Bound Benchmarking
+
+Calling a heuristic or regression fit 'globally optimal' triggers instant skepticism from mathematician judges.
+
+<rule>
+name: core.optimality.0001
+description: Grade every optimality or performance claim strictly by its mathematical proof level (provably optimal vs bounded gap vs empirical improvement).
+status: active
+domain: core
+stage: optimality
+priority: P0
+version: 1
+scope: always
+source: core_academic_rigor
+filters:
+  - type: event
+    pattern: optimality
+actions:
+  - type: instruct
+    bullet: |
+      Match claim strength to evidence tier: (1) Exact/Convex proof -> 'globally optimal within the formulated model'; (2) MILP/Metaheuristic + relaxation bound -> 'within X% of the lower bound'; (3) Empirical ML/Simulation -> 'reduces error by X% over baseline on holdout data'.
+  - type: instruct
+    bullet: |
+      Never use absolutist claims ('always optimal', 'proves conclusively', '100% accurate') without formal proof.
+  - type: instruct
+    bullet: |
+      Whenever solving a hard optimization problem heuristically, derive a simple analytical or LP-relaxation bound so judges can gauge solution quality.
+  - type: check
+    message: Every optimality claim must match its proof tier and cite exact gap or baseline delta.
+examples:
+  - bad: |
+      Our genetic algorithm proves the global optimum for national grid routing.
+    good: |
+      Under our capacity constraints, our ALNS schedule lies within 2.4% of the LP relaxation lower bound and reduces total cost by 15.8% relative to the status-quo heuristic.
+tags: [core, optimality, evidence_grading, lower_bound]
+</rule>

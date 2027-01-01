@@ -1,0 +1,43 @@
+---
+description: Generate all headline metrics, tables, and figures from reproducible scripts that emit `artifacts/metrics.json` (and optional `numbers.tex` macros).
+globs: *.py,*.tex,*.md
+---
+
+# Single-Source-of-Truth Pipeline (metrics.json & numbers.tex)
+
+Manual transcription between Python notebooks and LaTeX causes silent numeric contradictions across Summary, Tables, and Prose.
+
+<rule>
+name: core.solve.0001
+description: Generate all headline metrics, tables, and figures from reproducible scripts that emit `artifacts/metrics.json` (and optional `numbers.tex` macros).
+status: active
+domain: core
+stage: solve
+priority: P0
+version: 1
+scope: always
+checkpoint: CP2
+evidence_required: [metrics.json, code_run_log]
+source: core_engineering_discipline
+filters:
+  - type: event
+    pattern: solve
+actions:
+  - type: instruct
+    bullet: |
+      Organize computation as clean, deterministic scripts (e.g., `src/prep.py`, `src/model_base.py`, `src/model_enhanced.py`, `src/sensitivity.py`, `src/make_figures.py`) runnable via one entry command.
+  - type: instruct
+    bullet: |
+      Every modeling/verification script MUST write all key numerical outputs into `artifacts/metrics.json` (and optionally auto-generate `paper/numbers.tex` with `\newcommand{\Metric...}{...}` macros).
+  - type: instruct
+    bullet: |
+      Fix explicit random seeds for reproducibility and save real execution logs (`artifacts/run.log`) to supply at CP2.
+  - type: check
+    message: All reported results must be emitted programmatically to artifacts/metrics.json with captured execution logs.
+examples:
+  - bad: |
+      Copied 14 numbers manually from Jupyter cell outputs into LaTeX tables.
+    good: |
+      Running `python src/run_all.py` writes `artifacts/metrics.json`, `paper/numbers.tex`, and `figures/*.pdf`, reconciled automatically by `verify_paper_numbers`.
+tags: [core, solve, pipeline, provenance, reproducibility]
+</rule>

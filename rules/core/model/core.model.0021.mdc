@@ -1,0 +1,43 @@
+---
+description: Fuse subjective (AHP) and objective (Entropy/CRITIC) weights with sensitivity over fusion lambda, and score alternatives via TOPSIS closeness in [0,1].
+globs: *.py,*.tex,*.md
+---
+
+# Entropy Weighting, Combined Weighting & TOPSIS Ranking
+
+Pure AHP looks subjective while pure Entropy can give tiny weight to critical low-variance indicators; principled subjective-objective fusion solves both.
+
+<rule>
+name: core.model.0021
+description: Fuse subjective (AHP) and objective (Entropy/CRITIC) weights with sensitivity over fusion lambda, and score alternatives via TOPSIS closeness in [0,1].
+status: active
+domain: core
+stage: model
+priority: P1
+version: 1
+scope: on_demand
+tracks: [E]
+executable_checks: [weights_sum, scores_range]
+source: icm_track_e_evaluation
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      Align indicator polarities and normalize to [0,1] (+ tiny epsilon to prevent log(0)), then compute Entropy (or CRITIC) objective weights w_o and verify sum=1 via `weights_sum`.
+  - type: instruct
+    bullet: |
+      Combine subjective w_s and objective w_o via convex combination w = lambda*w_s + (1-lambda)*w_o (or multiplicative geometric/game-theoretic fusion), and test ranking stability across lambda in {0.3, 0.5, 0.7}.
+  - type: instruct
+    bullet: |
+      Compute weighted positive/negative ideal solutions (D+, D-) and TOPSIS closeness C_i = D- / (D+ + D-) in [0,1]; verify via `scores_range` and check rank correlation (Spearman/Kendall) against an alternative method (e.g., GRA or Weighted Sum).
+  - type: check
+    message: Verify combined weights via weights_sum, TOPSIS scores in [0,1] via scores_range, and ranking stability across lambda.
+examples:
+  - bad: |
+      We used Entropy weights directly, giving Drinking Water Safety a weight of 0.01 because cities were similar.
+    good: |
+      Fusing AHP (w_s) and CRITIC/Entropy (w_o) via game-theoretic weighting (lambda=0.58) preserved water-safety priority; TOPSIS closeness scores in [0.21, 0.84] agreed with GRA at Spearman rho=0.94.
+tags: [core, model, entropy, critic, topsis, combined_weighting, evaluation]
+</rule>

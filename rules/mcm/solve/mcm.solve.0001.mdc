@@ -1,0 +1,42 @@
+---
+description: Keep solver code modular (`src/`), outputs centralized (`artifacts/metrics.json`, `figures/*.pdf`, `paper/numbers.tex`), and never paste raw code dumps into the 25-page PDF.
+globs: *.py,*.tex,*.md
+---
+
+# Clean MCM Workspace & Artifact Manifest
+
+Unlike CUMCM (which demands full source code in an unlimited appendix), MCM submits ONLY a single <= 25-page PDF—clean local reproducibility powers the paper without burning pages.
+
+<rule>
+name: mcm.solve.0001
+description: Keep solver code modular (`src/`), outputs centralized (`artifacts/metrics.json`, `figures/*.pdf`, `paper/numbers.tex`), and never paste raw code dumps into the 25-page PDF.
+status: active
+domain: mcm
+stage: solve
+priority: P1
+version: 1
+scope: always
+evidence_required: [metrics.json]
+source: mcm_engineering_workflow
+filters:
+  - type: event
+    pattern: solve
+actions:
+  - type: instruct
+    bullet: |
+      Maintain a clean local layout: `data/` (read-only raw files), `src/` (modular Python scripts), `artifacts/` (`metrics.json`, `checks_report.json`, `run.log`), `figures/` (vector `.pdf`), and `paper/` (`main.tex`, `numbers.tex`).
+  - type: instruct
+    bullet: |
+      Export clean CSV/JSON summaries and publication-ready vector PDF figures directly from code; never take screenshots of terminal output or notebooks.
+  - type: instruct
+    bullet: |
+      Document exact model algorithms via concise LaTeX pseudocode blocks in the paper rather than dumping hundreds of lines of Python.
+  - type: check
+    message: Centralize all computed numbers in artifacts/metrics.json and export vector PDF figures directly from src/.
+examples:
+  - bad: |
+      Pasted 8 pages of Jupyter notebook screenshots and Python imports into the Appendix.
+    good: |
+      Modular `src/` emitted `artifacts/metrics.json` and 7 vector PDFs; paper presented a crisp 14-line Algorithm 1 pseudocode box.
+tags: [mcm, solve, workspace, artifacts, reproducibility]
+</rule>

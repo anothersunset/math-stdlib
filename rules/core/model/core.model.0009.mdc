@@ -1,0 +1,42 @@
+---
+description: Quantify prediction and parameter uncertainty via Conformal Prediction, bootstrap resampling, or quantile regression—never bare point estimates.
+globs: *.py,*.tex,*.md
+---
+
+# [O-Award Uplift C/E] Uncertainty Quantification (Conformal / Bootstrap / Quantile)
+
+Real-world decision makers need risk bounds (best/expected/worst case), not fragile single-point forecasts.
+
+<rule>
+name: core.model.0009
+description: Quantify prediction and parameter uncertainty via Conformal Prediction, bootstrap resampling, or quantile regression—never bare point estimates.
+status: active
+domain: core
+stage: model
+priority: P1
+version: 1
+scope: on_demand
+tracks: [C, E]
+source: mcm_o_award_pattern
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      Attach 90% or 95% prediction/confidence intervals to every headline forecast or index score using Split Conformal Prediction, residual bootstrap, quantile GBDT, or Bayesian posterior draws.
+  - type: instruct
+    bullet: |
+      Report empirical interval coverage on the holdout set (e.g., 95% nominal conformal band achieved 93.8% empirical test coverage) alongside average interval width.
+  - type: instruct
+    bullet: |
+      Propagate uncertainty into downstream policy or ranking conclusions (e.g., probability that Option A beats Option B under 1,000 Monte Carlo draws).
+  - type: check
+    message: Headline forecasts must report quantified intervals and empirical holdout coverage or bootstrap distribution.
+examples:
+  - bad: |
+      Country X will win exactly 42 medals in 2028.
+    good: |
+      Split conformal intervals project 42 medals (90% PI: [37, 48]), calibrated at 91.2% empirical holdout coverage on 2020-2024.
+tags: [core, model, uncertainty, conformal, bootstrap, intervals, o_award]
+</rule>

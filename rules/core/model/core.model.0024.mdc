@@ -1,0 +1,43 @@
+---
+description: Verify dimensional consistency, equilibrium/stability conditions, and Monte Carlo convergence when modeling coupled dynamics or agent behavior.
+globs: *.py,*.tex,*.md
+---
+
+# Dynamical Systems (ODE/SIR), Evolutionary Game & Monte Carlo / ABM
+
+ODEs (Lotka-Volterra, SIR, Logistic resource models), evolutionary games, and Monte Carlo/ABM simulations power coupled socio-ecological and policy models.
+
+<rule>
+name: core.model.0024
+description: Verify dimensional consistency, equilibrium/stability conditions, and Monte Carlo convergence when modeling coupled dynamics or agent behavior.
+status: active
+domain: core
+stage: model
+priority: P2
+version: 1
+scope: on_demand
+tracks: [E, D, A]
+executable_checks: [probabilities_sum, sensitivity_completeness]
+source: core_dynamical_systems
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      Check physical unit / dimensional consistency on every term of differential or difference equations, calibrate parameters to real data (nonlinear least squares / MLE), and analyze equilibria / stability (Jacobian eigenvalues or basic reproduction/threshold number).
+  - type: instruct
+    bullet: |
+      For Evolutionary Game Theory / Markov models, verify replicator dynamics ESS stability or Markov row-sums = 1 via `probabilities_sum`.
+  - type: instruct
+    bullet: |
+      For Monte Carlo / ABM simulations, fix seed lists, verify standard error shrinks as O(1/sqrt(N)) (typically N >= 500-2000 runs), and report median + 5th/95th percentile envelopes.
+  - type: check
+    message: Report parameter calibration, stability/convergence diagnostics, and probability/sensitivity L3 checks.
+examples:
+  - bad: |
+      We set SIR beta=0.4, gamma=0.1 arbitrarily and ran 1 ABM simulation.
+    good: |
+      Calibrating Lotka-Volterra predator-prey parameters to 1990-2020 counts (R2=0.88) identified harvesting threshold h* = 0.24/yr; 1,000 Monte Carlo runs quantified collapse risk < 4.5% when h <= 0.20.
+tags: [core, model, ode, sir, lotka_volterra, monte_carlo, game_theory, abm, markov, simulation]
+</rule>

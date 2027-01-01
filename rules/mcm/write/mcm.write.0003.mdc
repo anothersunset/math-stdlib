@@ -1,0 +1,41 @@
+---
+description: Every figure/table must carry one clear insight, be referenced before appearing, have a self-contained caption, and be analyzed via Observation -> Mechanism -> Decision.
+globs: *.py,*.tex,*.md
+---
+
+# Visual Storytelling & Figure-Prose Analytical Loop
+
+Decorative figures ('Results are shown in Figure 3.') waste precious 25-page real estate; high-scoring papers make judges understand the whole story just by scanning figures + captions.
+
+<rule>
+name: mcm.write.0003
+description: Every figure/table must carry one clear insight, be referenced before appearing, have a self-contained caption, and be analyzed via Observation -> Mechanism -> Decision.
+status: active
+domain: mcm
+stage: write
+priority: P0
+version: 1
+scope: always
+source: mcm_o_award_storytelling
+filters:
+  - type: event
+    pattern: write
+actions:
+  - type: instruct
+    bullet: |
+      Reference every Figure and Table in prose (`Figure~\ref{fig:...}`, `Table~\ref{tab:...}`) BEFORE it floats onto the page, and never end a discussion with a bare 'as shown in Figure X.'
+  - type: instruct
+    bullet: |
+      Write self-contained captions: state WHAT is plotted, KEY takeaway, and UNITS (e.g., 'Figure 4: Targeted vs. random attack collapse curves; adding 4 backup links shifts the critical collapse point from f=0.14 to f=0.29.').
+  - type: instruct
+    bullet: |
+      Structure surrounding prose in the 3-step loop: Observation (exact numbers from chart) -> Mechanism (why the curve bends/jumps there) -> Decision Impact (what it means for our model/policy).
+  - type: check
+    message: Every figure/table must be referenced before placement with self-contained caption and Observation->Mechanism->Decision analysis.
+examples:
+  - bad: |
+      The sensitivity results are shown in Figure 6.
+    good: |
+      Figure~\ref{fig:sens} shows that total cost stays within +/-2.8% for lambda in [0.3, 0.7] before rising steeply above 0.8, confirming that balanced weighting avoids fragile over-reliance on subjective scores.
+tags: [mcm, write, figures, storytelling, captions]
+</rule>

@@ -1,0 +1,42 @@
+---
+description: Verify parametric assumptions (multicollinearity VIF, distribution shape, stationarity) before choosing parametric vs nonparametric models.
+globs: *.py,*.tex,*.md
+---
+
+# Pre-Modeling Statistical Diagnostics (VIF, Normality, Stationarity)
+
+Running OLS or ARIMA without testing collinearity or unit roots leads to unstable coefficients and spurious regressions.
+
+<rule>
+name: core.read_prob.0005
+description: Verify parametric assumptions (multicollinearity VIF, distribution shape, stationarity) before choosing parametric vs nonparametric models.
+status: active
+domain: core
+stage: read_prob
+priority: P2
+version: 1
+scope: on_demand
+tracks: [C]
+source: core_statistics
+filters:
+  - type: event
+    pattern: read_prob
+actions:
+  - type: instruct
+    bullet: |
+      Check pairwise correlations and Variance Inflation Factor (VIF); flag VIF > 10 and resolve via domain pruning, PCA, or Ridge/ElasticNet regularization.
+  - type: instruct
+    bullet: |
+      Test normality (Shapiro-Wilk / Q-Q) and homoscedasticity (Breusch-Pagan / Levene) when using parametric inference, or switch to nonparametric/robust SE alternatives when violated.
+  - type: instruct
+    bullet: |
+      For time series, run ADF and KPSS unit-root tests plus seasonal decomposition before specifying differencing order d.
+  - type: check
+    message: Report diagnostic statistics (VIF, ADF/KPSS, or distribution checks) justifying the chosen model family.
+examples:
+  - bad: |
+      We ran OLS on all 18 socioeconomic variables and interpreted every p-value.
+    good: |
+      GDP, Energy, and Urbanization showed VIF > 24; we retained GDP_per_capita + Carbon_Intensity (all VIF < 3.1) and compared with Ridge regularization.
+tags: [core, read_prob, eda, statistics, distribution, vif, adf]
+</rule>

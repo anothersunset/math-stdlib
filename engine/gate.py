@@ -57,19 +57,22 @@ def _rule_status(check: dict, text: str) -> str:
 
 def quality_gate(text: str, *, stage: Optional[str] = None, domain: str = "cumcm",
                  include_drafts: bool = False,
-                 min_priority: Optional[str] = None) -> Dict:
+                 min_priority: Optional[str] = None,
+                 track: Optional[str] = None,
+                 include_core: Optional[bool] = None) -> Dict:
     """Run the rule ``check`` gates against ``text``.
 
     Returns a dict with per-rule results and an aggregate summary, e.g.::
 
         {
           "rules": [{"id", "title", "stage", "priority", "status", "checks": [...]}],
-          "summary": {"total", "pass", "missing", "violation"}
+          "summary": {"total", "pass", "missing", "violation", "skipped"}
         }
     """
     if not text:
         raise ValueError("quality_gate needs non-empty text to analyze")
-    rules = index.query(stage=stage, domain=domain, include_drafts=include_drafts)
+    rules = index.query(stage=stage, domain=domain, track=track,
+                        include_drafts=include_drafts, include_core=include_core)
     if min_priority:
         order = index.PRIORITY_ORDER
         rules = [r for r in rules
@@ -138,6 +141,7 @@ def audit() -> Dict:
     """Validate the whole rule corpus (the stdlib's own quality gate)."""
     errors: List[str] = []
     seen: Dict[str, str] = {}
+    parsed_rules: List[tuple[str, schema.Rule]] = []
     stats = {"total": 0, "active": 0, "draft": 0, "deprecated": 0, "errors": 0}
 
     for path in index._discover_files(index.RULES_DIR):
@@ -145,20 +149,57 @@ def audit() -> Dict:
         if rule is None:
             errors.append(f"failed to parse: {path}")
             continue
+        rel_path = os.path.relpath(path, index.ROOT)
+        parsed_rules.append((rel_path, rule))
         stats["total"] += 1
         stats[rule.status] = stats.get(rule.status, 0) + 1
         for e in schema.validate(rule):
-            errors.append(f"{os.path.relpath(path, index.ROOT)}: {e}")
+            errors.append(f"{rel_path}: {e}")
         if rule.stage not in index.STAGES:
-            errors.append(f"{os.path.relpath(path, index.ROOT)}: unknown stage '{rule.stage}'")
+            errors.append(f"{rel_path}: unknown stage '{rule.stage}'")
         if rule.priority not in VALID_PRIORITIES:
-            errors.append(f"{os.path.relpath(path, index.ROOT)}: invalid priority '{rule.priority}'")
+            errors.append(f"{rel_path}: invalid priority '{rule.priority}'")
         if rule.status not in VALID_STATUS:
-            errors.append(f"{os.path.relpath(path, index.ROOT)}: invalid status '{rule.status}'")
+            errors.append(f"{rel_path}: invalid status '{rule.status}'")
         if rule.id in seen:
             errors.append(f"duplicate rule id '{rule.id}' ({seen[rule.id]} & {path})")
         else:
             seen[rule.id] = path
+        for flt in rule.filters:
+            if flt.get("type") == "text":
+                pat = (flt.get("pattern") or "").strip()
+                if pat:
+                    try:
+                        re.compile(pat)
+                    except re.error as exc:
+                        errors.append(f"{rel_path}: invalid text filter regex: {exc}")
+        for act in rule.actions:
+            if act.get("type") == "check":
+                for key in ("pass_pattern", "fail_pattern"):
+                    pat = (act.get(key) or "").strip()
+                    if pat:
+                        try:
+                            re.compile(pat)
+                        except re.error as exc:
+                            errors.append(f"{rel_path}: invalid {key} regex: {exc}")
+
+    # Cross-rule reference audit: overrides / disables must point to real rule IDs,
+    # and executable_checks must reference registered L3 checkers.
+    try:
+        from checks import CHECKERS as _REGISTERED_CHECKERS
+    except Exception:
+        _REGISTERED_CHECKERS = {}
+    for rel_path, rule in parsed_rules:
+        for ref in rule.overrides:
+            if ref not in seen:
+                errors.append(f"{rel_path}: overrides unknown rule id '{ref}'")
+        for ref in rule.disables:
+            if ref not in seen:
+                errors.append(f"{rel_path}: disables unknown rule id '{ref}'")
+        if _REGISTERED_CHECKERS:
+            for chk_name in rule.all_executable_checks():
+                if chk_name not in _REGISTERED_CHECKERS:
+                    errors.append(f"{rel_path}: unknown executable checker '{chk_name}'")
 
     # index freshness: does _index.json cover exactly the on-disk .mdc files?
     on_disk = {p: True for p in index._discover_files(index.RULES_DIR)}

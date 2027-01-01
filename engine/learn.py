@@ -131,56 +131,115 @@ def _journal(entry: str) -> None:
         fh.write(entry)
 
 
+def _upgrade_priority(cur: str) -> str:
+    """Strengthen priority on a failure lesson without ever downgrading P0."""
+    order = ["P0", "P1", "P2", "P3"]
+    cur = (cur or "P2").upper()
+    if cur not in order:
+        return "P1"
+    idx = order.index(cur)
+    # P0 stays P0; P1 stays P1 (or stays high); P2/P3 rise one notch toward P1.
+    return order[max(0, min(idx, 1) if idx <= 1 else idx - 1)]
+
+
+def _validate_regex(pattern: Optional[str], field_name: str) -> str:
+    import re
+    pat = (pattern or "").strip()
+    if not pat:
+        return ""
+    try:
+        re.compile(pat)
+    except re.error as exc:
+        raise ValueError(f"invalid regex for {field_name}: {exc}") from exc
+    return pat
+
+
 def learn(*, kind: str, stage: str, name: str, evidence: str, domain: str = "cumcm",
           priority: Optional[str] = None, update_id: Optional[str] = None,
-          apply: bool = False) -> dict:
+          apply: bool = False, pass_pattern: Optional[str] = None,
+          fail_pattern: Optional[str] = None) -> dict:
+    if stage not in index.STAGES:
+        raise ValueError(f"unknown stage: {stage!r} (valid: {index.STAGES})")
+    validated_pass = _validate_regex(pass_pattern, "pass_pattern")
+    validated_fail = _validate_regex(fail_pattern, "fail_pattern")
+
     os.makedirs(DRAFTS_DIR, exist_ok=True)
     existing = _find_existing(stage, name, domain)
-    rule_id = update_id or (existing.get("id") if existing else f"{stage}.{_slug(name)}")
-    base_priority = priority or (existing.get("priority") if existing else "P2")
+    base_id = update_id or (existing.get("id") if existing else f"{domain}.{stage}.{_slug(name)}")
+    base_priority = (priority or (existing.get("priority") if existing else "P2")).upper()
     if kind == "failure":
-        base_priority = "P1"  # strengthen on a mistake
+        base_priority = _upgrade_priority(base_priority)
 
     version = (existing.get("version", 1) + 1) if existing else 1
-    target_dir = os.path.join(STAGE_DIR, stage) if apply else DRAFTS_DIR
+    status = "active" if apply else "draft"
+
+    # Never emit a draft with the exact same rule_id as an existing active rule,
+    # otherwise rebuilding _index.json immediately fails gate.audit() on duplicate IDs.
+    if existing and not apply:
+        rule_id = f"{base_id}.draft.v{version}"
+    else:
+        rule_id = base_id
+
+    live_stage_dir = os.path.join(ROOT, "rules", domain, stage)
+    target_dir = live_stage_dir if apply else DRAFTS_DIR
     os.makedirs(target_dir, exist_ok=True)
 
     # If a live rule exists, seed guidance from it so we extend, not replace.
     instruct: List[str] = []
     checks: List[dict] = []
     if existing:
-        live = schema.load(os.path.join(ROOT, existing.get("path", "")))
+        live = schema.load(index.resolve_path(existing.get("path", "")))
         if live:
             instruct = [a.get("bullet") or a.get("message") or "" for a in live.actions if a.get("type") == "instruct"]
-            checks = [a for a in live.actions if a.get("type") == "check"]
+            checks = [dict(a) for a in live.actions if a.get("type") == "check"]
 
     if kind == "success":
         instruct.append(f"[learned] {evidence}")
-        if not checks:
-            checks.append({"pass_pattern": stage, "message": evidence})
+        if validated_pass or validated_fail:
+            chk: dict = {"message": evidence}
+            if validated_pass:
+                chk["pass_pattern"] = validated_pass
+            if validated_fail:
+                chk["fail_pattern"] = validated_fail
+            checks.append(chk)
     else:  # failure
-        checks.append({"fail_pattern": evidence[:60],
-                       "message": f"违反: {evidence}"})
+        if validated_fail or validated_pass:
+            chk = {"message": f"违反: {evidence}"}
+            if validated_pass:
+                chk["pass_pattern"] = validated_pass
+            if validated_fail:
+                chk["fail_pattern"] = validated_fail
+            checks.append(chk)
+        else:
+            # Avoid injecting raw unescaped prose as a brittle regex; record as an
+            # explicit human-readable reminder until a vetted pattern/L3 check is added.
+            checks.append({"message": f"违反: {evidence}"})
         if instruct:
             instruct[0] += "\n[强化] " + evidence
         else:
             instruct.append(f"[强化] {evidence}")
 
     # File name collisions: a generated lesson could clash with an existing draft.
-    target = os.path.join(target_dir, f"{rule_id}.mdc")
-    i = 1
-    while os.path.exists(target) and not apply:
-        target = os.path.join(target_dir, f"{rule_id}.{i}.mdc")
-        i += 1
+    if apply and existing and existing.get("path"):
+        target = index.resolve_path(existing["path"])
+    else:
+        target = os.path.join(target_dir, f"{rule_id}.mdc")
+        i = 1
+        while os.path.exists(target) and not apply:
+            rule_id = f"{base_id}.draft.v{version}.{i}"
+            target = os.path.join(target_dir, f"{rule_id}.mdc")
+            i += 1
 
+    source = f"learned:{kind}:supersedes:{base_id}" if (existing and not apply) else f"learned:{kind}"
     summary = f"[{kind}] {name}: {evidence}" if kind == "failure" else f"{name}: {evidence}"
     mdc = render_mdc(
         name=rule_id, title=name, summary=summary,
         stage=stage, domain=domain,
         priority=base_priority if base_priority in ("P0", "P1", "P2", "P3") else "P2",
-        version=version, source=f"learned:{kind}", tags=[domain, stage, "learned"],
-        context="本规则由自学习循环生成；请人工/代理复核后决定是否 promote 到正式区。",
-        instruct=instruct, checks=checks, status="draft",
+        version=version, source=source, tags=[domain, stage, "learned"],
+        context="本规则由自学习循环生成；请人工/代理复核后决定是否 promote 到正式区。"
+        if not apply else "本规则已通过复核并应用到正式区。",
+        instruct=instruct, checks=checks, status=status,
     )
     with open(target, "w", encoding="utf-8") as fh:
         fh.write(mdc)
@@ -190,12 +249,14 @@ def learn(*, kind: str, stage: str, name: str, evidence: str, domain: str = "cum
         f"- stage: {stage}  domain: {domain}\n"
         f"- name: {name}\n"
         f"- evidence: {evidence}\n"
+        f"- status: {status}  priority: {base_priority}\n"
         f"- action: {'update(linked=' + (existing.get('id') if existing else '-') + ')' if existing else 'new'}\n"
         f"- wrote: {os.path.relpath(target, ROOT)}\n"
     )
     _journal(entry)
 
     return {"kind": kind, "rule_id": rule_id, "path": target, "version": version,
+            "status": status, "priority": base_priority,
             "existing": existing.get("id") if existing else None, "applied": apply}
 
 
@@ -208,7 +269,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--domain", default="cumcm")
     p.add_argument("--priority", default=None, choices=["P0", "P1", "P2", "P3"])
     p.add_argument("--update", default=None, help="existing rule id to extend")
-    p.add_argument("--apply", action="store_true", help="write to live stage folder (default: drafts)")
+    p.add_argument("--pass-pattern", default=None, help="optional validated regex for pass_pattern")
+    p.add_argument("--fail-pattern", default=None, help="optional validated regex for fail_pattern")
+    p.add_argument("--apply", action="store_true", help="write to live stage folder with status=active (default: drafts)")
     args = p.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         try:
@@ -216,8 +279,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         except Exception:
             pass
     r = learn(kind=args.type, stage=args.stage, name=args.name, evidence=args.evidence,
-              domain=args.domain, priority=args.priority, update_id=args.update, apply=args.apply)
-    print(f"[learn] wrote {r['path']} (v{r['version']}, applied={r['applied']})")
+              domain=args.domain, priority=args.priority, update_id=args.update,
+              apply=args.apply, pass_pattern=args.pass_pattern, fail_pattern=args.fail_pattern)
+    print(f"[learn] wrote {r['path']} (v{r['version']}, status={r['status']}, priority={r['priority']}, applied={r['applied']})")
     if r["existing"]:
         print(f"[learn] linked to existing rule {r['existing']}")
     return 0

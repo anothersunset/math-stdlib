@@ -43,8 +43,17 @@ class TestMcpHandler(unittest.TestCase):
 
     def test_check_applicability_all_checkers(self) -> None:
         r = _inner(self.mcp.hand_check_applicability({"input": {"weights": [1.0]}}))
-        self.assertEqual(set(r["decisions"]), {"weights_sum", "probabilities_sum", "scores_range", "residual_whiteness"})
+        expected = {
+            "weights_sum", "probabilities_sum", "scores_range", "residual_whiteness",
+            "ahp_consistency", "optimization_feasibility", "cv_leakage_and_metrics",
+            "network_metrics", "sensitivity_completeness",
+            "verify_paper_numbers", "mcm_tex_compliance", "pdf_limits", "figure_quality",
+        }
+        self.assertEqual(set(r["decisions"]), expected)
+        self.assertTrue(r["decisions"]["weights_sum"]["applicable"])
         self.assertFalse(r["decisions"]["probabilities_sum"]["applicable"])
+        self.assertFalse(r["decisions"]["ahp_consistency"]["applicable"])
+        self.assertFalse(r["decisions"]["figure_quality"]["applicable"])
 
     def test_run_executable_check_pass(self) -> None:
         r = _inner(self.mcp.hand_run_executable_check(
@@ -56,6 +65,47 @@ class TestMcpHandler(unittest.TestCase):
     def test_run_executable_check_error(self) -> None:
         r = _inner(self.mcp.hand_run_executable_check({"checker": "nope", "input": {}}))
         self.assertEqual(r["status"], "error")
+
+    def test_new_mcm_mcp_tools_registered_and_working(self) -> None:
+        names = [t["name"] for t in self.mcp._tools_list()]
+        for tool_name in ("verify_paper_numbers", "check_mcm_compliance",
+                          "get_checkpoint_card", "evaluate_checkpoint",
+                          "get_judge_rubric", "score_mcm_report"):
+            self.assertIn(tool_name, names)
+
+        card = _inner(self.mcp.hand_get_checkpoint_card({"checkpoint": "CP1", "track": "C"}))
+        self.assertEqual(card["checkpoint"], "CP1")
+        self.assertIn("cv_leakage_and_metrics", card["recommended_l3_checks"])
+
+        prov = _inner(self.mcp.hand_verify_paper_numbers({
+            "metrics": {"rmse": 1.82},
+            "paper_text": "Our enhanced model achieves RMSE = 1.82 on the held-out test set.",
+            "claims": [{"key": "rmse", "paper_value": 1.82}],
+        }))
+        self.assertEqual(prov["status"], "pass")
+
+        comp = _inner(self.mcp.hand_check_mcm_compliance({"page_count": 26}))
+        self.assertEqual(comp["status"], "fail")
+        self.assertEqual(comp["results"]["pdf_limits"]["status"], "fail")
+
+        fig_bad = _inner(self.mcp.hand_check_mcm_compliance({
+            "script_text": "import matplotlib.pyplot as plt\nplt.imshow([[1]], cmap='jet')\nplt.savefig('out.png')\n",
+        }))
+        self.assertEqual(fig_bad["status"], "fail")
+        self.assertEqual(fig_bad["results"]["figure_quality"]["status"], "fail")
+
+        rubric = _inner(self.mcp.hand_get_judge_rubric({"track": "E", "mode": "single", "require_memo": True}))
+        self.assertEqual(rubric["hard_veto_cap"], 54.0)
+        self.assertIn("Non-Technical Policy Memo", rubric["blind_judge_prompt"])
+
+        dims = {d["id"]: {"score": 3.5, "evidence": f"Evidence for {d['id']}"} for d in rubric["dimensions"]}
+        scored = _inner(self.mcp.hand_score_mcm_report({
+            "report": {"track": "E", "dimensions": dims},
+            "cp3_result": {"status": "blocked", "blocking_issues": ["26 pages > 25"]},
+        }))
+        self.assertTrue(scored["veto_triggered"])
+        self.assertEqual(scored["effective_score_0_100"], 54.0)
+        self.assertEqual(scored["effective_award_tier"]["id"], "S")
 
     def test_run_stage_audit_returns_audit_snippet(self) -> None:
         r = _inner(self.mcp.hand_run_stage_audit(

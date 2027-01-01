@@ -1,0 +1,41 @@
+---
+description: Identify concrete model strengths backed by metrics AND honest structural limitations paired with specific technical mitigations.
+globs: *.py,*.tex,*.md
+---
+
+# Honest Strengths, Weaknesses & Model Scope Boundaries
+
+Generic weaknesses ('more data would help') waste space; pinpoint which assumption breaks under which regime and how to extend the model.
+
+<rule>
+name: core.optimality.0002
+description: Identify concrete model strengths backed by metrics AND honest structural limitations paired with specific technical mitigations.
+status: active
+domain: core
+stage: optimality
+priority: P1
+version: 1
+scope: always
+source: mcm_rubric_core
+filters:
+  - type: event
+    pattern: optimality
+actions:
+  - type: instruct
+    bullet: |
+      Write 3-4 specific Strengths tied directly to validated features (e.g., leak-free conformal bounds, exact MILP gap < 1%, multi-stakeholder Pareto transparency).
+  - type: instruct
+    bullet: |
+      Write 3-4 honest, non-trivial Weaknesses tied to explicit model assumptions (e.g., static transition rates ignoring climate tipping points, linear congestion proxy) and pair each with a concrete Extension/Mitigation.
+  - type: instruct
+    bullet: |
+      State the exact applicability boundary (data regime, horizon, or parameter threshold) beyond which the model should be recalibrated.
+  - type: check
+    message: Pair each named weakness with the specific assumption causing it and a concrete modeling extension.
+examples:
+  - bad: |
+      Weakness: The data has some noise and our model could be improved in the future.
+    good: |
+      Weakness: Our System Dynamics model assumes constant adoption elasticity; if policy subsidies shift consumer behavior nonlinearly, coupling a discrete-choice Logit submodel would capture regime switches.
+tags: [core, optimality, strengths, weaknesses, boundaries]
+</rule>

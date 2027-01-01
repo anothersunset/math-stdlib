@@ -14,8 +14,8 @@ status: active
 domain: cumcm
 stage: verify
 priority: P0
-version: 1
-source: 华数杯_稳定性
+version: 2
+source: extracted_cumcm/CUMCM解题方法与经验全集/3_官方模板指南/20260826T2352-huashubei-review-lessons.md
 filters:
   - type: event
     pattern: verify
@@ -24,10 +24,10 @@ filters:
 actions:
   - type: instruct
     bullet: |
-      至少运行5-10组独立种子，报告best/median/worst或区间；必要时补多起点、多预算、时间-质量曲线。
+      随机/启发式算法须固定种子列表以保证可复现，但不能只跑单个固定种子：至少运行5-10组独立种子，报告best/median/worst或区间；必要时补多起点、多预算、时间-质量曲线。
   - type: check
-    pass_pattern: 种子|seed.*(5|10)|best.*median.*worst
-    fail_pattern: 固定.?seed|单次运行.*(结果|最优)
-    message: 至少多组种子并给波动区间。
+    pass_pattern: (多组|独立|[5-9]|1[0-9]).{0,6}(种子|seed)|best.*median.*worst|均值.{0,4}(标准差|±)
+    fail_pattern: (仅|只).{0,6}(固定|单[一]?|1个?).{0,4}(种子|seed)|固定.?seed.{0,10}(跑一次|单次|仅一次|即可)|单次运行.{0,6}(结果|最优)
+    message: 固定种子仅证可复现；随机/启发式算法至少须多组独立种子并报告波动区间。
 tags: [cumcm, verify, stability, seeds]
 </rule>

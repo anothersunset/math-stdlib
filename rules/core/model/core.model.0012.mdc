@@ -1,0 +1,43 @@
+---
+description: Formulate clean LP/MILP models with explicit sets, decision variables, linear objective, tight Big-M bounds, and verified feasibility + MIP gap.
+globs: *.py,*.tex,*.md
+---
+
+# Linear & Mixed-Integer Linear Programming (LP / MILP)
+
+LP/MILP is the backbone of ICM D operations research; exact solvers (PuLP/HiGHS/SciPy MILP/OR-Tools) provide provable optimality or tight bounds.
+
+<rule>
+name: core.model.0012
+description: Formulate clean LP/MILP models with explicit sets, decision variables, linear objective, tight Big-M bounds, and verified feasibility + MIP gap.
+status: active
+domain: core
+stage: model
+priority: P1
+version: 1
+scope: on_demand
+tracks: [D, B]
+executable_checks: [optimization_feasibility]
+source: icm_track_d_or
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      Write the canonical mathematical formulation cleanly: Sets/Indices -> Parameters (with units) -> Decision Variables (continuous/integer/binary) -> Objective -> Grouped Constraints (with physical meaning).
+  - type: instruct
+    bullet: |
+      Tighten Big-M constants using problem-specific upper bounds (never arbitrary M=1e9 that causes numerical instability) and linearize products/abs values explicitly.
+  - type: instruct
+    bullet: |
+      Verify every returned solution independently via `optimization_feasibility` (all constraints, integer integrality, and optimality gap against LP relaxation/dual bound).
+  - type: check
+    message: Verify constraints, integrality, and optimality gap via optimization_feasibility.
+examples:
+  - bad: |
+      We set M=1e9 in PuLP and reported the solver output without checking constraints.
+    good: |
+      Using tight M_i = cap_i, HiGHS solved the 420-variable MILP to 0.4% MIP gap in 3.2s; independent optimization_feasibility verified max constraint violation = 0.0 and 100% integrality.
+tags: [core, model, lp, milp, ilp, optimization, or]
+</rule>

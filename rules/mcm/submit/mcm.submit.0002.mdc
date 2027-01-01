@@ -1,0 +1,43 @@
+---
+description: Include an honest, structured 'Report on Use of AI' at the end of the PDF (kept inside our strict <= 25 total page cap) documenting tools, prompts, outputs, and human verification.
+globs: *.py,*.tex,*.md
+---
+
+# COMAP Report on Use of AI (Within Strict 25-Page Budget)
+
+COMAP's AI Use Policy requires transparent disclosure whenever LLMs/AI tools assist with brainstorming, coding, or editing; hidden AI usage violates contest ethics.
+
+<rule>
+name: mcm.submit.0002
+description: Include an honest, structured 'Report on Use of AI' at the end of the PDF (kept inside our strict <= 25 total page cap) documenting tools, prompts, outputs, and human verification.
+status: active
+domain: mcm
+stage: submit
+priority: P0
+version: 1
+scope: always
+checkpoint: CP3
+executable_checks: [mcm_tex_compliance]
+source: comap_ai_use_policy
+filters:
+  - type: event
+    pattern: submit
+actions:
+  - type: instruct
+    bullet: |
+      Verify the latest official COMAP AI Use Policy wording on competition day, and include a clearly titled `Report on Use of AI` section at the end of the paper (budgeted inside our strict <= 25 total PDF pages).
+  - type: instruct
+    bullet: |
+      Document concretely: (1) Tool name & model version (e.g., Claude / Gemini / Codex), (2) Specific tasks used for (code scaffolding, debugging, grammar editing, literature search), (3) Representative prompt & summary of output, (4) Exact human review, mathematical verification, and modifications performed by the team.
+  - type: instruct
+    bullet: |
+      Never fabricate citations suggested by an AI—verify every single bibliography entry (authors, title, venue, year, DOI/URL) against a real source.
+  - type: check
+    message: Report on Use of AI must be present (checked by mcm_tex_compliance), accurate, cite verified references, and fit within <= 25 total pages.
+examples:
+  - bad: |
+      Omitted AI disclosure or wrote one vague sentence 'We used ChatGPT for help.'
+    good: |
+      Structured 1-page `Report on Use of AI` table detailing tool/version, stage, prompt summary, and human L3 verification/edits, fitting cleanly as Page 24 of 24.
+tags: [mcm, submit, ai_report, ethics, comap]
+</rule>

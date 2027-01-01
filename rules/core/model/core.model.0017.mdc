@@ -1,0 +1,43 @@
+---
+description: Formulate VRP/scheduling with explicit subtour elimination / precedence constraints or Bellman DP states, always benchmarked against a baseline.
+globs: *.py,*.tex,*.md
+---
+
+# Vehicle Routing, Scheduling & Dynamic Programming (VRP / DP)
+
+Routing and scheduling models frequently fail on missing subtour-elimination constraints or undocumented state-space truncation.
+
+<rule>
+name: core.model.0017
+description: Formulate VRP/scheduling with explicit subtour elimination / precedence constraints or Bellman DP states, always benchmarked against a baseline.
+status: active
+domain: core
+stage: model
+priority: P2
+version: 1
+scope: on_demand
+tracks: [D, B]
+executable_checks: [optimization_feasibility]
+source: core_combinatorial_or
+filters:
+  - type: event
+    pattern: model
+actions:
+  - type: instruct
+    bullet: |
+      For VRP/TSP, include explicit subtour-elimination constraints (MTZ or DFJ cuts), capacity, and time-window feasibility, verifying every route independently via `optimization_feasibility`.
+  - type: instruct
+    bullet: |
+      For Dynamic Programming, define Stage, State, Action, Transition, Reward, Boundary Condition, and confirm the principle of optimality (Markov / no-aftereffect property).
+  - type: instruct
+    bullet: |
+      When scaling beyond exact solver limits, pair an exact small-instance benchmark (showing heuristic gap < 2-5%) with a well-tuned metaheuristic (LNS/OR-Tools) for the full instance.
+  - type: check
+    message: Verify route/schedule feasibility with optimization_feasibility and report gap vs exact small-scale or lower bound.
+examples:
+  - bad: |
+      Our TSP ILP produced two disconnected loops, which we manually stitched together.
+    good: |
+      Adding MTZ subtour constraints eliminated disjoint cycles; on 15-node testbeds our ALNS matched exact MILP within 1.1% gap while solving the 120-node instance in 14s.
+tags: [core, model, vrp, scheduling, dp, routing, optimization]
+</rule>

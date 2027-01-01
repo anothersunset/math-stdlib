@@ -1,0 +1,89 @@
+% 2027 MCM/ICM Generic LaTeX Template Skeleton based on mcmthesis (v6.3.3)
+% Install via: tlmgr install mcmthesis (or Overleaf "Open as Template")
+% Note: Verify exact ReportAiUse signature against your installed mcmthesis-demo.tex
+%       and confirm the Summary Sheet header year displays 2027 after compilation.
+\documentclass{mcmthesis}
+
+% 核心参数配置：开赛后替换 tcn（队伍控制号）与 problem（选题字母）
+\mcmsetup{
+    CTeX = false,           % 纯英文美赛保持 false；使用老旧 CTeX 套装才改 true
+    tcn = 2700000,          % 替换为你的 2027 年队伍控制号
+    problem = A,            % 替换为 A/B/C/D/E/F
+    sheet = true,           % 输出第 1 页 Summary Sheet
+    titleinsheet = true,    % 在摘要页显示论文标题
+    keywordsinsheet = true, % 在摘要页显示关键词
+    titlepage = false,      % 强烈建议设为 false，避免额外占用 1 页独立封面
+    abstract = false        % 配合 titlepage = false 使用
+}
+
+% Times New Roman 风格正文与数学字体（mcmthesis 默认字号已为 12pt）
+% 注意：mcmthesis.cls 已预加载 hyperref，请勿重复 \usepackage{hyperref}，改用 \hypersetup{...}
+\usepackage{newtxtext,newtxmath}
+\usepackage{booktabs}       % 学术三线表宏包
+
+\title{A Concise and Informative Title for Your 2027 MCM/ICM Paper}
+\author{\small Team \#2700000} % 严格匿名，严禁出现姓名与学校
+\date{\today}
+
+\begin{document}
+
+% ==================== 第 1 页：Summary Sheet ====================
+\begin{abstract}
+% 此处撰写 300-400 词自洽摘要（建议全文完成后最后定稿），严格控制在单页内
+\end{abstract}
+
+\begin{keywords}
+Mathematical Modeling; Sensitivity Analysis; Optimization
+\end{keywords}
+
+\maketitle
+
+% ==================== 第 2 页起：目录与正文（严格 <= 25 页） ====================
+\tableofcontents
+\newpage
+
+\section{Introduction}
+\subsection{Problem Background}
+\subsection{Restatement of the Problem}
+\subsection{Our Work}
+
+\section{Assumptions and Justifications}
+\section{Notations}
+
+\section{Model 1: Core Formulation and Solution}
+% 如正文引用 AI 工具，可使用 \AIcite{AI1} 并在参考文献中正式著录
+
+\section{Sensitivity Analysis}
+\section{Strengths and Weaknesses}
+
+% ==================== 可选：题面要求的备忘录/信件（计入 25 页） ====================
+\begin{memo}[Memorandum]
+\memoto{Decision Makers / General Manager}
+\memofrom{Team \#2700000} % 严禁出现个人与机构信息
+\memosubject{Strategic Recommendations}
+\memodate{February 1, 2027}
+% 备忘录正文内容...
+\end{memo}
+
+% ==================== 参考文献与附录（计入 25 页） ====================
+\begin{thebibliography}{99}
+\bibitem{ref1} Author, Title, Journal, Year.
+\end{thebibliography}
+
+\begin{appendices}
+\section{Core Algorithm Implementation}
+% 可使用 \lstinputlisting[language=Python]{code/model.py} 插入高亮代码
+\end{appendices}
+
+% ==================== 第 25 页红线之后：AI 使用报告（不计入 25 页） ====================
+% \AImatter 会锁定 \label{LastPage} 并切换至 aimain 页眉，确保正文总页数不含 AI 报告
+\AImatter
+% 注：ReportAiUse 的参数用法（是否带 {99}）请与所下载 mcmthesis-demo.tex 保持一致
+\begin{ReportAiUse}{99}
+\bibitem{AI1}
+OpenAI ChatGPT (Version Date, Model Name)\\
+\textbf{Query:} <insert the exact wording you input into the AI tool>\\
+\textbf{Output:} <insert the complete output from the AI tool>
+\end{ReportAiUse}
+
+\end{document}

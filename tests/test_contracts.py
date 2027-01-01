@@ -10,7 +10,7 @@ import json
 import os
 import unittest
 
-from jsonschema import Draft202012Validator, RefResolver
+from tests._schema_validator import make_validator
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTRACTS = os.path.join(ROOT, "specs", "contracts")
@@ -39,10 +39,14 @@ VALID_EVIDENCE = {
 
 class TestEvidenceContract(unittest.TestCase):
     def setUp(self) -> None:
-        self.v = Draft202012Validator(_load("evidence.schema.json"))
+        self.v = make_validator(_load("evidence.schema.json"))
 
     def test_valid_evidence_passes(self) -> None:
         self.v.validate(VALID_EVIDENCE)
+
+    def test_multi_domain_rule_ids_pass(self) -> None:
+        for rid in ("core.verify.0001", "mcm.submit.0001", "cumcm.verify.0033"):
+            self.v.validate(dict(VALID_EVIDENCE, rule_id=rid))
 
     def test_minimal_valid_passes(self) -> None:
         self.v.validate(
@@ -74,9 +78,7 @@ class TestResultContract(unittest.TestCase):
     def setUp(self) -> None:
         ev = _load("evidence.schema.json")
         self.schema = _load("result.schema.json")
-        store = {EVIDENCE_URL: ev}
-        resolver = RefResolver(base_uri="", referrer=self.schema, store=store)
-        self.v = Draft202012Validator(self.schema, resolver=resolver)
+        self.v = make_validator(self.schema, store={EVIDENCE_URL: ev})
 
     def test_valid_result_passes(self) -> None:
         sample = {

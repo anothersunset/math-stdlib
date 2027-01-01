@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schema_version": 1,
+  "title": "MCM/ICM Paper Quality & Accuracy Judge Rubric (Tracks C / D / E)",
+  "description": "COMAP-aligned 7-dimension judging rubric paired with 5 falsifiable accuracy criteria and Layer-1 hard-veto capping (effective score capped at 54.0 / S-tier whenever any hard L3/CP3 gate fails).",
+  "hard_veto_cap": 54.0,
+  "scale": {
+    "0": "absent or broken",
+    "1": "weak (major gaps or vague assertions)",
+    "2": "acceptable (H-level baseline completeness)",
+    "3": "strong (M-level rigor, evolution, and visual clarity)",
+    "4": "excellent (F/O-level insight, polish, and defensible verification)"
+  },
+  "award_tiers": [
+    { "id": "O", "label": "Outstanding Winner (O)", "min_score": 93.0 },
+    { "id": "F", "label": "Finalist (F)", "min_score": 85.0 },
+    { "id": "M", "label": "Meritorious (M)", "min_score": 73.0 },
+    { "id": "H", "label": "Honorable Mention (H)", "min_score": 55.0 },
+    { "id": "S", "label": "Unsuccessful / Successful Participant (S)", "min_score": 0.0 }
+  ],
+  "dimensions": [
+    {
+      "id": "summary_sheet",
+      "name": "Page-1 Summary Sheet (Triage Hook)",
+      "weight": 0.20,
+      "stage": "write",
+      "linked_rules": ["mcm.write.0001"],
+      "description": "Specific memorable title; fills 85-95% of Page 1 with zero spillover; names exact methods + quantified headline results per task + sensitivity highlights + strengths/memo preview + keywords.",
+      "anchors": {
+        "0": "Missing summary sheet or zero quantitative results.",
+        "1": "Vague teaser ('we build a model and get good results') or spills onto Page 2.",
+        "2": "Covers methods and core results on Page 1, but generic title or missing sensitivity/keywords.",
+        "3": "Self-contained Page-1 executive brief with concrete methods, numbers, sensitivity, and keywords.",
+        "4": "Magnetic specific title, crisp 85-95% visual balance, bolded numerical takeaways per task reconciled with metrics.json, compelling triage hook."
+      }
+    },
+    {
+      "id": "framing_and_architecture",
+      "name": "Problem Framing, Justified Assumptions & Model Overview Flowchart",
+      "weight": 0.15,
+      "stage": "model",
+      "linked_rules": ["core.read_prob.0001", "mcm.model.0001", "mcm.model.0002"],
+      "description": "Faithful decomposition of all sub-questions; every assumption paired with explicit data/mechanism Justification; complete Nomenclature table with units; clear 1-glance vector Model Overview Flowchart.",
+      "anchors": {
+        "0": "Misreads prompt requirements or lacks assumptions/nomenclature.",
+        "1": "Lists arbitrary assumptions without justifications; no overview schematic.",
+        "2": "Faithful restatement, justified assumptions, and nomenclature table, but weak or generic flowchart.",
+        "3": "Strong decomposition, defensible justifications (noting where relaxed), clean unit-verified nomenclature, and concrete flowchart.",
+        "4": "Judge understands the full multi-stage system in 2 minutes from the vector Model Overview Flowchart + rock-solid justified assumptions."
+      }
+    },
+    {
+      "id": "modeling_evolution",
+      "name": "Modeling Depth & Evolution (Baseline -> Enhanced)",
+      "weight": 0.20,
+      "stage": "model",
+      "linked_rules": ["core.model.0001", "core.model.0002"],
+      "description": "Compares >= 2 candidate model families with principled selection rationale; progresses from interpretable Baseline -> diagnosed weakness -> Enhanced/Coupled Model with quantified gain; mathematically sound, dimensionally consistent equations.",
+      "anchors": {
+        "0": "Incorrect or purely hand-wavy model formulation.",
+        "1": "Drops one arbitrary model without candidate comparison or rationale.",
+        "2": "Sound single/multi-part formulation with brief selection rationale.",
+        "3": "Compares >= 2 families, cleanly evolves Baseline -> Enhanced with quantified improvement table.",
+        "4": "Original, tightly coupled architecture where each upgrade resolves a diagnosed baseline defect with crisp mathematical elegance and verified gain."
+      }
+    },
+    {
+      "id": "rigor_and_accuracy",
+      "name": "Solution Rigor & Result Accuracy (L3 + 5 Falsifiable Criteria)",
+      "weight": 0.15,
+      "stage": "verify",
+      "linked_rules": ["core.solve.0001", "core.verify.0001", "core.verify.0002", "core.verify.0004", "core.optimality.0001"],
+      "description": "All applicable L3 checks pass; zero data/constraint/consistency defects; passes 5 falsifiable accuracy criteria (units/magnitude sanity, limiting cases, independent cross-check, out-of-sample/calibration, historical backtest); evidence-graded optimality claims.",
+      "anchors": {
+        "0": "Fabricated verification claims, broken math/units, or severe leakage/infeasibility.",
+        "1": "Assertions without executed code logs, cross-checks, or baseline benchmarks.",
+        "2": "Correct solver implementation and basic verification, minor gaps in independent cross-check or claim grading.",
+        "3": "Reproducible metrics.json provenance, passing L3 checks, independent cross-check, and disciplined evidence-graded claims.",
+        "4": "Bulletproof accuracy: exact single-source provenance, independent dual-method cross-check, limiting-case proof, calibrated out-of-sample validation, and tight bounds."
+      }
+    },
+    {
+      "id": "verification_and_uplift",
+      "name": "Sensitivity, Robustness & Track O-Award Uplift",
+      "weight": 0.15,
+      "stage": "verify",
+      "linked_rules": ["core.verify.0003", "core.model.0008", "core.model.0009", "core.model.0016", "core.model.0022"],
+      "description": "Real multi-parameter (>= 2), multi-level (>= 3) sensitivity with tipping-point thresholds AND track-specific O-award uplift (C: uncertainty intervals + SHAP/ablation; D: random vs targeted attack resilience + Pareto; E: multi-decade dynamic policy simulation + stakeholder trade-offs).",
+      "anchors": {
+        "0": "No sensitivity analysis or fabricated constant sweeps.",
+        "1": "Single-parameter toy perturbation or qualitative 'model is stable' claim.",
+        "2": "Valid multi-parameter sensitivity table/plot, but lacks tipping points or track uplift.",
+        "3": "Quantified multi-parameter sensitivity with tipping points plus strong track-specific uplift analysis.",
+        "4": "Exemplary stress-testing (tipping thresholds + regime robustness) paired with standout C/D/E uplift that transforms numbers into deep domain insight."
+      }
+    },
+    {
+      "id": "writing_visuals_memo",
+      "name": "Academic English, Visual Storytelling & Policy Memo",
+      "weight": 0.10,
+      "stage": "write",
+      "linked_rules": ["mcm.write.0002", "mcm.write.0003", "mcm.write.0005", "mcm.typeset.0002"],
+      "description": "Zero AI-slop clichés; concise conclusion-first English; 1:1 print-width colorblind-safe vector figures verified by L3 figure_quality + 6-point Visual QA with self-contained captions and Observation->Mechanism->Decision prose; crisp non-technical Policy Memo when required.",
+      "anchors": {
+        "0": "Heavy LLM buzzword filler, unreadable raster screenshots, or unreferenced figures.",
+        "1": "Verbose prose, decorative 'as shown in Fig X' references, or equation-heavy unreadable memo.",
+        "2": "Clear English and readable plots, minor style/caption redundancy.",
+        "3": "Crisp anti-AI-slop prose, unified vector figures with analytical loops, strong stakeholder memo.",
+        "4": "Publication-caliber storytelling where scanning figures + captions tells the whole story; executive memo ready to hand directly to real decision makers."
+      }
+    },
+    {
+      "id": "reflection_and_compliance",
+      "name": "Honest Strengths/Weaknesses, LaTeX Polish & Strict <= 25p Compliance",
+      "weight": 0.05,
+      "stage": "submit",
+      "linked_rules": ["core.optimality.0002", "mcm.typeset.0001", "mcm.typeset.0003", "mcm.submit.0001", "mcm.submit.0002"],
+      "description": "Assumption-linked Strengths/Weaknesses + concrete extensions; Page-2 TOC, booktabs tables, zero broken refs/TODOs, strict anonymity, complete COMAP Report on Use of AI, strict <= 25 total PDF pages (any hard compliance breach also triggers Layer-1 veto).",
+      "anchors": {
+        "0": "Exceeds 25 pages, anonymity leak, missing AI report, or missing reflection.",
+        "1": "Generic weaknesses ('more data helps') or noticeable LaTeX/table formatting flaws.",
+        "2": "Clean <= 25p layout, anonymous, AI report present, basic strengths/weaknesses.",
+        "3": "Assumption-specific weaknesses + extensions, polished LaTeX/booktabs/TOC, verified AI report.",
+        "4": "Flawless 24-25p typesetting, insightful boundary analysis with concrete modeling extensions, spotless audit trail."
+      }
+    }
+  ],
+  "accuracy_criteria": [
+    {
+      "id": "units_and_magnitude",
+      "name": "Order-of-Magnitude & Physical Units Sanity",
+      "description": "Every headline result matches physical units, sign conventions, and real-world magnitude bounds (no 3x formula scale errors or impossible negative counts)."
+    },
+    {
+      "id": "limiting_cases",
+      "name": "Degenerate & Limiting-Case Behavior",
+      "description": "Under extreme or zero inputs (zero demand, zero tax, identical alternatives, tiny N), equations and code reduce to known analytical or trivially verifiable limits."
+    },
+    {
+      "id": "independent_cross_check",
+      "name": "Independent Path Cross-Check",
+      "description": "Core results agree with an independent algorithm/formulation that does NOT share the main solver's core logic (e.g., Ridge vs GBDT trend, MILP vs heuristic on small N, TOPSIS vs GRA Spearman rho >= 0.85)."
+    },
+    {
+      "id": "oos_and_calibration",
+      "name": "Out-of-Sample Generalization & Uncertainty Calibration",
+      "description": "Holdout/temporal metrics beat a simple baseline with zero leakage, nominal 90% prediction intervals cover ~85-95% empirically, and multi-seed stochastic runs report tight IQR."
+    },
+    {
+      "id": "historical_backtest",
+      "name": "Historical Reality Check / Backtesting",
+      "description": "When evaluated on known past periods or historical shocks in the dataset, the model reproduces real empirical turning points without post-hoc fudging."
+    }
+  ],
+  "track_uplift_criteria": {
+    "C": {
+      "label": "MCM Track C (Data Insights)",
+      "required_l3": ["cv_leakage_and_metrics", "sensitivity_completeness"],
+      "optional_l3": ["residual_whiteness"],
+      "uplift_checklist": [
+        "Strict chronological/group split with zero preprocessing leakage",
+        "Uncertainty quantification (Conformal / Bootstrap / Quantile intervals) with empirical holdout coverage",
+        "SHAP feature attribution + controlled feature-group ablation table",
+        "Causal or counterfactual insight translating statistical drivers into action"
+      ]
+    },
+    "D": {
+      "label": "ICM Track D (Operations Research / Network Science)",
+      "required_l3": ["optimization_feasibility", "sensitivity_completeness"],
+      "optional_l3": ["network_metrics"],
+      "uplift_checklist": [
+        "Exact/analytical baseline or LP relaxation lower bound quantifying optimality gap",
+        "Network resilience stress-test: random failures vs targeted centrality attacks & cascading load curve",
+        "Multi-objective Pareto front with annotated knee point and marginal trade-off slope",
+        "Zero constraint/integrality violations verified independently"
+      ]
+    },
+    "E": {
+      "label": "ICM Track E (Sustainability)",
+      "required_l3": ["weights_sum", "scores_range", "sensitivity_completeness"],
+      "optional_l3": ["ahp_consistency"],
+      "uplift_checklist": [
+        "Non-overlapping 3-tier sustainability hierarchy with collinearity screening",
+        "Principled subjective-objective combined weighting (AHP CR < 0.10 + Entropy/CRITIC) with fusion lambda sensitivity & GRA cross-check",
+        "Dynamic 10-30 year Policy/Scenario Simulation (BAU vs Conservation vs Growth vs Balanced) + multi-stakeholder trade-off matrix",
+        "1-page non-technical Executive Policy Memo free of heavy formulas"
+      ]
+    }
+  }
+}

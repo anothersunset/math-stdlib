@@ -141,7 +141,59 @@ class TestLearn(unittest.TestCase):
             parsed = schema.load(r["path"])
             self.assertIsNotNone(parsed)
             self.assertEqual(parsed.status, "draft")
+            self.assertTrue(r["rule_id"].startswith("cumcm.verify."))
         finally:
+            learn.DRAFTS_DIR = old_drafts
+            learn.LOG_DIR = old_log
+
+    def test_learn_failure_preserves_p0_and_avoids_duplicate_id(self):
+        import tempfile
+        out_dir = tempfile.mkdtemp()
+        log_dir = tempfile.mkdtemp()
+        old_drafts = learn.DRAFTS_DIR
+        old_log = learn.LOG_DIR
+        learn.DRAFTS_DIR = out_dir
+        learn.LOG_DIR = log_dir
+        try:
+            r = learn.learn(kind="failure", stage="verify", name="校验-不共享逻辑",
+                            evidence="用主代码复用校验导致漏检（未独立实现）", domain="cumcm")
+            self.assertEqual(r["priority"], "P0")
+            self.assertEqual(r["status"], "draft")
+            self.assertNotEqual(r["rule_id"], r["existing"])
+            self.assertIn(".draft.", r["rule_id"])
+            parsed = schema.load(r["path"])
+            self.assertIsNotNone(parsed)
+            self.assertEqual(parsed.priority, "P0")
+            # Raw prose with parentheses must NOT be injected into fail_pattern
+            checks = [a for a in parsed.actions if a.get("type") == "check"]
+            self.assertFalse(any("用主代码复用校验" in (c.get("fail_pattern") or "") for c in checks))
+        finally:
+            learn.DRAFTS_DIR = old_drafts
+            learn.LOG_DIR = old_log
+
+    def test_learn_apply_writes_active_status_and_rejects_bad_regex(self):
+        import tempfile
+        tmp_root = tempfile.mkdtemp()
+        old_root = learn.ROOT
+        old_drafts = learn.DRAFTS_DIR
+        old_log = learn.LOG_DIR
+        learn.ROOT = tmp_root
+        learn.DRAFTS_DIR = os.path.join(tmp_root, "rules", "_drafts")
+        learn.LOG_DIR = os.path.join(tmp_root, "logs", "learn")
+        try:
+            with self.assertRaises(ValueError):
+                learn.learn(kind="failure", stage="verify", name="坏正则测试",
+                            evidence="bad", domain="mcm", fail_pattern="[unclosed")
+            r = learn.learn(kind="success", stage="verify", name="MCM数字同源",
+                            evidence="数字来自 metrics.json", domain="mcm", apply=True)
+            self.assertEqual(r["status"], "active")
+            self.assertTrue(r["applied"])
+            parsed = schema.load(r["path"])
+            self.assertIsNotNone(parsed)
+            self.assertEqual(parsed.status, "active")
+            self.assertEqual(parsed.domain, "mcm")
+        finally:
+            learn.ROOT = old_root
             learn.DRAFTS_DIR = old_drafts
             learn.LOG_DIR = old_log
 

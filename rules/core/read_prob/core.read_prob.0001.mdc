@@ -1,0 +1,42 @@
+---
+description: Translate every prompt requirement into a strict Inputs / Decision Variables / Objectives / Hard-vs-Soft Constraints / Deliverables contract before modeling.
+globs: *.py,*.tex,*.md
+---
+
+# Problem Contract & Sub-Question Decomposition
+
+Misreading one sub-question or silently dropping a constraint invalidates days of work. Decompose first, model second.
+
+<rule>
+name: core.read_prob.0001
+description: Translate every prompt requirement into a strict Inputs / Decision Variables / Objectives / Hard-vs-Soft Constraints / Deliverables contract before modeling.
+status: active
+domain: core
+stage: read_prob
+priority: P0
+version: 1
+scope: always
+checkpoint: CP1
+source: core_modeling_methodology
+filters:
+  - type: event
+    pattern: read_prob
+actions:
+  - type: instruct
+    bullet: |
+      Read the problem statement sentence by sentence and map each sub-question to five explicit fields: Known Inputs, Unknowns/Decision Variables, Objectives, Hard vs Soft Constraints, and Required Deliverables (tables, forecasts, policy memo, etc.).
+  - type: instruct
+    bullet: |
+      Identify the primary problem family (Data/Forecasting, Network/OR Optimization, Sustainability Evaluation/Policy) and decompose coupled sub-problems into an explicit dependency chain.
+  - type: instruct
+    bullet: |
+      Flag ambiguous prompt wording explicitly and document our operational definition in the Problem Restatement / Assumptions section rather than guessing silently.
+  - type: check
+    message: Every sub-question must specify Known Inputs, Decision Variables, Objectives, Constraints, and Deliverables before coding.
+examples:
+  - bad: |
+      Task 2 asks us to optimize routing, so we will run a genetic algorithm.
+    good: |
+      Task 2 Contract — Inputs: demand matrix d_ij (tons), fleet capacity Q=20t; Decision: binary route x_ijk; Objective: min total distance + emissions; Hard Constraints: capacity, time windows, flow conservation; Deliverable: route table + Pareto curve.
+tags: [core, read_prob, contract, decomposition]
+</rule>

@@ -1,0 +1,77 @@
+// Graphviz DOT Fallback for MCM/ICM Figure 1 (Model Overview Flowchart)
+// Compile vector PDF:
+//   dot -Tpdf templates/mcm/fig1_framework.dot -o figures/fig1_framework.pdf
+// Palette matches templates/mcm/plot_style.py (Okabe-Ito academic colors).
+digraph MCMFramework {
+  graph [
+    rankdir=LR,
+    fontname="Helvetica",
+    fontsize=10,
+    pad="0.18",
+    nodesep="0.38",
+    ranksep="0.55",
+    splines=ortho,
+    bgcolor="white"
+  ];
+  node [
+    shape=box,
+    style="rounded,filled",
+    fontname="Helvetica",
+    fontsize=9.5,
+    penwidth=1.2,
+    margin="0.14,0.09"
+  ];
+  edge [
+    fontname="Helvetica",
+    fontsize=8.5,
+    color="#4D4D4D",
+    fontcolor="#4D4D4D",
+    arrowsize=0.75,
+    penwidth=1.1
+  ];
+
+  subgraph cluster_data {
+    label="1. Data & Audit";
+    color="#8C8C8C";
+    style="rounded,dashed";
+    fontcolor="#4D4D4D";
+    data [label="Data Audit & Prep\nMissingness, units, leak-free split", fillcolor="#F3F4F6", color="#4D4D4D"];
+    feat [label="Features / Network Graph\nDomain signals & constraints", fillcolor="#F3F4F6", color="#4D4D4D"];
+  }
+
+  subgraph cluster_models {
+    label="2. Model Evolution";
+    color="#004488";
+    style="rounded,dashed";
+    fontcolor="#004488";
+    m1 [label="Model I: Baseline\nInterpretable benchmark", fillcolor="#EBF4FA", color="#0072B2"];
+    m2 [label="Model II: Enhanced\nCoupled core + UQ / Pareto", fillcolor="#E6EEF7", color="#004488"];
+  }
+
+  subgraph cluster_verify {
+    label="3. Verification (CP2)";
+    color="#009E73";
+    style="rounded,dashed";
+    fontcolor="#009E73";
+    ver  [label="L3 Math Verification\nCV / Feasibility / CR / Whiteness", fillcolor="#E8F6F1", color="#009E73"];
+    sens [label="Sensitivity & Shocks\n+/-20% tornado & threshold", fillcolor="#FDF5E6", color="#E69F00"];
+  }
+
+  subgraph cluster_output {
+    label="4. Policy Output";
+    color="#D55E00";
+    style="rounded,dashed";
+    fontcolor="#D55E00";
+    dec [label="Quantified Decisions\nmetrics.json -> numbers.tex\n& 1-Page Policy Memo", fillcolor="#FCEEE6", color="#D55E00"];
+  }
+
+  data -> feat;
+  data -> m1 [label="D_train"];
+  feat -> m2 [label="X, G"];
+  m1 -> m2 [label="residuals"];
+  m1 -> ver;
+  m2 -> ver;
+  m2 -> sens [label="y_hat, PI"];
+  ver -> dec [label="metrics.json"];
+  sens -> dec [label="rho, tau*"];
+}

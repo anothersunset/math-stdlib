@@ -14,7 +14,7 @@ status: active
 domain: cumcm
 stage: optimality
 priority: P0
-version: 1
+version: 2
 source: 计划_4_学术写作
 filters:
   - type: event
@@ -25,13 +25,13 @@ actions:
       结论分级：严格成立(有证明)/条件成立(在假设下)/近似成立(数值验证)，分别表述。
   - type: instruct
     bullet: |
-      用“在一定条件下/平均而言/近似/误差范围内”，避免“一定、必然、总是”。
+      用“在一定条件下/平均而言/近似/误差范围内”，避免“一定最优、必然成立、总是成立、绝对最优”。
   - type: instruct
     bullet: |
       把结论翻译成业务/物理含义，说明适用边界。
   - type: check
-    pass_pattern: (一定|必然|总是|严格|条件|近似|误差范围).*(成立|下|内|当|范围|而言)
-    fail_pattern: (.*一定.*|必然|总是|绝对.*(优|正|成立))
+    pass_pattern: (严格|在一定条件|条件|近似|误差范围|平均而言).*(成立|下|内|当|范围|而言|最优)
+    fail_pattern: (?<!在)(?<!不)(?<!非)(一定(最优|成立|正确|优于|满足|有效)|必然(最优|成立|正确)|总是(最优|成立)|绝对(最优|正确|成立))
     message: 出现绝对化措辞或无边界说明时，改为分级/有条件的严谨表述。
 examples:
   - input: |
